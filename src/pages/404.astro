@@ -1,14 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Fondo from '../components/Fondo.astro';
-import Cajon from '../components/Cajon.astro';
-import Logo from '../components/Logo.astro';
+import Cabecera from '../components/Cabecera.astro';
 ---
 <Base titulo="Página no encontrada | Kotomichi" descripcion="Esta página no existe o ha cambiado de sitio." indexar={false}>
+  <Cabecera />
   <div class="pantalla" data-mundo>
     <Fondo zona="perdido" trama="asanoha" />
     <canvas aria-hidden="true"></canvas>
-    <header><Cajon /><a href="/" aria-label="Kotomichi, portada"><Logo /></a></header>
     <main id="contenido">
       <div class="texto">
         <h1>Aquí se acaba el camino</h1>
@@ -29,12 +28,10 @@ import Logo from '../components/Logo.astro';
   .pantalla { min-height: 100vh; display: flex; flex-direction: column; background: var(--c); color: var(--tinta); --c: var(--tsutsuji); --marca: var(--tinta); --sobre-marca: var(--blanco); --logo-claro: var(--c); }
   :global([data-tema='oscuro']) .pantalla { --c: #7d1d58; color: var(--blanco); --marca: var(--blanco); --sobre-marca: var(--tinta); }
   .pantalla > canvas { position: absolute; inset: 0; margin: 0; height: 100%; }
-  header { padding: 1.3rem var(--margen) 0; display: flex; align-items: center; gap: 1.6rem; } header a { text-decoration: none; }
-  main { flex: 1; padding: 1rem var(--margen) 3rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem; align-items: center; }
+  main { flex: 1; padding: calc(var(--alto-barra) + 1.6rem) var(--margen) 3rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem; align-items: center; }
   .texto { display: grid; justify-items: start; gap: 1.2rem; }
   h1 { font-size: clamp(2.5rem, 5.2vw, 5.6rem); line-height: 1.06; }
   p { font-size: 1.2rem; font-weight: 700; }
   .isla { width: min(100%, 84vh); justify-self: center; }
-  @media (max-width: 22rem) { header { gap: 0.8rem; } }
   @media (max-width: 52rem) { main { grid-template-columns: minmax(0, 1fr); align-content: start; } }
 </style>

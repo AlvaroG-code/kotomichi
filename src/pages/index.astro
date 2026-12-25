@@ -3,19 +3,16 @@ import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import Mundo from '../camino/Mundo.astro';
 import Altura from '../components/Altura.astro';
-import Cajon from '../components/Cajon.astro';
+import Cabecera from '../components/Cabecera.astro';
 ---
 <Base
   titulo="Kotomichi: aprende japonés desde cero hasta el N5, en español"
   descripcion="Un camino para aprender japonés explicado desde el español: hiragana, katakana, kanji, gramática y conversación, desde tu primer saludo hasta el nivel N5."
 >
+  <Cabecera portada />
   <main id="contenido">
     <Mundo>
       <Fragment slot="portada">
-        <header class="cabecera">
-          <div class="principio"><Cajon /><a href="/" aria-label="Kotomichi, portada"><Logo /></a></div>
-          <nav aria-label="Portada"><a href="#camino">El camino</a><a href="#palabras">Cómo se aprende</a><a href="#espanol">Desde el español</a></nav>
-        </header>
         <div class="inicio">
           <div class="lema">
             <h1>Aprende japonés desde cero, un paso detrás de otro</h1>
@@ -94,13 +91,7 @@ import Cajon from '../components/Cajon.astro';
 </script>
 
 <style>
-  .cabecera { height: 5.2rem; display: flex; justify-content: space-between; align-items: center; padding-inline: var(--margen); --marca: var(--texto-cielo); --logo-claro: var(--dia); --logo-sol: var(--shu); }
-  .cabecera a { text-decoration: none; color: inherit; font-weight: 700; }
-  .principio { display: flex; align-items: center; gap: 1.6rem; }
-  .cabecera > nav { display: flex; gap: 2.2rem; }
-  .cabecera > nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
-
-  .inicio { height: calc(100% - 5.2rem); padding-inline: var(--margen); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); gap: 0; align-items: center; }
+  .inicio { height: 100%; padding: calc(var(--alto-barra) + 0.8rem) var(--margen) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); gap: 0; align-items: center; }
   .lema { padding-bottom: 3rem; --marca: var(--texto-cielo); --sobre-marca: var(--dia); }
   h1 { font-size: clamp(2.5rem, 4.7vw, 5.3rem); line-height: 1.06; letter-spacing: -0.02em; text-wrap: wrap; }
   .lema p { font-size: clamp(1.1rem, 1.4vw, 1.4rem); font-weight: 700; margin: 1.6rem 0 2rem; max-width: 30rem; }
@@ -205,7 +196,6 @@ import Cajon from '../components/Cajon.astro';
   footer a { color: var(--yamabuki); }
 
   @media (max-width: 52rem) {
-    .cabecera > nav { display: none; }
     .inicio { grid-template-columns: minmax(0, 1fr); align-content: start; }
     .lema { padding-block: 1.5rem 0; }
     .palabras, .vinetas, .ancha { grid-template-columns: minmax(0, 1fr); }
@@ -214,5 +204,5 @@ import Cajon from '../components/Cajon.astro';
     .bocadillo { padding-inline: 0.9rem; font-size: 1.25rem; }
   }
   /* Los móviles más estrechos */
-  @media (max-width: 22rem) { .principio { gap: 0.8rem; } .reparto { gap: 0.4rem; } .reparto figure:not(:only-child) { flex: 1; min-width: 0; } .reparto figure:not(:only-child) .figura, .reparto figure:not(:only-child) img { max-width: 100%; height: auto; } .bocadillo { padding-inline: 0.6rem; font-size: 1.05rem; } figcaption { font-size: 0.9rem; } }
+  @media (max-width: 22rem) { .reparto { gap: 0.4rem; } .reparto figure:not(:only-child) { flex: 1; min-width: 0; } .reparto figure:not(:only-child) .figura, .reparto figure:not(:only-child) img { max-width: 100%; height: auto; } .bocadillo { padding-inline: 0.6rem; font-size: 1.05rem; } figcaption { font-size: 0.9rem; } }
 </style>

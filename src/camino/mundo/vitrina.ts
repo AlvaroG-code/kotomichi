@@ -10,6 +10,7 @@ import { abuela, ana, cuenco, parPalillos, peana, tia, type Personaje } from './
 import { agua } from './islas';
 import { C, caja, cerezo, fundir, grupo, letra, persona, pino, plastico, prado, puente } from './piezas';
 import { sembrar, viento } from './hierba';
+import { crearLienzo, nitidez, vigilar } from './lienzo';
 
 const DISTANCIA = 40, CAMPO = 28, INCLINACION = 0.38;
 
@@ -211,15 +212,16 @@ export async function montarVitrina(marco: HTMLElement, canvas: HTMLCanvasElemen
     h.el.addEventListener('mora', (e) => h.pieza?.mora?.((e as CustomEvent<Mora>).detail), { signal });
     h.el.addEventListener('click', () => h.pieza?.toque?.(), { signal });
   }
-  let ancho = 0, alto = 0, densidad = Math.min(devicePixelRatio, ligero ? 2 : 1.75), preparando = false, cuadro = 0, ultimo = 0, tiempo = 0, visible = true, suma = 0, cuenta = 0, avisos = 0;
+  let ancho = 0, alto = 0, densidad = nitidez(), preparando = false, cuadro = 0, ultimo = 0, tiempo = 0, visible = true, sombra = 0;
+  const papel = crearLienzo(marco, canvas, render, camara);
   const medir = () => {
-    ancho = canvas.clientWidth; alto = canvas.clientHeight;
-    if (!ancho || !alto) return;
-    render.setPixelRatio(densidad); render.setSize(ancho, alto, false);
-    camara.aspect = ancho / alto; camara.updateProjectionMatrix();
+    if (!papel.medir(densidad)) return;
+    ancho = canvas.clientWidth; alto = ancho / camara.aspect;
   };
   const observador = new ResizeObserver(medir);
-  observador.observe(canvas); medir();
+  observador.observe(ligero ? marco : canvas); medir();
+  render.shadowMap.autoUpdate = false;
+  const vigila = vigilar(marco, [() => { densidad = ligero ? 1.1 : 1; medir(); }], () => { desmontar(); alFallar(); });
   camara.position.z = DISTANCIA;
   luces.seguir(0);
 
@@ -228,16 +230,15 @@ export async function montarVitrina(marco: HTMLElement, canvas: HTMLCanvasElemen
     const ms = ultimo ? ahora - ultimo : 16, dt = Math.min(ms / 1000, 0.05);
     ultimo = ahora; viento.value = tiempo += dt;
     if (!alto) return;
-    const k = (2 * DISTANCIA * tan) / alto, lienzo = canvas.getBoundingClientRect();
+    const k = (2 * DISTANCIA * tan) / alto, { techo, izquierda } = papel.colocar(ahora), quieto = papel.quieto(ahora), lienzo = { top: techo, bottom: techo + alto, left: izquierda };
     let creada = false;
     for (const h of huecos) {
       const r = h.el.getBoundingClientRect(), cerca = r.bottom > lienzo.top - 250 && r.top < lienzo.bottom + 250;
       if (!h.pieza) {
-        if (preparando || creada || !cerca) continue;
+        if (preparando || creada || !cerca || !quieto) continue;
         const pieza = (h.pieza = crear[h.el.dataset.figura!]());
-        sembrar(render, pieza.grupo);
         creada = preparando = true;
-        render.compileAsync(pieza.grupo, camara, escena).catch(() => {}).then(() => { preparando = false; if (signal.aborted) return; h.raiz.add(pieza.grupo); h.lista = true; h.el.classList.add('lista'); });
+        sembrar(render, pieza.grupo).then(() => render.compileAsync(pieza.grupo, camara, escena)).catch(() => {}).then(() => { preparando = false; if (signal.aborted) return; h.raiz.add(pieza.grupo); h.lista = true; sombra = 0; h.el.classList.add('lista'); });
       }
       h.raiz.visible = cerca && h.lista;
       if (!h.raiz.visible) continue;
@@ -254,13 +255,9 @@ export async function montarVitrina(marco: HTMLElement, canvas: HTMLCanvasElemen
       h.raiz.rotation.set(INCLINACION + Math.atan2(h.raiz.position.y, DISTANCIA), -Math.atan2(h.raiz.position.x, DISTANCIA), 0);
       h.raiz.scale.setScalar(px * k * e);
     }
+    if (--sombra < 0) { render.shadowMap.needsUpdate = true; sombra = 1; }
     render.render(escena, camara);
-    if (!creada && !preparando && ms < 250) { suma += ms; cuenta++; }
-    if (cuenta >= 120) {
-      if (suma / cuenta > 30 && marco.dataset.forzar === undefined) { if (++avisos === 1) { densidad = 1; medir(); } else { desmontar(); alFallar(); return; } }
-      marco.dataset.milisegundos = (suma / cuenta).toFixed(1);
-      suma = cuenta = 0;
-    }
+    vigila(ms, !creada && !preparando);
   };
   const ajustar = () => { cancelAnimationFrame(cuadro); ultimo = 0; if (visible && !document.hidden && !signal.aborted) cuadro = requestAnimationFrame(pintar); };
   const vista = new IntersectionObserver(([e]) => { visible = e.isIntersecting; ajustar(); }, { rootMargin: '250px' });
@@ -270,6 +267,7 @@ export async function montarVitrina(marco: HTMLElement, canvas: HTMLCanvasElemen
   function desmontar() {
     fin.abort(); cancelAnimationFrame(cuadro); observador.disconnect(); vista.disconnect();
     for (const h of huecos) h.el.classList.remove('lista');
+    papel.quitar();
     render.dispose();
   }
   ajustar();

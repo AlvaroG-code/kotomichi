@@ -1,0 +1,44 @@
+---
+/** Barra fija de arriba, como el alero de un tejado japonés. La llevan la portada, la 404 y Créditos. */
+import Cajon from './Cajon.astro';
+import Logo from './Logo.astro';
+interface Props { /** En la portada los enlaces bajan por la propia página. */ portada?: boolean }
+const { portada = false } = Astro.props;
+const enlaces = [['camino', '道', 'El camino'], ['palabras', '学', 'Cómo se aprende'], ['espanol', '西', 'Desde el español']];
+---
+<header class="cabecera">
+  <div class="principio"><Cajon /><a class="marca" href="/" aria-label="Kotomichi, portada"><Logo /></a></div>
+  <nav aria-label="Portada">
+    {enlaces.map(([id, ja, nombre]) => <a href={portada ? `#${id}` : `/#${id}`} data-seccion={portada ? id : undefined}><span lang="ja" aria-hidden="true">{ja}</span>{nombre}</a>)}
+  </nav>
+</header>
+<script>
+  // Marca el enlace de la sección que se está viendo
+  const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('.cabecera [data-seccion]')];
+  const secciones = enlaces.map((a) => document.getElementById(a.dataset.seccion!)!);
+  if (enlaces.length) {
+    const vistas = new Set<Element>();
+    const ojo = new IntersectionObserver((v) => {
+      for (const e of v) vistas[e.isIntersecting ? 'add' : 'delete'](e.target);
+      const actual = secciones.findLast((s) => vistas.has(s));
+      enlaces.forEach((a, i) => { if (secciones[i] === actual) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+    }, { rootMargin: '-40% 0px -59% 0px' });
+    secciones.forEach((s) => ojo.observe(s));
+  }
+</script>
+<style>
+  .cabecera { --barra: var(--tinta); --marca: var(--blanco); --logo-claro: var(--tinta); --logo-sol: var(--yamabuki); position: fixed; inset: 0 0 auto; z-index: 5; height: var(--alto-barra); display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-inline: var(--margen); background: var(--barra); color: var(--blanco); filter: drop-shadow(0 0.5rem 0.7rem rgb(23 18 61 / 0.35)); }
+  :global([data-tema='oscuro']) .cabecera { --barra: #0d0929; }
+  /* Remate de tejas redondas, cada una con su botón */
+  .cabecera::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 auto; height: 0.75rem; pointer-events: none; background: radial-gradient(circle at 50% 0.08rem, var(--yamabuki) 0 0.14rem, var(--barra) 0.17rem 0.62rem, transparent 0.66rem) 50% 0 / 1.4rem 0.75rem repeat-x; }
+  .principio { display: flex; align-items: center; gap: 1.4rem; }
+  .marca { text-decoration: none; }
+  nav { display: flex; gap: 0.4rem; }
+  nav a { display: flex; align-items: center; gap: 0.55rem; padding: 0.4rem 0.9rem 0.45rem; border-radius: 0.7rem; color: inherit; font-weight: 700; text-decoration: none; transition: background 0.2s, color 0.2s; }
+  nav span { font: 700 1.25rem/1.5 var(--cuerpo); color: var(--yamabuki); transition: rotate 0.35s cubic-bezier(0.3, 1.9, 0.5, 1), scale 0.35s cubic-bezier(0.3, 1.9, 0.5, 1); }
+  nav a:hover { background: rgb(255 255 255 / 0.13); } nav a:hover span { rotate: -10deg; scale: 1.18; }
+  nav [aria-current] { background: var(--yamabuki); color: var(--tinta); box-shadow: 0 0.22rem 0 #a87c00; } nav [aria-current]:hover { background: var(--yamabuki); } nav [aria-current] span { color: inherit; }
+  .cabecera :focus-visible { outline-color: var(--blanco); }
+  @media (max-width: 52rem) { nav { display: none; } }
+  @media (max-width: 22rem) { .principio { gap: 0.8rem; } }
+</style>

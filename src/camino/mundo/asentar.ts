@@ -12,8 +12,8 @@ const borroso = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, d: { 
 const hoja = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), borroso);
 hoja.frustumCulled = false;
 
-export function asentar(render: THREE.WebGLRenderer, isla: THREE.Group, radio: number) {
-  sembrar(render, isla);
+export async function asentar(render: THREE.WebGLRenderer, isla: THREE.Group, radio: number) {
+  await sembrar(render, isla);
   const escena = new THREE.Scene(), camara = new THREE.OrthographicCamera(-radio, radio, radio, -radio, 0.005, 1.05), ocultos: THREE.Object3D[] = [];
   camara.up.set(0, 0, 1); camara.position.y = 0.09; camara.lookAt(0, 1, 0); camara.updateMatrixWorld();
   isla.traverse((o) => { if (o.visible && (o instanceof THREE.Sprite || o instanceof THREE.InstancedMesh || o.userData.movil)) { o.visible = false; ocultos.push(o); } });

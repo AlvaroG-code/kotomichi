@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import Logo from '../components/Logo.astro';
+import Cabecera from '../components/Cabecera.astro';
 ---
 <Base titulo="Créditos y licencias | Kotomichi" descripcion="Letras, programas y fuentes que hacen posible Kotomichi, con sus licencias.">
-  <header><a href="/" aria-label="Kotomichi, portada"><Logo /></a></header>
+  <Cabecera />
   <main id="contenido">
     <h1>Créditos y licencias</h1>
     <h2>Letras</h2>
@@ -15,7 +15,6 @@ import Logo from '../components/Logo.astro';
   </main>
 </Base>
 <style>
-  header { padding: 1.3rem var(--margen) 0; } header a { text-decoration: none; }
-  main { max-width: 46rem; margin: auto; padding: 4rem var(--margen); display: grid; gap: 0.8rem; }
+  main { max-width: 46rem; margin: auto; padding: calc(var(--alto-barra) + 4rem) var(--margen) 4rem; display: grid; gap: 0.8rem; }
   h1 { font-size: 2.6rem; } h2 { font-size: 1.5rem; margin-top: 1.4rem; }
 </style>

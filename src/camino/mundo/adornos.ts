@@ -1,5 +1,6 @@
 /** Lo que flota en el cielo, por delante y por detrás de las islas. Cada franja del cielo tiene lo suyo. */
 import * as THREE from 'three';
+import { ligero } from './equipo';
 import { C, bola, cil, farol, fundir, grupo, luz, plastico, resplandor, tubo, vagon } from './piezas';
 
 export interface Adorno {
@@ -26,11 +27,12 @@ export function formaDeNube(n: number) {
   const bolas = NUBES[n], K = 0.013;
   const lejos = (x: number, y: number, z: number) => {
     let suma = 0;
-    for (const [a, b, c, r] of bolas) suma += Math.exp(-(Math.hypot(x - a, y - b, z - c) - r) / K);
+    // Con la raíz a mano tarda varias veces menos que con Math.hypot, y aquí se llama cien mil veces
+    for (const [a, b, c, r] of bolas) { const u = x - a, v = y - b, w = z - c; suma += Math.exp(-(Math.sqrt(u * u + v * v + w * w) - r) / K); }
     const d = -K * Math.log(suma + 1e-30), suelo = -y - 0.115, h = Math.max(0.05 - Math.abs(d - suelo), 0);
     return Math.max(d, suelo) + (h * h) / 0.2;
   };
-  const g = new THREE.SphereGeometry(1, 64, 36), p = g.attributes.position, normal = g.attributes.normal, tono = new Float32Array(p.count * 3);
+  const g = new THREE.SphereGeometry(1, ligero ? 40 : 64, ligero ? 24 : 36), p = g.attributes.position, normal = g.attributes.normal, tono = new Float32Array(p.count * 3);
   const v = new THREE.Vector3(), clara = new THREE.Color('#ffffff'), baja = new THREE.Color('#c9c2ff'), t = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);

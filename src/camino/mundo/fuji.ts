@@ -3,15 +3,27 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { C, caja, cil, grupo, luz, resplandor, tejado, vivo } from './piezas';
 import { formaDeNube } from './adornos';
+import { ligero } from './equipo';
 
 const azar = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
-const paso = THREE.MathUtils.smoothstep, MALLA = 257, LADOS = 252, ANILLOS = 112;
+const paso = THREE.MathUtils.smoothstep, MALLA = 257, LADOS = ligero ? 168 : 252, ANILLOS = ligero ? 76 : 112;
 
 let datos: { color: THREE.Texture; normal: THREE.Texture; alturas: Uint16Array } | undefined, pedido: Promise<void> | undefined;
 export const fujiListo = () => !!datos;
 /** Descarga el relieve. Solo se pide al acercarse a la isla; hasta entonces se ve su fotografía. */
 export const cargarFuji = () => (pedido ??= (async () => {
-  const lector = new THREE.TextureLoader(), textura = async (n: string) => { const t = await lector.loadAsync(`/fuji/${n}.webp`); t.flipY = false; t.anisotropy = 8; return t; };
+  // La imagen se abre fuera del hilo de la página y, en el móvil, a su medida: ocupa cuatro veces menos memoria
+  const textura = async (n: string) => {
+    const url = `/fuji/${n}.webp`;
+    let t: THREE.Texture;
+    try {
+      const r = await fetch(url), medida = ligero ? { resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high' as const } : {};
+      t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...medida }));
+      t.needsUpdate = true;
+    } catch { t = await new THREE.TextureLoader().loadAsync(url); }
+    t.flipY = false; t.anisotropy = 8;
+    return t;
+  };
   const [color, normal, r] = await Promise.all([textura('color'), textura('normal'), fetch('/fuji/alturas.bin')]);
   if (!r.ok) throw new Error('No se ha podido cargar el relieve del Fuji');
   color.colorSpace = THREE.SRGBColorSpace;

@@ -28,6 +28,7 @@ const DE_COLOR: Record<string, Tipo> = {
   '#4fcf8e': 'hierba', '#128a68': 'hoja', '#0e7256': 'hoja', '#2aa57c': 'hoja', '#ff9dc4': 'hoja', '#ffc0d9': 'hoja', '#ffdcea': 'hoja', '#2f9f6c': 'hoja', '#7fe0ae': 'hoja',
   '#8a4b38': 'madera', '#d5d3f0': 'piedra', '#4b4590': 'piedra', '#fff0d2': 'piedra', '#38c6ff': 'agua', '#f0c26a': 'madera',
 };
+export const tipoDe = (color: string): Tipo => DE_COLOR[color] ?? 'liso';
 const RUIDO = `
 varying vec3 vLocal;
 varying vec3 vNorma;
@@ -40,7 +41,7 @@ float ruido(vec3 x) {
 
 /** `contacto` oscurece un poco lo que toca el suelo, como la sombra que se junta en los rincones. */
 export function acabar(m: THREE.MeshStandardMaterial, color: string, rugosidad?: number, contacto = false, propio?: Tipo) {
-  const tipo = propio ?? DE_COLOR[color] ?? 'liso', r = RECETA[tipo];
+  const tipo = propio ?? tipoDe(color), r = RECETA[tipo];
   m.roughness = rugosidad ?? r.rugosidad;
   if (tipo === 'liso' && !contacto) return m;
   m.customProgramCacheKey = () => tipo + contacto;

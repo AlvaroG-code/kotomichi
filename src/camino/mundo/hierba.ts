@@ -89,7 +89,7 @@ const sonda = new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthTest: fals
   vertexShader: 'varying float vAlto; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vAlto = -p.z; gl_Position = projectionMatrix * p; }',
   fragmentShader: 'varying float vAlto; void main() { gl_FragColor = vec4(gl_FrontFacing ? 1.0 : -1.0, vAlto < 0.24 ? 1.0 : 0.0, 0.0, 1.0); }' });
 
-function ocupado(render: THREE.WebGLRenderer, raiz: THREE.Object3D, marca: THREE.Object3D, r: number) {
+async function ocupado(render: THREE.WebGLRenderer, raiz: THREE.Object3D, marca: THREE.Object3D, r: number) {
   const escena = new THREE.Scene(), camara = new THREE.OrthographicCamera(-r, r, r, -r, 0, 14), ocultos: THREE.Object3D[] = [], padre = raiz.parent;
   camara.position.y = 0.022; camara.up.set(0, 0, 1); camara.rotation.set(Math.PI / 2, 0, 0);
   marca.add(camara);
@@ -98,10 +98,13 @@ function ocupado(render: THREE.WebGLRenderer, raiz: THREE.Object3D, marca: THREE
   const foto = new THREE.WebGLRenderTarget(LADO, LADO, { type: THREE.HalfFloatType, depthBuffer: false }), antes = render.getRenderTarget(), sombras = render.shadowMap.enabled, color = render.getClearColor(new THREE.Color()), alfa = render.getClearAlpha();
   render.setClearColor(0, 0); render.shadowMap.enabled = false;
   render.setRenderTarget(foto); render.clear(); render.render(escena, camara);
-  const datos = new Uint16Array(LADO * LADO * 4); render.readRenderTargetPixels(foto, 0, 0, LADO, LADO, datos);
   render.setRenderTarget(antes); render.setClearColor(color, alfa); render.shadowMap.enabled = sombras;
-  foto.dispose(); marca.remove(camara); escena.remove(raiz); if (padre) padre.add(raiz);
+  marca.remove(camara); escena.remove(raiz); if (padre) padre.add(raiz);
   for (const o of ocultos) o.visible = true;
+  // La foto se recoge cuando la tarjeta gráfica la tiene lista, sin parar la página
+  const datos = new Uint16Array(LADO * LADO * 4);
+  await render.readRenderTargetPixelsAsync(foto, 0, 0, LADO, LADO, datos);
+  foto.dispose();
   const v = new THREE.Vector3(), aPantalla = new THREE.Matrix4().multiplyMatrices(camara.projectionMatrix, new THREE.Matrix4().compose(camara.position, camara.quaternion, new THREE.Vector3(1, 1, 1)).invert());
   const mira = (x: number, z: number) => { v.set(x, 1, z).applyMatrix4(aPantalla); const i = Math.round((v.x * 0.5 + 0.5) * (LADO - 1)), j = Math.round((v.y * 0.5 + 0.5) * (LADO - 1)); if (i < 0 || j < 0 || i >= LADO || j >= LADO) return false; const k = (j * LADO + i) * 4; return Math.abs(THREE.DataUtils.fromHalfFloat(datos[k])) > 0.5 || THREE.DataUtils.fromHalfFloat(datos[k + 1]) > 0.5; };
   /** Mira el punto y su alrededor. */
@@ -111,11 +114,11 @@ function ocupado(render: THREE.WebGLRenderer, raiz: THREE.Object3D, marca: THREE
 const VERDES = ['#8fe6b4', '#7fe0ae', '#a9ec9c', '#c6ef8c', '#69d49b', '#d8ee9a'].map((c) => new THREE.Color(c)), PETALOS = ['#ffffff', '#ff9dc4', '#ffffff', '#ffd95c'].map((c) => new THREE.Color(c)), CAMPANAS = ['#8f86ff', '#6f62f5', '#ff8fbe'].map((c) => new THREE.Color(c));
 
 /** Planta la hierba en todas las marcas `prado()` que haya dentro de la pieza. */
-export function sembrar(render: THREE.WebGLRenderer, raiz: THREE.Object3D) {
+export async function sembrar(render: THREE.WebGLRenderer, raiz: THREE.Object3D) {
   const marcas: THREE.Object3D[] = [];
   raiz.traverse((o) => { if (o.userData.prado) marcas.push(o); });
   for (const marca of marcas) {
-    const { r, entera } = marca.userData.prado as { r: number; entera: boolean }, tapa = ocupado(render, raiz, marca, r * 1.02), plantas = new Map<Especie, [THREE.Matrix4, THREE.Color][]>();
+    const { r, entera } = marca.userData.prado as { r: number; entera: boolean }, tapa = await ocupado(render, raiz, marca, r * 1.02), plantas = new Map<Especie, [THREE.Matrix4, THREE.Color][]>();
     const q = new THREE.Quaternion(), e = new THREE.Euler();
     const pon = (tipo: Especie, x: number, y: number, z: number, alto: number, ancho: number, giro: number, c: THREE.Color, vuelca = 0) => {
       e.set(vuelca, giro, 0, 'YXZ');

@@ -7,7 +7,7 @@ import { cieloDelFuji, fuji } from './fuji';
 import { abuela, ana, cuenco, parPalillos, peana, tia } from './figuras';
 import { C, aro, bola, caja, casa, cerezo, cil, edificio, farol, fundir, gato, grupo, letra, luz, maquina, pagoda, persona, pino, puente, rotulo, semaforo, suelo, prado, taxi, tejado, torii, torno, torre, tubo, vagon, vivo, de, oscuro, shoji, vidrio } from './piezas';
 
-export interface Isla { grupo: THREE.Group; animar: (t: number) => void; /** Reacción de un objeto de la isla cuando se le llama desde el HTML. */ gesto?: (g: Gesto) => void }
+export interface Isla { grupo: THREE.Group; /** Junta las piezas. Va aparte para repartir el trabajo entre dos cuadros. */ unir: () => void; animar: (t: number) => void; /** Reacción de un objeto de la isla cuando se le llama desde el HTML. */ gesto?: (g: Gesto) => void }
 /** Radio de cada isla en unidades del modelo. Lo usa la escena para ajustarla a su hueco en la página. */
 export const RADIO = 4;
 
@@ -23,7 +23,8 @@ const bici = (c: string) => {
 const armar = (piezas: THREE.Object3D[], animar: Isla['animar'] = () => {}, gesto?: Isla['gesto']): Isla => {
   const g = new THREE.Group();
   g.add(...piezas);
-  return { grupo: fundir(g, true), animar, gesto };
+  const isla: Isla = { grupo: g, unir: () => { isla.grupo = fundir(g, true); }, animar, gesto };
+  return isla;
 };
 
 function portada(): Isla {
@@ -167,7 +168,7 @@ function elPaso(): Isla {
   ], (t) => { cielo.animar(t); peregrino.position.y = 0.02 + Math.abs(Math.sin(t * 2.6)) * 0.08; });
 }
 
-const inicio = (): Isla => { const h = habitacion(RADIO); return { ...armar(h.piezas, h.animar), gesto: h.gesto }; };
+const inicio = (): Isla => { const h = habitacion(RADIO); return armar(h.piezas, h.animar, h.gesto); };
 
 /** Figuras sueltas para los ejemplos. Solo se usan como fotografía. */
 const figuras: Record<string, () => Isla> = {

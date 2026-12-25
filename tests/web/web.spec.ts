@@ -373,3 +373,32 @@ for (const width of [320, 667, 833, 915, 1024, 1216, 2560]) {
     }
   });
 }
+
+for (const [nombre, width, height] of [['ordenador', 1440, 900], ['móvil', 428, 800], ['móvil estrecho', 320, 640], ['móvil tumbado', 844, 390]] as const) {
+  test(`la barra de la portada se queda arriba y no tapa los títulos (${nombre})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const barra = page.locator('.cabecera');
+    for (const id of ['camino', 'palabras', 'espanol']) {
+      await page.evaluate((id) => { document.documentElement.style.scrollBehavior = 'auto'; location.hash = id; }, id);
+      await expect.poll(() => barra.evaluate((b) => Math.round(b.getBoundingClientRect().top))).toBe(0);
+      if (width > 832) await expect(barra.locator(`a[href$="#${id}"]`)).toHaveAttribute('aria-current', 'location');
+      const hueco = await page.evaluate((id) => document.querySelector(`#${id} :is(h1, h2)`)!.getBoundingClientRect().top - document.querySelector('.cabecera')!.getBoundingClientRect().bottom, id);
+      expect(hueco, `título de ${id}`).toBeGreaterThan(8);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('en móvil el lienzo va pegado a la página y siempre cubre la pantalla', async ({ browser }) => {
+  const contexto = await browser.newContext({ viewport: { width: 428, height: 800 }, isMobile: true, hasTouch: true });
+  const page = await contexto.newPage();
+  await page.addInitScript(() => localStorage.setItem('kotomichi:3d', 'si'));
+  await page.goto('/app/camino/');
+  await expect(page.locator('[data-mundo][data-activo] > canvas[data-pegado]')).toBeAttached({ timeout: 20000 });
+  for (const y of [0, 700, 1900, 99999, 400]) {
+    await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y);
+    await expect.poll(() => page.evaluate(() => { const c = document.querySelector('[data-mundo] > canvas')!.getBoundingClientRect(), m = document.querySelector('[data-mundo]')!.getBoundingClientRect(); return c.top <= Math.max(0, m.top) + 1 && c.bottom >= Math.min(innerHeight, m.bottom) - 1; }), { timeout: 10000 }).toBe(true);
+  }
+  await contexto.close();
+});

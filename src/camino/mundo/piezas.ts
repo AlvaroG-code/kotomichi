@@ -1,10 +1,9 @@
 /** Piezas sueltas del mundo en 3D. Todo está modelado aquí con formas básicas: no hay modelos de terceros. */
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GLIFOS } from '../glifos';
-import { acabar, type Tipo } from './acabados';
+import { acabar, tipoDe, type Tipo } from './acabados';
+import { ligero } from './equipo';
 
 export const C = {
   tinta: '#17123d', noche: '#241c63', gunjo: '#3b2fe0', cielo: '#6fb7ff', menta: '#17c3b2', hierba: '#4fcf8e', pino: '#128a68',
@@ -12,15 +11,17 @@ export const C = {
   madera: '#8a4b38', piel: '#ffd0ae', crema: '#fff0d2',
 } as const;
 
+/** Lo que comparten los materiales que pueden unirse en una sola malla. */
+interface Familia { tipo?: Tipo; rugosidad?: number; contacto?: boolean; hoja?: boolean; lisa?: boolean; tono?: THREE.Color }
 const materiales = new Map<string, THREE.Material>();
 /** Material de cada color, con su acabado. Se comparte para poder unir las mallas. */
 export function plastico(color: string, rugosidad?: number, contacto = false, tipo?: Tipo): THREE.Material {
   const clave = `p${color}${rugosidad}${contacto}${tipo}`;
   if (!materiales.has(clave)) {
     const m = acabar(new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide }), color, rugosidad, contacto, tipo);
-    m.userData.conContacto = () => plastico(color, rugosidad, true, tipo);
     // Las hojas sueltas no dan ni reciben sombra: de eso se encarga el bulto de la copa, y así no se motean
     m.userData.hoja = ['#2aa57c', '#ffc0d9', '#ffdcea', '#128a68', '#2f9f6c', '#7fe0ae'].includes(color);
+    m.userData.familia = { tipo: tipo ?? tipoDe(color), rugosidad, contacto, hoja: m.userData.hoja, tono: m.color } satisfies Familia;
     materiales.set(clave, m);
   }
   return materiales.get(clave)!;
@@ -37,7 +38,11 @@ export function vidrio(color: string): THREE.Material {
 /** Material que emite luz propia: ventanas, faroles y neones. */
 export function luz(color: string): THREE.Material {
   const clave = `l${color}`;
-  if (!materiales.has(clave)) materiales.set(clave, new THREE.MeshBasicMaterial({ color, toneMapped: false }));
+  if (!materiales.has(clave)) {
+    const m = new THREE.MeshBasicMaterial({ color, toneMapped: false });
+    m.userData.familia = { lisa: true, tono: m.color } satisfies Familia;
+    materiales.set(clave, m);
+  }
   return materiales.get(clave)!;
 }
 
@@ -57,9 +62,20 @@ const forma = (clave: string, crear: () => THREE.BufferGeometry) => {
   return formas.get(clave)!;
 };
 
+/** Caja con los bordes redondeados. Comparte vértices entre triángulos, así ocupa cinco veces menos que la de Three.js. */
+export function redonda(w: number, h: number, d: number, tramos: number, r: number) {
+  const n = tramos * 2 + 1, g = new THREE.BoxGeometry(1, 1, 1, n, n, n), p = g.attributes.position, q = g.attributes.normal, v = new THREE.Vector3(), medio = 0.5 / n;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.sign(x), b = Math.sign(y), c = Math.sign(z);
+    v.set(x - a * medio, y - b * medio, z - c * medio).normalize();
+    p.setXYZ(i, (w / 2 - r) * a + v.x * r, (h / 2 - r) * b + v.y * r, (d / 2 - r) * c + v.z * r); q.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.clearGroups();
+  return g;
+}
 /** Las cajas y cilindros se colocan por su base, para ir apilando. */
 export const caja = (w: number, h: number, d: number, c: Color, x = 0, y = 0, z = 0, r = 0.06) =>
-  poner(forma(`c${w},${h},${d},${r}`, () => (r <= 0.02 || Math.min(w, h, d) < 0.05 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, Math.max(w, h, d) > 0.7 ? 4 : 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1)))), aMat(c), x, y + h / 2, z);
+  poner(forma(`c${w},${h},${d},${r}`, () => (r <= 0.02 || Math.min(w, h, d) < 0.05 ? new THREE.BoxGeometry(w, h, d) : redonda(w, h, d, Math.max(w, h, d) > 0.7 ? (ligero ? 3 : 4) : 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1)))), aMat(c), x, y + h / 2, z);
 /** Cilindro con los bordes rebajados: un canto vivo delata que está hecho por ordenador. */
 function cilindro(a: number, b: number, h: number, lados: number) {
   const mayor = Math.max(a, b);
@@ -393,28 +409,63 @@ const piedras = (r: number, entera: boolean) => Array.from({ length: entera ? 16
   const n = Math.floor(i / 2.4), a = Math.PI / 2 + 0.2 + azarDe(n + 300) * (Math.PI * (entera ? 2 : 1) - 0.4) + azarDe(i + 20) * 0.07, q = r * (0.84 + azarDe(n + 400) * 0.08 + azarDe(i + 60) * 0.03), b = bola(0.05 + azarDe(i) * 0.07, i % 3 ? C.acera : oscuro(C.acera, 0.78), Math.cos(a) * q, 0.015, Math.sin(a) * q);
   b.scale.set(1.1 + azarDe(i + 5) * 0.5, 0.7, 0.9); b.rotation.y = i * 1.7; return b;
 });
-/** Une todas las piezas quietas que comparten material: menos llamadas de dibujo, más fluidez. */
+/** Material de una familia entera: el color lo pone cada vértice, así una isla se dibuja con pocas llamadas. */
+const familias = new Map<string, THREE.Material>();
+function unido(m: THREE.Material, contacto: boolean): THREE.Material {
+  const f = m.userData.familia as Familia | undefined;
+  if (!f) return m;
+  const toca = f.lisa ? false : contacto || f.contacto, clave = `${f.lisa}${f.tipo}${f.rugosidad}${toca}${f.hoja}`;
+  if (!familias.has(clave)) {
+    const n = f.lisa ? new THREE.MeshBasicMaterial({ toneMapped: false, vertexColors: true }) : acabar(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, vertexColors: true }), '', f.rugosidad, toca, f.tipo);
+    n.userData.familia = { ...f, contacto: toca, tono: undefined };
+    n.userData.hoja = f.hoja;
+    familias.set(clave, n);
+  }
+  return familias.get(clave)!;
+}
+/**
+ * Une todas las piezas quietas de la misma familia en una sola malla con índice.
+ * Se copia directamente en su sitio final: sin duplicar vértices ni crear mallas intermedias.
+ */
 export function fundir(raiz: THREE.Group, contacto = false): THREE.Group {
   raiz.updateMatrixWorld(true);
-  const lotes = new Map<THREE.Material, THREE.BufferGeometry[]>(), sueltos: THREE.Object3D[] = [];
+  const lotes = new Map<THREE.Material, THREE.Mesh[]>(), sueltos: THREE.Object3D[] = [];
   const recorrer = (o: THREE.Object3D) => {
     if (o.userData.vivo || o instanceof THREE.Sprite) { sueltos.push(o); return; }
     if (o instanceof THREE.Mesh && !Array.isArray(o.material) && !o.material.map) {
-      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
-      g.clearGroups();
-      g.applyMatrix4(o.matrixWorld);
-      lotes.set(o.material, [...(lotes.get(o.material) ?? []), g]);
+      const m = unido(o.material, contacto), lote = lotes.get(m);
+      if (lote) lote.push(o); else lotes.set(m, [o]);
     } else if (o instanceof THREE.Mesh) sueltos.push(o);
     [...o.children].forEach(recorrer);
   };
   recorrer(raiz);
-  const salida = new THREE.Group();
+  const salida = new THREE.Group(), normales = new THREE.Matrix3();
   for (const s of sueltos) salida.attach(s);
-  for (const [m, geos] of lotes) {
-    const malla = new THREE.Mesh(mergeGeometries(geos), contacto && m.userData.conContacto ? m.userData.conContacto() : m);
+  for (const [m, mallas] of lotes) {
+    let vertices = 0, indices = 0;
+    for (const { geometry: g } of mallas) { vertices += g.attributes.position.count; indices += g.index ? g.index.count : g.attributes.position.count; }
+    const pos = new Float32Array(vertices * 3), nor = new Float32Array(vertices * 3), color = m.vertexColors ? new Float32Array(vertices * 3) : undefined, indice = vertices > 65535 ? new Uint32Array(indices) : new Uint16Array(indices);
+    let v = 0, n = 0;
+    for (const { geometry: g, matrixWorld, material } of mallas) {
+      const p = g.attributes.position, q = g.attributes.normal, e = matrixWorld.elements, a = normales.getNormalMatrix(matrixWorld).elements, P = p.array, Q = q.array, propio = g.attributes.color?.array, tono = (material as THREE.Material).userData.familia?.tono as THREE.Color | undefined;
+      for (let i = 0, o = v * 3; i < p.count * 3; i += 3, o += 3) {
+        const x = P[i], y = P[i + 1], z = P[i + 2], nx = Q[i], ny = Q[i + 1], nz = Q[i + 2];
+        pos[o] = e[0] * x + e[4] * y + e[8] * z + e[12]; pos[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; pos[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        const u = a[0] * nx + a[3] * ny + a[6] * nz, w = a[1] * nx + a[4] * ny + a[7] * nz, t = a[2] * nx + a[5] * ny + a[8] * nz, l = 1 / (Math.sqrt(u * u + w * w + t * t) || 1);
+        nor[o] = u * l; nor[o + 1] = w * l; nor[o + 2] = t * l;
+        if (!color) continue;
+        if (tono) { color[o] = tono.r; color[o + 1] = tono.g; color[o + 2] = tono.b; } else if (propio) { color[o] = propio[i]; color[o + 1] = propio[i + 1]; color[o + 2] = propio[i + 2]; }
+      }
+      const c = g.index ? g.index.array : undefined, cuantos = c ? c.length : p.count;
+      for (let i = 0; i < cuantos; i++) indice[n++] = (c ? c[i] : i) + v;
+      v += p.count;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (color) geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
+    geo.setIndex(new THREE.BufferAttribute(indice, 1));
+    const malla = new THREE.Mesh(geo, m);
     malla.castShadow = malla.receiveShadow = !(m instanceof THREE.MeshBasicMaterial) && !m.userData.hoja;
     salida.add(malla);
-    geos.forEach((g) => g.dispose());
   }
   return salida;
 }

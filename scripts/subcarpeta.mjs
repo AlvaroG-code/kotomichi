@@ -21,7 +21,7 @@ for (const f of await readdir(dist, { recursive: true })) {
   if (!/\.(html|css|js|xml|txt)$/.test(f)) continue;
   const donde = join(fileURLToPath(dist), f), antes = await readFile(donde, 'utf8');
   if (antes.includes(`"${base}/`)) throw new Error('Esta compilación ya estaba adaptada. Vuelve a compilar antes.');
-  let texto = antes.replace(ruta, `$1${base}/`).replaceAll('href="/"', `href="${base}/"`);
+  let texto = antes.replace(ruta, `$1${base}/`).replace(/href="\/(?=["#])/g, `href="${base}/`);
   // Vite precarga los módulos sumando la raíz a su nombre
   if (texto.includes('modulepreload')) texto = texto.replace(/return\s*([`"'])\/\1\s*\+/, `return $1${base}/$1+`);
   if (sitio) texto = texto.replaceAll(`${sitio}/`, `${sitio}${base}/`);
