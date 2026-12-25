@@ -501,3 +501,25 @@ test('sin 3D o con menos movimiento no hay entrada', async ({ page }) => {
   await page.reload();
   await expect(page.locator('.telon')).toBeHidden();
 });
+
+test('en un iPhone, el 3D de la portada no deja huecos y salen todas las figuras', async ({ browser }) => {
+  // Safari pinta el 3D en la propia página, por otro camino que el resto
+  const contexto = await browser.newContext({ viewport: { width: 428, height: 745 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+  const page = await contexto.newPage();
+  await page.addInitScript(() => localStorage.setItem('kotomichi:3d', 'si'));
+  await page.goto('/');
+  await expect(page.locator('.telon')).toHaveCount(0, { timeout: 9000 });
+  const vitrina = page.locator('[data-vitrina]');
+  await page.locator('#palabras').scrollIntoViewIfNeeded();
+  await expect(vitrina).toHaveAttribute('data-activo', '', { timeout: 15000 });
+  await expect(vitrina.locator('canvas')).toHaveCSS('position', 'absolute');
+  // El contenido mide lo mismo que sus dos secciones: el lienzo no ocupa sitio
+  expect(await vitrina.evaluate((v) => v.clientHeight - [...v.querySelectorAll('section')].reduce((s, x) => s + x.offsetHeight, 0))).toBe(0);
+  for (const f of ['yo', 'tia', 'abuela', 'ana', 'puente', 'palillos']) {
+    const figura = page.locator(`[data-figura=${f}]`);
+    await figura.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(figura).toHaveClass(/lista/, { timeout: 10000 });
+    await expect(figura).toHaveAttribute('data-dentro', '');
+  }
+  await contexto.close();
+});

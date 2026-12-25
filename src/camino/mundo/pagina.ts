@@ -76,7 +76,8 @@ export async function montar(cual: Cual, marco: HTMLElement, vida: AbortSignal) 
   const inicial: Inicial = { forzar, zonas: zonas.map((z) => z.dataset.zona!), piezas: piezas.map((p) => ({ id: (p.dataset.isla ?? p.dataset.figura)!, girar: p.dataset.girar !== undefined, gesto: p.dataset.gesto as Gesto | undefined })) };
   let canvas = marco.querySelector<HTMLCanvasElement>(':scope > canvas')!;
   const papel = aparte ? canvas.getContext('bitmaprenderer') : null;
-  if (puesto.canvas) { puesto.canvas.style.transition = 'none'; canvas.replaceWith(puesto.canvas); canvas = puesto.canvas; void canvas.offsetWidth; canvas.style.transition = ''; }
+  // Los estilos de Astro van atados a un atributo del lienzo de la página: el del motor tiene que llevarlo también, o empujaría el contenido
+  if (puesto.canvas) { for (const n of canvas.getAttributeNames()) if (n.startsWith('data-astro')) puesto.canvas.setAttribute(n, ''); puesto.canvas.style.transition = 'none'; canvas.replaceWith(puesto.canvas); canvas = puesto.canvas; void canvas.offsetWidth; canvas.style.transition = ''; }
 
   let ocupado = false, terminado = false, estreno: () => void, fracaso: (e: Error) => void;
   const primero = new Promise<void>((bien, mal) => { estreno = bien; fracaso = mal; });
