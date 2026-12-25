@@ -1,0 +1,62 @@
+---
+/**
+ * Entrada de la primera carga: el rollo del logo se va abriendo mientras se prepara el 3D, y termina de abrirse cuando todo está listo.
+ * Solo sale si va a haber 3D (lo decide el guion de Base.astro) y en pantallas que lo llevan. Lo abre src/lib/telon.ts.
+ */
+---
+<div class="telon" aria-hidden="true">
+  <i class="puerta"></i><i class="puerta der"></i>
+  <div class="rollo">
+    <svg class="cuerda" viewBox="0 0 100 26" preserveAspectRatio="none"><path d="M8 26 50 2 92 26" fill="none" stroke="var(--cuerda)" stroke-width="1.6" vector-effect="non-scaling-stroke" /></svg>
+    <div class="ventana desliza">
+      <div class="papel sigue">
+        <b class="tela"></b>
+        <svg viewBox="0 0 100 220" preserveAspectRatio="xMidYMin slice">
+          <path d="M0 0h100v220H0z" fill="#3b2fe0" />
+          <circle cx="68" cy="27" r="13" fill="#ffc71f" />
+          <path d="M0 66 26 38l15 17 12-10 47 31v144H0z" fill="#5d52ee" />
+          <path d="M26 38 15.500 49.500l6-1.500 4.500 3.500 4-3.500 5 1z" fill="#fff" />
+          <path d="M0 82c16-14 32-13 48-5s34 4 52-8v151H0z" fill="#8a80f8" />
+          <path d="M53 78c15 5 19 12 4 19-19 9-31 17-24 34 7 16 38 17 34 36-4 18-34 22-30 53h46c-6-28 22-32 21-60-1-29-48-28-47-45 1-15 34-18 33-29-1-8-22-9-37-8z" fill="#fff" />
+          <g fill="#f2452d"><path d="M14 108h24v3.200H14zM12 103.500q14 3.500 28 0v3q-14 2.500-28 0zM17.500 107h3v21h-3zM31.500 107h3v21h-3z" /></g>
+          <g fill="#ff5c9e"><circle cx="86" cy="104" r="7" /><circle cx="93" cy="109" r="6" /><circle cx="79" cy="110" r="5.500" /></g><path d="M85 110h2.400v13H85z" fill="#17123d" />
+        </svg>
+        <span class="ja" lang="ja">言道</span>
+      </div>
+    </div>
+    <u class="vara"></u>
+    <div class="guia desliza"><u class="vara abajo"></u></div>
+  </div>
+  <p class="mensaje"><span lang="ja">ちょっと まってね</span><small>Espera un momento, se está abriendo el camino</small></p>
+</div>
+
+<style>
+  .telon { --campo: var(--yamabuki); --trama: #f4b000; --cuerda: var(--tinta); --w: min(68vw, 21rem, 44vh); --alto: 17vh; display: none; position: fixed; inset: 0; z-index: 90; overflow: hidden; color: var(--tinta); touch-action: none; }
+  :global([data-tema='oscuro']) .telon { --campo: #17123d; --trama: #241c63; --cuerda: var(--yamabuki); color: var(--blanco); }
+  :global(html[data-telon]:has([data-mundo])) .telon { display: block; }
+  .puerta { position: absolute; inset: 0 calc(50% - 1px) 0 0; background: var(--campo); }
+  .puerta::before { content: ''; position: absolute; inset: 0; background: var(--trama); mask: url('/fondos/olas.svg') 50vw 0; }
+  .der { inset: 0 0 0 50%; } .der::before { mask-position: 0 0; }
+
+  /* La ventana baja y el papel sube lo mismo: así el dibujo no se mueve y solo se descubre. Todo son transformaciones, que no se paran aunque la página esté ocupada */
+  .rollo { position: absolute; left: calc(50% - var(--w) / 2); top: var(--alto); width: var(--w); height: calc(100vh - var(--alto) + 3rem); }
+  .ventana, .guia { position: absolute; inset: 0; } .ventana { overflow: hidden; }
+  .desliza { transform: translateY(-34%); animation: baja 4.5s cubic-bezier(0.12, 0.62, 0.3, 1) backwards; }
+  .sigue { transform: translateY(34%); animation: sigue 4.5s cubic-bezier(0.12, 0.62, 0.3, 1) backwards; }
+  @keyframes baja { from { transform: translateY(-96%); } }
+  @keyframes sigue { from { transform: translateY(96%); } }
+  .papel { position: absolute; inset: 0; padding: 0 0.7rem; background: #fff; box-shadow: inset 0 1.2rem 1rem -0.8rem rgb(23 18 61 / 0.4); }
+  .papel svg { width: 100%; height: 100%; }
+  .tela { display: block; height: 5vh; margin-inline: -0.7rem; background: var(--tsutsuji); border-bottom: 0.4rem solid #fff; position: relative; }
+  .tela::before { content: ''; position: absolute; inset: 0; background: #ffb0cf; mask: url('/fondos/asanoha.svg') 50% 0 / 46px auto; }
+  .ja { position: absolute; left: 1.7rem; top: calc(5vh + 1.3rem); font: 600 clamp(1.7rem, 4.4vh, 2.6rem)/1.1 var(--titulo); color: #fff; writing-mode: vertical-rl; }
+  .vara { position: absolute; inset: -0.75rem -0.9rem auto; height: 1.35rem; border-radius: 0.5rem; background: linear-gradient(#4a3f9c, var(--tinta) 55%, #0d0929); box-shadow: 0 0.5rem 0.7rem rgb(23 18 61 / 0.35); }
+  .vara::before, .vara::after { content: ''; position: absolute; top: 0.18rem; width: 0.8rem; height: 1rem; border-radius: 0.3rem; background: linear-gradient(#ffe48a, var(--shu) 60%, #a32214); } .vara::before { left: -0.6rem; } .vara::after { right: -0.6rem; }
+  .abajo { inset: auto -0.9rem -0.9rem; height: 1.9rem; }
+  .cuerda { position: absolute; left: 0; bottom: 100%; width: 100%; height: 9vh; overflow: visible; }
+  .mensaje { position: absolute; inset: auto 1rem max(5vh, env(safe-area-inset-bottom)); text-align: center; animation: asoma 0.35s 0.15s backwards; }
+  .mensaje span { display: block; font: 400 clamp(1.5rem, 4vh, 2.3rem)/1.35 var(--moderna); }
+  .mensaje small { font-size: 1.05rem; font-weight: 700; }
+  @keyframes asoma { from { opacity: 0; } }
+</style>
+<script>import '../lib/telon';</script>

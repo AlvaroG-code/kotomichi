@@ -1,6 +1,8 @@
 /** Decide si este equipo ve el mundo en 3D o las imágenes, y lo enciende sin frenar la página. */
+import { abrirTelon } from '../../lib/telon';
 import { alEntrar, esperar } from '../../lib/viaje';
 import type { Cual } from './motor';
+import { hechas, montar, pedir3D } from './pagina';
 const leer = (k: string) => { try { return localStorage.getItem(`kotomichi:${k}`); } catch { return null; } };
 
 /** Lo que ha elegido la persona, y lo que dice el equipo de sí mismo. */
@@ -12,25 +14,14 @@ function quiere3D(): boolean {
   const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   return !(n.connection?.saveData || (n.deviceMemory ?? 8) < 4 || (n.hardwareConcurrency ?? 8) < 4);
 }
-/** Pregunta por la tarjeta gráfica. Detiene la página un momento, así que solo se usa si el 3D no va en su propio hilo. */
-let puede: boolean | undefined;
-const hayGrafica = () => (puede ??= (() => {
-  const gl = document.createElement('canvas').getContext('webgl2');
-  if (!gl) return false;
-  const tarjeta = gl.getExtension('WEBGL_debug_renderer_info'), nombre = tarjeta ? String(gl.getParameter(tarjeta.UNMASKED_RENDERER_WEBGL)) : '';
-  gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return leer('3d') === 'si' || !/swiftshader|llvmpipe|software|basic render/i.test(nombre);
-})());
-
-let encendido = false, pagina: typeof import('./pagina') | undefined;
+let encendido = false;
 /** Los modelos que se ven al entrar ya están construidos. */
-const yaHechos = (marco: HTMLElement) => [...marco.querySelectorAll<HTMLElement>('[data-isla]')].filter((p) => { const r = p.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).every((p) => pagina!.hechas.has(p.dataset.isla!));
+const yaHechos = (marco: HTMLElement) => [...marco.querySelectorAll<HTMLElement>('[data-isla]')].filter((p) => { const r = p.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).every((p) => hechas.has(p.dataset.isla!));
 /** Monta un lienzo si el equipo puede. Si falla, se quedan las imágenes. */
 async function encender(marco: HTMLElement, cual: Cual, vida: AbortSignal, listos = false) {
   if (leer('3d') === 'si') marco.dataset.forzar = '';
   try {
-    pagina ??= await import('./pagina');
-    await pagina.montar(cual, marco, vida, hayGrafica);
+    await montar(cual, marco, vida);
     if (vida.aborted || cual !== 'mundo') return;
     // Si venía de otra pantalla y los modelos ya estaban, no hace falta fundir la fotografía
     if (listos) marco.dataset.ya = '';
@@ -38,7 +29,7 @@ async function encender(marco: HTMLElement, cual: Cual, vida: AbortSignal, listo
   } catch (e) {
     console.warn('No se ha podido mostrar el 3D. Se quedan las imágenes.', e);
     delete marco.dataset.activo;
-  }
+  } finally { if (cual === 'mundo') void abrirTelon(); }
 }
 
 alEntrar('[data-mundo]', (marco, vida) => {
@@ -50,9 +41,11 @@ alEntrar('[data-mundo]', (marco, vida) => {
     if (listos) esperar(puesto);
     return;
   }
-  // La primera vez, después de que la página esté pintada
-  const ya = () => setTimeout(() => { if (!vida.aborted) void encender(marco, 'mundo', vida); }, 60);
-  if (document.readyState === 'complete') ya(); else addEventListener('load', ya, { once: true, signal: vida });
+  // La primera vez, en cuanto se ve la fotografía de la isla. Mientras, el motor se va descargando
+  pedir3D();
+  const fotos = [...marco.querySelectorAll<HTMLImageElement>('[data-isla] img')].filter((f) => f.loading !== 'lazy');
+  void Promise.race([Promise.allSettled(fotos.map((f) => f.decode())), new Promise((r) => setTimeout(r, 2500))])
+    .then(() => requestAnimationFrame(() => setTimeout(() => { if (!vida.aborted) void encender(marco, 'mundo', vida); })));
 });
 
 /** Para lo que está más abajo: no se carga hasta que falta poco para verlo. */

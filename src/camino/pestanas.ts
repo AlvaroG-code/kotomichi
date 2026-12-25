@@ -1,5 +1,6 @@
 /** Movimiento de los ejemplos de las pestañas. Con menos movimiento no hay nada automático, pero los botones funcionan. */
 import { sonar } from '../lib/sonido';
+import { aLaVista } from '../lib/telon';
 import { alEntrar } from '../lib/viaje';
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.animaciones === 'no';
 
@@ -158,5 +159,5 @@ alEntrar('[data-ejemplo]', (panel, vida) => {
       for (const s of sellos) s.addEventListener('click', () => { const si = !s.classList.contains('puesto'); sellar(s, si); setTimeout(() => sonar(si ? 'sello' : 'despegar'), si && !quieto() ? 290 : 0); mision.textContent = s.dataset.mision!; });
     },
   };
-  ejemplos[panel.dataset.ejemplo!]?.();
+  void aLaVista.then(() => { if (!vida.aborted) ejemplos[panel.dataset.ejemplo!]?.(); });
 });

@@ -29,6 +29,8 @@ for (const ruta of paginas) {
 
 /** Pulsa donde está el elemento en ese momento, como una persona: las tarjetas flotan y Playwright esperaría a que se parasen. */
 async function pulsar(que: Locator, dedo = false) {
+  // Primero termina de abrirse el rollo de la entrada
+  await expect(que.page().locator('.telon')).toBeHidden({ timeout: 9000 });
   await expect(que).toBeVisible();
   await que.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const { x, y, width, height } = (await que.boundingBox())!, page = que.page();
@@ -166,6 +168,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     page.on('pageerror', (e) => errores.push(e.message));
     await page.emulateMedia({ reducedMotion });
     await page.goto('/app/kana/');
+    await expect(page.locator('.telon')).toBeHidden({ timeout: 9000 });
     await pulsar(page.getByRole('button', { name: /^き/ }));
     await expect(page.locator('[data-par]')).toHaveText('き キ');
     await pulsar(page.getByText('Katakana', { exact: true }));
@@ -179,18 +182,22 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     await pulsar(page.getByText('Katakana', { exact: true }));
     await expect(page.locator('.tabla')).toHaveClass(/kata/);
     await page.goto('/app/kanji/');
+    await expect(page.locator('.telon')).toBeHidden({ timeout: 9000 });
     await page.getByRole('radio', { name: /^山/ }).check({ force: true });
     await expect(page.getByRole('heading', { name: 'Montaña' })).toBeVisible();
     await page.goto('/app/vocabulario/');
+    await expect(page.locator('.telon')).toBeHidden({ timeout: 9000 });
     await page.getByRole('radio', { name: /estudiante/ }).check({ force: true });
     await pulsar(page.getByRole('button', { name: 'Ver el significado' }));
     await expect(page.locator('.naipe[data-pos="0"]')).toHaveClass(/vuelta/);
     await expect(page.locator('.naipe[data-pos="0"] h2')).toHaveText('estudiante');
     await page.goto('/app/clasificacion/');
+    await expect(page.locator('.telon')).toBeHidden({ timeout: 9000 });
     await pulsar(page.getByText('En total', { exact: true }));
     await expect(page.locator('.corre').first()).toContainText('Tanuki');
     await expect(page.locator('.corre').first()).toContainText('4260');
     await page.goto('/app/perfil/');
+    await expect(page.locator('.telon')).toBeHidden({ timeout: 9000 });
     await expect(page.locator('.sello.puesto')).toHaveCount(3, { timeout: 8000 });
     await pulsar(page.getByRole('button', { name: /Parada 4/ }));
     await expect(page.locator('.sello.puesto')).toHaveCount(4);
@@ -460,4 +467,37 @@ test('un enlace a una parada baja hasta ella sin recargar', async ({ page }) => 
   await pulsar(page.locator('#gustos .placa a'));
   await expect(page).toHaveURL(/\/app\/camino\/#gustos$/);
   await expect(page.locator('#gustos')).toBeInViewport();
+});
+
+test('la entrada se abre sola al cargar y no vuelve a salir al cambiar de pestaña', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kotomichi:3d', 'si'));
+  await page.goto('/app/kana/', { waitUntil: 'commit' });
+  await expect(page.locator('.telon')).toBeVisible();
+  await expect(page.locator('.telon')).toHaveCount(0, { timeout: 9000 });
+  await expect(page.locator('[data-mundo]')).toHaveAttribute('data-activo', '');
+  await page.locator('nav').filter({ visible: true }).first().getByRole('link', { name: 'Perfil' }).click();
+  await expect(page.locator('h1')).toHaveText('Perfil');
+  await expect(page.locator('.telon')).toBeHidden();
+});
+
+test('la entrada se puede saltar, y se abre aunque el 3D no llegue nunca', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kotomichi:3d', 'si'));
+  await page.route(/obrero/, () => {});
+  await page.goto('/app/camino/');
+  await expect(page.locator('.telon')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.telon')).toHaveCount(0, { timeout: 2000 });
+  await page.reload();
+  await expect(page.locator('.telon')).toHaveCount(0, { timeout: 8000 });
+  await expect(page.locator('[data-isla=encuentros] img')).toBeVisible();
+});
+
+test('sin 3D o con menos movimiento no hay entrada', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('.telon')).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => localStorage.setItem('kotomichi:3d', 'no'));
+  await page.reload();
+  await expect(page.locator('.telon')).toBeHidden();
 });

@@ -1,6 +1,7 @@
 ---
 import '../styles/base.css';
 import { ClientRouter } from 'astro:transitions';
+import Telon from '../components/Telon.astro';
 
 interface Props { titulo: string; descripcion: string; indexar?: boolean }
 const { titulo, descripcion, indexar = true } = Astro.props;
@@ -34,16 +35,23 @@ const imagen = Astro.site ? new URL('/compartir.png', Astro.site) : undefined;
     <script is:inline>
       // Se aplica antes de pintar para que no parpadee al cargar
       (function () {
-        var r = document.documentElement, t = null, a = null;
-        try { t = localStorage.getItem('kotomichi:tema'); a = localStorage.getItem('kotomichi:animaciones'); } catch (e) {}
+        var r = document.documentElement, n = navigator, t = null, a = null, d = null;
+        try { t = localStorage.getItem('kotomichi:tema'); a = localStorage.getItem('kotomichi:animaciones'); d = localStorage.getItem('kotomichi:3d'); } catch (e) {}
         var noche = t === 'oscuro' || (t !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
         r.dataset.tema = noche ? 'oscuro' : 'claro';
         if (a === 'no') r.dataset.animaciones = 'no';
+        // El rollo de la entrada solo sale si va a haber 3D, con las mismas condiciones que en mundo/arranque.ts
+        var puede = d === 'si' || !((n.connection && n.connection.saveData) || (n.deviceMemory || 8) < 4 || (n.hardwareConcurrency || 8) < 4);
+        if (puede && d !== 'no' && a !== 'no' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          r.dataset.telon = '';
+          setTimeout(function () { delete r.dataset.telon; }, 9000);
+        }
       })();
     </script>
   </head>
   <body>
     <a class="saltar boton" href="#contenido">Saltar al contenido</a>
+    <Telon />
     <slot />
   </body>
 </html>

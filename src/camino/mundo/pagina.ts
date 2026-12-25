@@ -4,17 +4,22 @@
  * a la vez, así que las islas no tiemblan ni la página se frena aunque el 3D vaya retrasado construyendo.
  * El motor sigue vivo al cambiar de pantalla (viaje.ts), con todo lo que ya tiene construido.
  */
-import { ligero } from './equipo';
+import { comprobar, ligero } from './equipo';
 import type { Gesto } from './habitacion';
 import { SOBRA, type Aviso, type Cual, type Cuadro, type Inicial, type Medidas, type Mora, type Motor, type Suceso } from './motor';
 import type { Orden, Respuesta } from './obrero';
+import obrero3D from './obrero.ts?worker&url';
 
 /** Las pantallas de juego refrescan 300 veces por segundo: con unas 75 el movimiento ya es suave y la gráfica descansa. */
 const MINIMO = 12;
 /** En reposo, en el móvil se pinta a 30 cuadros: el vaivén es lento y así no se calienta. */
 const REPOSO = ligero ? 30 : 0;
-/** Safari se queda con el 3D en la página: no se ha podido probar allí que pasar las imágenes entre hilos vaya fino. */
-export const conHilo = () => typeof Worker === 'function' && typeof OffscreenCanvas === 'function' && 'transferToImageBitmap' in OffscreenCanvas.prototype && !/^((?!chrom|android|firefox).)*safari/i.test(navigator.userAgent);
+/** Safari se queda con el 3D en la página hasta probarlo en un iPhone de verdad: ?hilo=1 lo activa en ese teléfono y ?hilo=0 lo quita. */
+const enSafari = (() => {
+  const pide = new URLSearchParams(location.search).get('hilo');
+  try { if (pide === '1') localStorage.setItem('kotomichi:hilo', 'si'); else if (pide === '0') localStorage.removeItem('kotomichi:hilo'); return localStorage.getItem('kotomichi:hilo') === 'si'; } catch { return pide === '1'; }
+})();
+export const conHilo = () => typeof Worker === 'function' && typeof OffscreenCanvas === 'function' && 'transferToImageBitmap' in OffscreenCanvas.prototype && (enSafari || !/^((?!chrom|android|firefox).)*safari/i.test(navigator.userAgent));
 const memoria = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
 
 /** Lo que cambia de una pantalla a otra. */
@@ -24,8 +29,11 @@ const puestos = new Map<Cual, Promise<Puesto>>();
 /** Islas que el motor ya tiene listas para enseñar al momento. */
 export const hechas = new Set<string>();
 
+/** Pide el motor sin quitar sitio a la página: cuando haga falta, ya estará aquí. */
+export const pedir3D = () => { if (conHilo()) void fetch(obrero3D, { priority: 'low' }).catch(() => {}); };
+
 function enOtroHilo(cual: Cual, forzar: boolean): Promise<Puesto> {
-  const obrero = new Worker(new URL('./obrero.ts', import.meta.url), { type: 'module', name: ligero ? 'ligero' : 'completo' }), mandar = (o: Orden) => obrero.postMessage(o);
+  const obrero = new Worker(obrero3D, { type: 'module', name: ligero ? 'ligero' : 'completo' }), mandar = (o: Orden) => obrero.postMessage(o);
   return new Promise((sale, falla) => {
     let puesto: Puesto | undefined;
     const mal = (por: string) => { if (puesto) puesto.sesion?.avisar({ t: 'fallo' }); else { obrero.terminate(); falla(new Error(por)); } };
@@ -46,22 +54,23 @@ function enOtroHilo(cual: Cual, forzar: boolean): Promise<Puesto> {
     mandar({ t: 'crear', cual, forzar });
   });
 }
-async function enLaPagina(cual: Cual, puede: () => boolean): Promise<Puesto> {
-  if (!puede()) throw new Error('sin tarjeta gráfica');
-  const { crearMotor } = await import('./motores'), canvas = document.createElement('canvas');
+async function enLaPagina(cual: Cual, forzar: boolean): Promise<Puesto> {
+  const canvas = document.createElement('canvas');
+  comprobar(canvas, forzar);
+  const { crearMotor } = await import('./motores');
   canvas.setAttribute('aria-hidden', 'true');
   const puesto: Puesto = { aparte: false, vez: 0, canvas, motor: await crearMotor(cual, canvas, (a) => { if (a.t === 'hecha') hechas.add(a.id); else puesto.sesion?.avisar(a); }) };
   return puesto;
 }
 /** El motor de cada clase se crea una vez por visita. */
-const motorDe = (cual: Cual, forzar: boolean, puede: () => boolean) => {
-  if (!puestos.has(cual)) puestos.set(cual, conHilo() ? enOtroHilo(cual, forzar).catch(() => enLaPagina(cual, puede)) : enLaPagina(cual, puede));
+const motorDe = (cual: Cual, forzar: boolean) => {
+  if (!puestos.has(cual)) puestos.set(cual, conHilo() ? enOtroHilo(cual, forzar).catch(() => enLaPagina(cual, forzar)) : enLaPagina(cual, forzar));
   return puestos.get(cual)!;
 };
 
 /** Monta el 3D en la pantalla actual. Se resuelve al enseñar el primer cuadro. `vida` termina al salir de ella. */
-export async function montar(cual: Cual, marco: HTMLElement, vida: AbortSignal, puede: () => boolean) {
-  const forzar = marco.dataset.forzar !== undefined, puesto = await motorDe(cual, forzar, puede), { motor, aparte } = puesto;
+export async function montar(cual: Cual, marco: HTMLElement, vida: AbortSignal) {
+  const forzar = marco.dataset.forzar !== undefined, puesto = await motorDe(cual, forzar), { motor, aparte } = puesto;
   if (vida.aborted) return;
   const piezas = [...marco.querySelectorAll<HTMLElement>(cual === 'mundo' ? '[data-isla]' : '[data-figura]')], zonas = cual === 'mundo' ? [...marco.querySelectorAll<HTMLElement>('[data-zona]')] : [];
   const inicial: Inicial = { forzar, zonas: zonas.map((z) => z.dataset.zona!), piezas: piezas.map((p) => ({ id: (p.dataset.isla ?? p.dataset.figura)!, girar: p.dataset.girar !== undefined, gesto: p.dataset.gesto as Gesto | undefined })) };

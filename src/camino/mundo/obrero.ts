@@ -3,7 +3,8 @@
  * bajar, tocar y leer siguen igual de fluidos. Cada cuadro vuelve como una imagen ya pintada.
  */
 import type { Aviso, Cual, Cuadro, Inicial, Medidas, Motor, Suceso } from './motor';
-import { crearMotor } from './motores';
+import { comprobar } from './equipo';
+import { crearMundo } from './escena';
 
 /** `vez` cuenta las pantallas: lo que llega tarde de la anterior se descarta. */
 export type Orden = { t: 'crear'; cual: Cual; forzar: boolean } | { t: 'empezar'; vez: number; inicial: Inicial } | { t: 'medir'; m: Medidas } | { t: 'pintar'; c: Cuadro } | { t: 'suceso'; s: Suceso };
@@ -12,20 +13,13 @@ const hilo = self as unknown as { postMessage: (m: Respuesta, t?: Transferable[]
 const lienzo = new OffscreenCanvas(1, 1);
 let motor: Motor | undefined, alzada = 0, vez = 0;
 
-/** Sin tarjeta gráfica de verdad, el 3D iría a trompicones: mejor las imágenes. */
-function comprobar(forzar: boolean) {
-  const gl = new OffscreenCanvas(1, 1).getContext('webgl2');
-  if (!gl) throw new Error('sin WebGL');
-  const datos = gl.getExtension('WEBGL_debug_renderer_info'), nombre = datos ? String(gl.getParameter(datos.UNMASKED_RENDERER_WEBGL)) : '';
-  gl.getExtension('WEBGL_lose_context')?.loseContext();
-  if (!forzar && /swiftshader|llvmpipe|software|basic render/i.test(nombre)) throw new Error('sin tarjeta gráfica');
-}
-
 hilo.onmessage = async ({ data }) => {
   try {
     if (data.t === 'crear') {
-      comprobar(data.forzar);
-      motor = await crearMotor(data.cual, lienzo as unknown as HTMLCanvasElement, (a) => hilo.postMessage({ t: 'aviso', vez, a }));
+      comprobar(lienzo, data.forzar);
+      // El mundo va en este mismo archivo: una descarga en vez de tres seguidas
+      const crear = data.cual === 'mundo' ? crearMundo : (await import('./vitrina')).crearVitrina;
+      motor = await crear(lienzo as unknown as HTMLCanvasElement, (a) => hilo.postMessage({ t: 'aviso', vez, a }));
       hilo.postMessage({ t: 'listo' });
     } else if (data.t === 'empezar') { vez = data.vez; motor!.empezar(data.inicial); }
     else if (data.t === 'medir') { alzada = data.m.alzada; motor!.medir(data.m); }

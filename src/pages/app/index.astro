@@ -85,6 +85,7 @@ const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra }
   /* Letras con canto, como si fueran otra pieza del decorado */
   .ja { font: 400 clamp(3.4rem, 5.4vw, 6rem)/1.15 var(--moderna); white-space: nowrap; color: var(--saludo); --p: 0.018em; text-shadow: var(--p) var(--p) 0 var(--canto-letra), calc(var(--p) * 2) calc(var(--p) * 2) 0 var(--canto-letra), calc(var(--p) * 3) calc(var(--p) * 3) 0 var(--canto-letra), calc(var(--p) * 4) calc(var(--p) * 4) 0 var(--canto-letra), calc(var(--p) * 5) calc(var(--p) * 5) 0 var(--canto-letra), calc(var(--p) * 6) calc(var(--p) * 6) 0 var(--canto-letra); }
   .ja span { display: inline-block; animation: cae 0.7s calc(0.15s + var(--i) * 0.09s) cubic-bezier(0.3, 1.5, 0.5, 1) backwards, ola 7s calc(4s + var(--i) * 0.09s) ease-in-out infinite; }
+  :global(html[data-telon='']) .ja span { animation-play-state: paused; }
   @keyframes cae { from { opacity: 0; transform: translateY(-1.1em) rotate(-14deg); } }
   @keyframes ola { 0%, 9%, 100% { translate: 0 0; } 3% { translate: 0 -0.16em; } 6% { translate: 0 0.04em; } }
   h1 { margin-top: 0.4rem; font-size: clamp(1.5rem, 2.2vw, 2.1rem); }

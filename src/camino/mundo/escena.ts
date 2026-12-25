@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { adornosDe, type Adorno } from './adornos';
 import { RADIO, constructores, type Isla } from './islas';
 import { asentar } from './asentar';
-import { enHilo, letrasListas, ligero, lona } from './equipo';
+import { CONTEXTO, enHilo, letrasListas, ligero, lona } from './equipo';
 import type { Gesto } from './habitacion';
 import { cargarFuji, fujiListo } from './fuji';
 import { viento } from './hierba';
@@ -52,7 +52,7 @@ export function montarLuces(escena: THREE.Scene, render: THREE.WebGLRenderer) {
 }
 
 export function crearRender(canvas: HTMLCanvasElement, extra: THREE.WebGLRendererParameters = {}) {
-  const r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance', ...extra });
+  const r = new THREE.WebGLRenderer({ canvas, ...CONTEXTO, ...extra });
   // Preguntar si cada programa ha compilado bien detiene la página: solo mientras se desarrolla
   r.debug.checkShaderErrors = import.meta.env.DEV;
   r.toneMapping = THREE.NeutralToneMapping;
@@ -87,8 +87,7 @@ const radioDe = (id: string) => (id === 'portada' ? RADIO + 0.35 : RADIO);
  * así que al volver a entrar en una pantalla están puestos desde el primer cuadro.
  */
 export const crearMundo: Crear = async (canvas, avisar) => {
-  await letrasListas();
-  const render = crearRender(canvas), escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(CAMPO, 1, 1, 90);
+  const letras = letrasListas(), render = crearRender(canvas), escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(CAMPO, 1, 1, 90);
   const luces = montarLuces(escena, render);
   let fuera = false;
   const hechas = new Map<string, Isla>(), puestos = new Map<Adorno, ReturnType<Adorno['crear']>>(), fallidas = new Set<string>();
@@ -214,11 +213,11 @@ export const crearMundo: Crear = async (canvas, avisar) => {
       render.compile(o, camara, escena);
       foco.removeFromParent();
       o.children = hijos;
-      if (render.info.programs!.length > van) await new Promise((sigue) => { setTimeout(sigue, 14); });
+      if (render.info.programs!.length > van) await new Promise((sigue) => { setTimeout(sigue, 4); });
     }
     await listos();
   };
-  const preparar = async (hacer: () => Promise<THREE.Object3D>, listo: () => void, conFoco = false) => {
+  const preparar = async (hacer: () => Promise<THREE.Object3D>, listo: () => void, conFoco: boolean) => {
     preparando = true;
     try {
       const grupo = await hacer();
@@ -232,15 +231,17 @@ export const crearMundo: Crear = async (canvas, avisar) => {
     preparando = false; espera = 2;
     if (!fuera) listo();
   };
-  const hacerIsla = (id: string) => void preparar(async () => {
+  const montarIsla = async (id: string) => {
     const isla = constructores[id]();
     if (DE_CERO[id]) isla.gesto?.(DE_CERO[id]);
     await respiro(); isla.unir();
-    await respiro(); await asentar(render, isla.grupo, radioDe(id));
+    // Mientras se calcula la sombra del suelo, los materiales ya se van compilando
+    await respiro(); await Promise.all([asentar(render, isla.grupo, radioDe(id)), compilar(isla.grupo, id === 'inicio')]);
     isla.animar(tiempo);
     hechas.set(id, isla);
     return isla.grupo;
-  }, () => {
+  };
+  const ponerIsla = (id: string) => {
     const h = huecos.find((x) => x.id === id), isla = hechas.get(id);
     if (!isla) { fallidas.add(id); return; }
     avisar({ t: 'hecha', id });
@@ -248,16 +249,24 @@ export const crearMundo: Crear = async (canvas, avisar) => {
     h.isla = isla; h.nace = tiempo; h.raiz.add(isla.grupo); sombra = 0;
     if (h.pide) isla.gesto?.(h.pide);
     if (estrenado) avisar({ t: 'lista', i: h.i });
-  }, id === 'inicio');
-  const hacerAdorno = (a: Adorno) => preparar(async () => {
+  };
+  const montarAdorno = (a: Adorno) => {
     const pieza = a.crear();
     pieza.grupo.traverse((o) => { o.castShadow = o.receiveShadow = false; });
     puestos.set(a, pieza);
     return pieza.grupo;
-  }, () => {
+  };
+  const ponerAdorno = (a: Adorno) => {
     const s = adornos.find((x) => x.de === a && !x.pieza);
     if (s) { s.pieza = puestos.get(a); s.raiz.add(s.pieza!.grupo); s.nace = tiempo; }
-  }, a.zona === 'inicio');
+  };
+  /** Los adornos son pequeños: se preparan varios de una vez, y con la isla que se está viendo. */
+  const hacer = (islas: string[], sueltos: Adorno[]) => void preparar(async () => {
+    const lote = new THREE.Group(), t0 = performance.now();
+    for (const id of islas) lote.add(await montarIsla(id));
+    for (const a of sueltos) { if (performance.now() - t0 > 12 && !enHilo) await respiro(); lote.add(montarAdorno(a)); }
+    return lote;
+  }, () => { islas.forEach(ponerIsla); sueltos.forEach((a) => { if (puestos.has(a)) ponerAdorno(a); }); }, islas[0] === 'inicio' || sueltos[0]?.zona === 'inicio');
   const falta = (id: string) => {
     if (hechas.has(id) || fallidas.has(id)) return false;
     // El relieve del Fuji se descarga aparte; si falla, se queda la fotografía
@@ -265,6 +274,8 @@ export const crearMundo: Crear = async (canvas, avisar) => {
     return true;
   };
 
+  /** Cae dentro de la pantalla, sin margen. */
+  const dentro = (v: number, y: number, medio: number) => Math.abs(v - y) < alto * k * 0.5 + medio;
   const seVe = (h: Hueco, y: number) => Math.abs(h.y - y) < alto * k * ALCANCE + h.ancho * k * 0.7;
   // En pantallas estrechas el texto ocupa todo el ancho: arriba no flota nada
   const asoma = (a: Suelto, y: number) => !(ancho < 832 && a.zona !== 'alba' && a.zona !== 'noche' && a.y < 0.3) && Math.abs(a.base.y - y) < alto * k * (ALCANCE + 0.12) * ((DISTANCIA - a.z) / DISTANCIA) + a.raiz.scale.x * a.medio;
@@ -272,16 +283,22 @@ export const crearMundo: Crear = async (canvas, avisar) => {
   /** Elige lo siguiente que hay que construir: primero lo que se ve, después lo más cercano y al final las otras pantallas. */
   function construir(y: number, quieto: boolean, reposo: boolean) {
     if (preparando || --espera > 0 || !(quieto || enHilo)) return;
-    const lista: [number, () => void][] = [];
-    for (const h of huecos) if (!h.isla && falta(h.id)) lista.push([Math.abs(h.y - y) - (seVe(h, y) ? 1e4 : 0), () => void hacerIsla(h.id)]);
-    for (const a of adornos) if (!a.pieza && !puestos.has(a.de)) lista.push([Math.abs(a.base.y - y) - (asoma(a, y) ? 5e3 : 0), () => void hacerAdorno(a.de)]);
-    if (lista.length) { lista.sort((a, b) => a[0] - b[0])[0][1](); return; }
+    const cerca = <T>(lista: [number, T][], n: number) => lista.sort((a, b) => a[0] - b[0]).slice(0, n).map(([, x]) => x);
+    const islas = huecos.filter((h) => !h.isla && falta(h.id)), sueltos = adornos.filter((a) => !a.pieza && !puestos.has(a.de));
+    // Para el primer cuadro, todo lo que se ve va junto
+    if (!estrenado) {
+      const I = islas.filter((h) => dentro(h.y, y, h.ancho * k * 0.4)), A = sueltos.filter((a) => asoma(a, y) && dentro(a.base.y, y, 0));
+      if (I.length + A.length) { hacer(I.map((h) => h.id), A.map((a) => a.de)); return; }
+    }
+    const isla = cerca(islas.map((h) => [Math.abs(h.y - y), h]), 1)[0], juntos = cerca(sueltos.map((a) => [Math.abs(a.base.y - y), a]), 6);
+    if (isla && (seVe(isla, y) || !juntos.length || (!asoma(juntos[0], y) && Math.abs(isla.y - y) < Math.abs(juntos[0].base.y - y)))) { hacer([isla.id], []); return; }
+    if (juntos.length) { hacer([], juntos.map((a) => a.de)); return; }
     if (!reposo) return;
     for (const p of PANTALLAS) {
       const id = p.islas.find(falta);
-      if (id) { void hacerIsla(id); return; }
-      const a = adornosDe(p.zonas, false).find((x) => !puestos.has(x));
-      if (a) { void hacerAdorno(a); return; }
+      if (id) { hacer([id], []); return; }
+      const mas = adornosDe(p.zonas, false).filter((x) => !puestos.has(x)).slice(0, 6);
+      if (mas.length) { hacer([], mas); return; }
     }
   }
 
@@ -303,8 +320,7 @@ export const crearMundo: Crear = async (canvas, avisar) => {
     // La primera vez se espera a que esté todo lo que se ve, y entra de una vez
     if (!estrenado) {
       aguanta += paso;
-      const dentro = (v: number, medio: number) => Math.abs(v - y) < alto * k * 0.5 + medio;
-      if (aguanta < 6000 && (huecos.some((h) => !h.isla && !fallidas.has(h.id) && dentro(h.y, h.ancho * k * 0.4)) || adornos.some((a) => !a.pieza && asoma(a, y) && dentro(a.base.y, 0)))) { calentar(); construir(y, quieto, false); return false; }
+      if (aguanta < 6000 && (huecos.some((h) => !h.isla && !fallidas.has(h.id) && dentro(h.y, y, h.ancho * k * 0.4)) || adornos.some((a) => !a.pieza && asoma(a, y) && dentro(a.base.y, y, 0)))) { calentar(); construir(y, quieto, false); return false; }
       estrenado = true; sombra = 0;
       for (const h of huecos) if (h.isla) { h.nace = h.yo ? tiempo - 9 : tiempo; avisar({ t: 'lista', i: h.i }); }
       for (const a of adornos) a.nace = tiempo - 9;
@@ -350,7 +366,8 @@ export const crearMundo: Crear = async (canvas, avisar) => {
     return true;
   };
 
-  await compilar(piedras, false);
+  render.compile(piedras, camara, escena);
+  await letras;
   canvas.addEventListener('webglcontextlost', () => { if (!fuera) avisar({ t: 'fallo' }); });
   return {
     empezar, medir, pintar,

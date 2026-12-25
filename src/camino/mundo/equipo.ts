@@ -14,6 +14,17 @@ export function lona(w: number, h = w) {
 /** Las texturas se dibujan con el procesador: con la tarjeta gráfica, el primer dibujo detiene la página más de 100 ms. */
 export const A_MANO: CanvasRenderingContext2DSettings = { willReadFrequently: true };
 
+/** Cómo se pide el lienzo del 3D. Three.js recibe el mismo contexto, así que solo se crea una vez. */
+export const CONTEXTO = { alpha: true, antialias: true, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false } as const;
+/** Sin tarjeta gráfica de verdad, el 3D iría a trompicones: mejor las imágenes. */
+export function comprobar(canvas: HTMLCanvasElement | OffscreenCanvas, forzar: boolean) {
+  const gl = canvas.getContext('webgl2', CONTEXTO) as WebGL2RenderingContext | null;
+  if (!gl) throw new Error('sin WebGL');
+  if (forzar) return;
+  const datos = gl.getExtension('WEBGL_debug_renderer_info'), nombre = datos ? String(gl.getParameter(datos.UNMASKED_RENDERER_WEBGL)) : '';
+  if (/swiftshader|llvmpipe|software|basic render/i.test(nombre)) throw new Error('sin tarjeta gráfica');
+}
+
 const ROTULOS = 'すしほんえきカフェであいおにぎりラーメンとまれ北月火水木金土日';
 const LETRAS = [['Dela Gothic One', '400', ROTULOS, '/letras/dela-400.woff2'], ['Shippori Mincho', '600', '猫言', '/letras/shippori-600.woff2'], ['Klee One', '600', '水犬本猫', '/letras/klee-600.woff2']] as const;
 /** Las letras tienen que estar antes de pintar los rótulos. El hilo aparte no ve las de la página y las abre él. */
