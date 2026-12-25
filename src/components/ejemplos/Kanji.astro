@@ -24,7 +24,7 @@ import { KANJI } from '../../data/ejemplos';
 ))}
 <fieldset class="teclas fila">
   <legend class="oculto">Elige un kanji</legend>
-  {KANJI.map((k, i) => <label><input type="radio" name="kanji" value={k.ja} checked={i === 0} aria-label={`${k.ja}, ${k.significado}`} /><span lang="ja" aria-hidden="true">{k.ja}</span></label>)}
+  {KANJI.map((k, i) => <label><input type="radio" autocomplete="off" name="kanji" value={k.ja} checked={i === 0} aria-label={`${k.ja}, ${k.significado}`} /><span lang="ja" aria-hidden="true">{k.ja}</span></label>)}
 </fieldset>
 <style>
   .kanji { display: none; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.6rem; align-items: center; }

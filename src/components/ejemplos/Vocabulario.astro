@@ -20,7 +20,7 @@ import { PALABRAS, NIVELES } from '../../data/ejemplos';
   <fieldset class="lista">
     <legend>Tus palabras</legend>
     {PALABRAS.map((p, i) => (
-      <label><input type="radio" name="palabra" value={i} checked={i === 0} /><span class="kj" lang="ja">{p.ja}</span><span class="qu">{p.significado}<small>{NIVELES[p.nivel]}</small></span><span class="medidor" aria-hidden="true" style={`--i:${i}`}>{[1, 2, 3].map((n) => <i class:list={{ lleno: p.nivel >= n }} style={`--n:${n}`}></i>)}</span></label>
+      <label><input type="radio" autocomplete="off" name="palabra" value={i} checked={i === 0} /><span class="kj" lang="ja">{p.ja}</span><span class="qu">{p.significado}<small>{NIVELES[p.nivel]}</small></span><span class="medidor" aria-hidden="true" style={`--i:${i}`}>{[1, 2, 3].map((n) => <i class:list={{ lleno: p.nivel >= n }} style={`--n:${n}`}></i>)}</span></label>
     ))}
   </fieldset>
 </div>

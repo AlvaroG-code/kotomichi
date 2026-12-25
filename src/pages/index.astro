@@ -213,4 +213,6 @@ import Cajon from '../components/Cajon.astro';
     article, .ancha, .amarilla, .turquesa { clip-path: none; margin: 0; padding: 1.5rem 1rem; }
     .bocadillo { padding-inline: 0.9rem; font-size: 1.25rem; }
   }
+  /* Los móviles más estrechos */
+  @media (max-width: 22rem) { .principio { gap: 0.8rem; } .reparto { gap: 0.4rem; } .reparto figure:not(:only-child) { flex: 1; min-width: 0; } .reparto figure:not(:only-child) .figura, .reparto figure:not(:only-child) img { max-width: 100%; height: auto; } .bocadillo { padding-inline: 0.6rem; font-size: 1.05rem; } figcaption { font-size: 0.9rem; } }
 </style>

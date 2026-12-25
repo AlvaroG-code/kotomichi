@@ -331,3 +331,45 @@ for (const width of [1440, 390]) for (const ruta of ['/', '/app/camino/', '/app/
     expect(await recorre(8)).toBe(0);
   });
 }
+
+test('al volver atrás, los botones y lo que se ve coinciden', async ({ page }) => {
+  await page.goto('/app/kana/');
+  await pulsar(page.getByText('Katakana', { exact: true }));
+  await page.goto('/app/ajustes/');
+  await page.goBack();
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => document.querySelector<HTMLInputElement>('[value=kata]')!.checked === document.querySelector('.tabla')!.classList.contains('kata'))).toBe(true);
+});
+
+test('sin poder guardar nada, la web funciona igual', async ({ page }) => {
+  await page.addInitScript(() => { for (const k of ['getItem', 'setItem'] as const) Storage.prototype[k] = () => { throw new Error('almacenamiento bloqueado'); }; });
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  for (const ruta of ['/', '/app/', '/app/kana/', '/app/ajustes/']) { await page.goto(ruta); await page.waitForTimeout(500); }
+  await page.getByLabel('Oscuro').check();
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro');
+  expect(errores).toEqual([]);
+});
+
+test('el sonido se apaga igual desde Ajustes y desde el menú', async ({ page }) => {
+  await page.goto('/app/ajustes/');
+  const casilla = page.getByLabel('Sonar al tocar las cosas'), interruptor = page.getByRole('switch', { name: 'Sonido' });
+  await casilla.uncheck();
+  await expect(interruptor).toHaveAttribute('aria-checked', 'false');
+  await interruptor.click();
+  await expect(casilla).toBeChecked();
+  await casilla.uncheck();
+  await page.reload();
+  await expect(casilla).not.toBeChecked();
+});
+
+for (const width of [320, 667, 833, 915, 1024, 1216, 2560]) {
+  test(`ninguna pantalla se sale por los lados a ${width} px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height: 700 });
+    for (const ruta of paginas) {
+      await page.goto(ruta);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), ruta).toBe(0);
+    }
+  });
+}

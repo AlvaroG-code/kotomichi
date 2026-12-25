@@ -26,7 +26,7 @@ const { id, ja, titulo, texto, color, oscuro, paisaje = 'montes' } = Astro.props
   arrancar();
 </script>
 <style>
-  .cuadro { min-height: 100vh; --c: var(--claro); color: var(--tinta); --marca: var(--tinta); --sobre-marca: var(--blanco); }
+  .cuadro { min-height: 100vh; overflow-x: clip; --c: var(--claro); color: var(--tinta); --marca: var(--tinta); --sobre-marca: var(--blanco); }
   :global([data-tema='oscuro']) .cuadro { --c: var(--oscuro); color: var(--blanco); --marca: var(--yamabuki); --sobre-marca: var(--tinta); }
   .rejilla { min-height: 100vh; padding: 2.6rem var(--margen) 3.4rem; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); grid-template-rows: auto minmax(0, 1fr); gap: 0.5rem clamp(1.8rem, 3.5vw, 4rem); }
   /* Se ajusta al hueco para que «Clasificación» quepa en una línea */

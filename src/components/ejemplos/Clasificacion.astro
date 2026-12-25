@@ -6,8 +6,8 @@ const final = [...CARRERA].sort((a, b) => b.dias[6] - a.dias[6]), mayor = final[
 <div class="arriba">
   <fieldset class="teclas">
     <legend class="oculto">Periodo</legend>
-    <label><input type="radio" name="periodo" value="semana" checked />Esta semana</label>
-    <label><input type="radio" name="periodo" value="total" />En total</label>
+    <label><input type="radio" autocomplete="off" name="periodo" value="semana" checked />Esta semana</label>
+    <label><input type="radio" autocomplete="off" name="periodo" value="total" />En total</label>
   </fieldset>
   <ol class="dias" aria-hidden="true">{DIAS.map((d) => <li class="ya">{d}</li>)}</ol>
 </div>

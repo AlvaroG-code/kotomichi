@@ -35,5 +35,6 @@ import Logo from '../components/Logo.astro';
   h1 { font-size: clamp(2.5rem, 5.2vw, 5.6rem); line-height: 1.06; }
   p { font-size: 1.2rem; font-weight: 700; }
   .isla { width: min(100%, 84vh); justify-self: center; }
+  @media (max-width: 22rem) { header { gap: 0.8rem; } }
   @media (max-width: 52rem) { main { grid-template-columns: minmax(0, 1fr); align-content: start; } }
 </style>

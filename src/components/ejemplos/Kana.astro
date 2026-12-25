@@ -6,8 +6,8 @@ const cuantos = (e: string) => KANA.filter((k) => k?.estado === e).length;
 <div class="arriba">
   <fieldset class="teclas">
     <legend class="oculto">Silabario</legend>
-    <label><input type="radio" name="silabario" value="hira" checked />Hiragana</label>
-    <label><input type="radio" name="silabario" value="kata" />Katakana</label>
+    <label><input type="radio" autocomplete="off" name="silabario" value="hira" checked />Hiragana</label>
+    <label><input type="radio" autocomplete="off" name="silabario" value="kata" />Katakana</label>
   </fieldset>
   <ul class="leyenda"><li class="bien">Dominados: {cuantos('bien')}</li><li class="curso">En curso: {cuantos('curso')}</li><li class="nada">Por ver: {cuantos('nada')}</li></ul>
 </div>

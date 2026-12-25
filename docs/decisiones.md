@@ -38,7 +38,7 @@
 | Colores | Tinta, ultramar 群青, amarillo 山吹, rosa 躑躅, turquesa 浅葱 y bermellón 朱. El bermellón ya no es solo para sellos | Decidido |
 | Letras | Dela Gothic One para títulos en español y Shippori Mincho para los títulos en japonés, porque la gruesa empasta los kanji | Decidido |
 | Modelos 3D | Hechos por código en `src/camino/mundo/`, sin modelos de terceros | Hecho |
-| Sin 3D | Se ven fotografías de las mismas islas (`npm run fotos`). Pasa si el equipo es modesto, no hay WebGL, se pide menos movimiento, va lento o la pantalla es estrecha. Se puede elegir en Ajustes | Hecho |
+| Sin 3D | Se ven fotografías de las mismas islas (`npm run fotos`). Pasa si el equipo es modesto, no hay WebGL, se pide menos movimiento o va lento. Se puede elegir en Ajustes | Hecho |
 | 3D en el móvil | Apagado al principio, porque Lighthouse en móvil daba 51. Encendido después, ver «Móvil y sonido» | Sustituido |
 | Lighthouse de la portada | 98 en ordenador con el 3D encendido y 90 en móvil simulado, con los modelos detallados. Accesibilidad, buenas prácticas y SEO, 100 | Medido |
 | Diseño anterior | Copias en `privado/diseno-1/` y `privado/diseno-2/` (antes del fondo nuevo), que no se suben a Git | Borrar cuando no haga falta |
@@ -86,7 +86,8 @@
 | Kana en el móvil | Una fila por consonante, teclas de 43 píxeles o más y el resultado siempre a la vista | Hecho |
 | 3D en el móvil | Encendido, con menos hierba, sombras y texturas más pequeñas. En la portada espera al primer gesto para que abra rápido. Si va lento, baja la calidad sola y al final deja las imágenes | Falta probar en teléfonos reales |
 | Sonidos | Generados en `src/lib/sonido.ts`: cuerda en kana (una nota por vocal) y en los pasos de la portada, papel en las tarjetas, pincel en los kanji, sello en el pasaporte, puerta en el menú y una melodía corta al cumplir la meta | Hecho, falta el oído de Álvaro |
-| Cuándo suenan | Solo al tocar algo, nunca con lo que se mueve solo. Se apagan desde el menú y el navegador lo recuerda | Probado |
+| Cuándo suenan | Solo al tocar algo, nunca con lo que se mueve solo. Se apagan desde el menú o Ajustes y el navegador lo recuerda | Probado |
 | Publicación | GitHub Pages, como muestra del diseño. El plan y las notas personales no se suben | Preparado |
 | Carteles que flotan | Suben y bajan los del camino, el plan de Inicio y las tarjetas de las pestañas, también con el ratón encima: al pararse parecían rotos. Se quedan quietos con «menos movimiento» y al usar el teclado | Probado |
 | Letra de Kana | Al pasar a katakana, la あ se da la vuelta y aparece la ア, y el pincel escribe ノ en vez de し. Sin 3D cambia la fotografía | Probado |
+| Revisión antes de publicar | Corregido: al volver atrás, Kana y Vocabulario marcaban un botón y enseñaban otra cosa; el pasaporte no cabía en ventanas medianas y la portada se salía en móviles de 320 píxeles. El sonido se puede apagar también en Ajustes | Probado |
