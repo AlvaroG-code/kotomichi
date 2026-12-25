@@ -12,13 +12,13 @@ let datos: { color: THREE.Texture; normal: THREE.Texture; alturas: Uint16Array }
 export const fujiListo = () => !!datos;
 /** Descarga el relieve. Solo se pide al acercarse a la isla; hasta entonces se ve su fotografía. */
 export const cargarFuji = () => (pedido ??= (async () => {
-  // La imagen se abre fuera del hilo de la página y, en el móvil, a su medida: ocupa cuatro veces menos memoria
+  // La imagen se abre fuera del hilo de la página
   const textura = async (n: string) => {
     const url = `/fuji/${n}.webp`;
     let t: THREE.Texture;
     try {
-      const r = await fetch(url), medida = ligero ? { resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high' as const } : {};
-      t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...medida }));
+      const r = await fetch(url);
+      t = new THREE.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }));
       t.needsUpdate = true;
     } catch { t = await new THREE.TextureLoader().loadAsync(url); }
     t.flipY = false; t.anisotropy = 8;

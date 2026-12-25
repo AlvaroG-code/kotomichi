@@ -12,7 +12,7 @@ import { CONTEXTO, enHilo, letrasListas, ligero, lona } from './equipo';
 import type { Gesto } from './habitacion';
 import { cargarFuji, fujiListo } from './fuji';
 import { viento } from './hierba';
-import { ALCANCE, encajar, enfocar, nitidez, vigilar, type Crear, type Medidas, type Motor } from './motor';
+import { ALCANCE, encajar, enfocar, nitidez, REBAJAS, vigilar, type Crear, type Medidas, type Motor } from './motor';
 import { C, encenderHalos, redonda } from './piezas';
 
 const DISTANCIA = 40, CAMPO = 28, ANCHO_ISLA = 0.84, SUELO = 0.66, INCLINACION = 0.38;
@@ -25,12 +25,12 @@ const escalaDe = (id: string, ancho: number) => (ancho * ANCHO_ISLA) / ((id === 
 
 export function montarLuces(escena: THREE.Scene, render: THREE.WebGLRenderer) {
   const pmrem = new THREE.PMREMGenerator(render);
-  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: ligero ? 128 : 256 }).texture;
+  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 256 }).texture;
   pmrem.dispose();
   const cielo = new THREE.HemisphereLight('#ffffff', '#8f7cff', 1);
   const sol = new THREE.DirectionalLight('#fff4dc', 2.6);
   sol.castShadow = true;
-  sol.shadow.mapSize.setScalar(ligero ? 1024 : 2048);
+  sol.shadow.mapSize.setScalar(2048);
   sol.shadow.bias = -0.0006;
   sol.shadow.normalBias = 0.03;
   sol.shadow.radius = 3.5;
@@ -302,7 +302,7 @@ export const crearMundo: Crear = async (canvas, avisar) => {
     }
   }
 
-  const vigila = vigilar(() => forzar, [() => { tope = ligero ? 1.1 : 1; medir(medidas!); }, () => { render.shadowMap.enabled = false; escena.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of [o.material].flat()) m.needsUpdate = true; }); }], avisar);
+  const vigila = vigilar(() => forzar, [...REBAJAS.map((n) => () => { tope = n; medir(medidas!); }), () => { render.shadowMap.enabled = false; escena.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of [o.material].flat()) m.needsUpdate = true; }); }], avisar);
 
   const pintar: Motor['pintar'] = (c) => {
     if (!medidas) return false;
@@ -362,7 +362,7 @@ export const crearMundo: Crear = async (canvas, avisar) => {
     render.render(escena, camara);
 
     // Si no va fluido, primero baja la nitidez, después quita sombras y al final deja las imágenes
-    vigila(paso, !preparando && espera <= 0);
+    vigila(paso, c.debido, !preparando && espera <= 0);
     return true;
   };
 

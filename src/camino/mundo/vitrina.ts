@@ -3,14 +3,14 @@
  * Va por encima del HTML, sin recoger el ratón, y pinta cada cosa en su hueco [data-figura].
  * El ritmo lo marca animar.ts con eventos: así texto y 3D van a la vez.
  */
-import { enHilo, letrasListas, ligero } from './equipo';
+import { enHilo, letrasListas } from './equipo';
 import * as THREE from 'three';
 import { crearRender, montarLuces } from './escena';
 import { abuela, ana, cuenco, parPalillos, peana, tia, type Personaje } from './figuras';
 import { agua } from './islas';
 import { C, caja, cerezo, fundir, grupo, letra, persona, pino, plastico, prado, puente } from './piezas';
 import { sembrar, viento } from './hierba';
-import { encajar, enfocar, nitidez, vigilar, type Crear, type Medidas, type Mora, type Motor } from './motor';
+import { encajar, enfocar, nitidez, REBAJAS, vigilar, type Crear, type Medidas, type Mora, type Motor } from './motor';
 
 const DISTANCIA = 40, CAMPO = 28, INCLINACION = 0.38;
 
@@ -213,7 +213,7 @@ export const crearVitrina: Crear = async (canvas, avisar) => {
   let ancho = 0, alto = 0, tope = 9, preparando = false, tiempo = 0, sombra = 0, medidas: Medidas | undefined;
   const medir = (m: Medidas) => { medidas = m; ({ ancho, alto } = m); encajar(render, camara, m, Math.min(tope, nitidez(m.puntos))); };
   render.shadowMap.autoUpdate = false;
-  const vigila = vigilar(() => forzar, [() => { tope = ligero ? 1.1 : 1; medir(medidas!); }], avisar);
+  const vigila = vigilar(() => forzar, REBAJAS.map((n) => () => { tope = n; medir(medidas!); }), avisar);
   camara.position.z = DISTANCIA;
   luces.seguir(0);
 
@@ -248,7 +248,7 @@ export const crearVitrina: Crear = async (canvas, avisar) => {
     }
     if (--sombra < 0) { render.shadowMap.needsUpdate = true; sombra = 1; }
     render.render(escena, camara);
-    vigila(ms, !creada && !preparando);
+    vigila(ms, c.debido, !creada && !preparando);
     return true;
   };
   canvas.addEventListener('webglcontextlost', () => { if (!fuera) avisar({ t: 'fallo' }); });

@@ -1,6 +1,6 @@
 /** Verdadero en el hilo aparte donde se pinta el 3D (obrero.ts): ahí no hay página ni `document`. */
 export const enHilo = typeof document === 'undefined';
-/** En pantallas de móvil el mundo es el mismo, con menos hierba, sombras más pequeñas y texturas a su medida. */
+/** En pantallas de móvil el mundo es el mismo, con menos hierba y texturas a su medida. */
 export const ligero = enHilo ? self.name === 'ligero' : matchMedia('(max-width: 52rem)').matches;
 
 /** Lienzo para dibujar texturas. Sirve igual en la página y en el hilo aparte. */

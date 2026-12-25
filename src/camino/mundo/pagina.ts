@@ -147,6 +147,7 @@ export async function montar(cual: Cual, marco: HTMLElement, vida: AbortSignal) 
     const arriba = Math.min(Math.max(0, -m.top), Math.max(0, largo - alto)), ideal = Math.round(Math.min(Math.max(0, arriba - alto * SOBRA), Math.max(0, largo - alzada)));
     if (sitio < 0 || Math.abs(ideal - sitio) > alto * SOBRA * 0.4) sitio = ideal;
     const c: Cuadro = {
+      debido: REPOSO && ahora - movido > 500 ? 1000 / REPOSO : MINIMO,
       paso: ultimo ? ahora - ultimo : 16, quieto: ahora - movido > 160, reposo: memoria >= 4 && (aparte || ahora - movido > 1500), arriba, sitio, raton, ventana: { w: innerWidth, h: innerHeight },
       hora: marco.dataset.hora ? Number(marco.dataset.hora) : undefined, techo: m.top + arriba, izquierda: m.left,
     };

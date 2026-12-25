@@ -6,8 +6,8 @@ import { C } from './piezas';
 type Lapiz = CanvasRenderingContext2D;
 interface Suelo { pintar: (p: Lapiz) => void; canto: string; rugosidad: number; /** Zonas mojadas, más brillantes. */ mojado?: (p: Lapiz) => void }
 
-/** Píxeles por unidad: 2048 de lado en una isla de radio 4, y 1280 en el móvil. */
-const PX = ligero ? 160 : 256, azar = (n: number, s = 0) => { const v = Math.sin(n * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+/** Píxeles por unidad: 2048 de lado en una isla de radio 4, y 1536 en el móvil. */
+const PX = ligero ? 192 : 256, azar = (n: number, s = 0) => { const v = Math.sin(n * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const moteado = (p: Lapiz, r: number, claro: string, oscura: string, n = 5200) => { for (let i = 0; i < n; i++) { p.fillStyle = i % 2 ? claro : oscura; p.globalAlpha = 0.12 + azar(i, 3) * 0.3; const t = 0.012 + azar(i, 4) * 0.022; p.fillRect((azar(i, 1) - 0.5) * 2 * r, (azar(i, 2) - 0.5) * 2 * r, t, t); } p.globalAlpha = 1; };
 const linea = (p: Lapiz, puntos: [number, number][], ancho: number, c: string, trazos: number[] = []) => { p.strokeStyle = c; p.lineWidth = ancho; p.lineJoin = p.lineCap = 'round'; if (trazos.length) p.lineCap = 'butt'; p.setLineDash(trazos); p.beginPath(); puntos.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo'](x, y)); p.stroke(); p.setLineDash([]); };
 const letrero = (p: Lapiz, c: string, x: number, y: number, tam: number, tinta: string, estira = 1) => { p.save(); p.translate(x, y); p.scale(1, estira); p.fillStyle = tinta; p.textAlign = 'center'; p.textBaseline = 'middle'; p.font = `${tam}px "Dela Gothic One"`; p.fillText(c, 0, 0); p.restore(); };
