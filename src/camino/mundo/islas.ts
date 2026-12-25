@@ -20,10 +20,10 @@ const bici = (c: string) => {
   const rueda = (x: number) => [aro(0.25, 0.028, C.tinta, x, 0.28, 0), ...[0, 1, 2, 3].map((i) => cil(0.005, 0.005, 0.48, C.acera, 0, -0.24, 0, 6).rotateZ(i * 0.785)).map((r) => { r.position.set(x, 0.28, 0); return r; })], barra = (...p: [number, number, number][]) => tubo(p, 0.026, c);
   return grupo(0, 0, 0, 0, 1.15, ...rueda(-0.42), ...rueda(0.42), barra([-0.42, 0.28, 0], [-0.12, 0.3, 0], [0.22, 0.62, 0]), barra([-0.42, 0.28, 0], [-0.3, 0.44, 0], [-0.17, 0.6, 0]), barra([-0.12, 0.3, 0], [-0.15, 0.5, 0], [-0.19, 0.72, 0]), barra([-0.17, 0.6, 0], [0, 0.62, 0], [0.22, 0.64, 0]), barra([0.42, 0.28, 0], [0.32, 0.5, 0], [0.22, 0.78, 0]), tubo([[0.12, 0.84, 0.17], [0.23, 0.79, 0], [0.12, 0.84, -0.17]], 0.02, C.tinta), caja(0.24, 0.06, 0.13, C.tinta, -0.2, 0.71, 0, 0.03), caja(0.24, 0.17, 0.26, C.madera, 0.44, 0.62, 0, 0.03));
 };
-const armar = (piezas: THREE.Object3D[], animar: Isla['animar'] = () => {}): Isla => {
+const armar = (piezas: THREE.Object3D[], animar: Isla['animar'] = () => {}, gesto?: Isla['gesto']): Isla => {
   const g = new THREE.Group();
   g.add(...piezas);
-  return { grupo: fundir(g, true), animar };
+  return { grupo: fundir(g, true), animar, gesto };
 };
 
 function portada(): Isla {

@@ -14,7 +14,7 @@ const { id, ja, titulo, texto, color, oscuro, paisaje = 'montes' } = Astro.props
       <a class="boton" href="/app/camino/">Ver el camino</a>
     </div>
     <div class="isla" data-isla={`tab-${id}`} data-girar><img src={`/islas/tab-${id}.webp`} alt={`Carácter ${ja} en volumen`} width="800" height="800" /></div>
-    <section class="panel tablilla" data-ejemplo={id} aria-label={`Ejemplo de ${titulo}`}>
+    <section class="panel tablilla flota" data-ejemplo={id} aria-label={`Ejemplo de ${titulo}`}>
       <p class="aviso"><b>Ejemplo</b> Cuando empieces las lecciones, aquí estará lo tuyo.</p>
       <slot />
     </section>
@@ -36,7 +36,7 @@ const { id, ja, titulo, texto, color, oscuro, paisaje = 'montes' } = Astro.props
   .boton { margin-top: 0.4rem; }
   .isla { align-self: center; justify-self: center; width: min(122%, 64vh, 38rem); margin: -1.5rem -11% -2.5rem; }
   .isla img { object-fit: contain; }
-  .panel { --giro: 0deg; --lado: -1; grid-column: 2; grid-row: 1 / 3; align-self: center; padding: 1.4rem 1.6rem 1.7rem; transform: none; --texto: var(--tinta); --marca: var(--gunjo); --realce: var(--blanco); --texto-suave: #514c78; min-width: 0; }
+  .panel { --vaiven: 0.45rem; --giro: 0deg; --lado: -1; grid-column: 2; grid-row: 1 / 3; align-self: center; padding: 1.4rem 1.6rem 1.7rem; transform: none; --texto: var(--tinta); --marca: var(--gunjo); --realce: var(--blanco); --texto-suave: #514c78; min-width: 0; }
   .aviso { margin-bottom: 1.1rem; font-size: 1rem; color: var(--texto-suave); }
   .aviso b { display: inline-block; margin-right: 0.4rem; padding: 0.05rem 0.6rem; border-radius: 0.4rem; background: var(--tinta); color: var(--blanco); }
   .panel :global(:focus-visible) { outline-color: var(--tinta); }

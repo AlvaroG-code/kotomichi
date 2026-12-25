@@ -29,7 +29,7 @@ const Titulo = detalle ? 'h2' : 'h3';
               <path d="M0 0C0 62 14 50 34 50H66C86 50 100 38 100 100" />
             </svg>
           )}
-          <div class="placa tablilla">
+          <div class="placa tablilla flota">
             <p class="ja" lang="ja">{s.titulo === s.lectura ? s.titulo : <ruby>{s.titulo}<rt>{s.lectura}</rt></ruby>}</p>
             <Titulo>{detalle ? s.nombre : <a href={`/app/camino/#${s.id}`}>{s.nombre}</a>}</Titulo>
             <p>{detalle ? s.contenido : s.logro}</p>
@@ -107,11 +107,9 @@ const Titulo = detalle ? 'h2' : 'h3';
 
   /* Placa con el nombre, como las de los andenes de tren */
   .placa { grid-row: 1; grid-column: 2; justify-self: start; width: min(100%, 23.5rem); padding: 1.2rem 1.5rem 0; --lado: -1; }
-  /* Flotan arriba y abajo, cada uno a su ritmo, y se paran para poder leerlos o pulsarlos */
-  .placa { animation: flotar 4.6s ease-in-out infinite alternate; will-change: translate; }
+  /* Cada cartel flota a su ritmo */
   li:nth-child(2n) .placa { animation-duration: 5.2s; animation-delay: -2.1s; } li:nth-child(3n) .placa { animation-duration: 4.2s; animation-delay: -3.4s; }
-  @keyframes flotar { from { translate: 0 0.6rem; } to { translate: 0 -0.6rem; } }
-  .placa:hover, .placa:focus-within { --giro: 1.5deg; animation-play-state: paused; }
+  .placa:hover, .placa:focus-within { --giro: 1.5deg; }
   .derecha .placa { grid-column: 1; justify-self: end; --lado: 1; }
   .ja { font: 600 2.7rem/1.5 var(--titulo); }
   .ja rt { font: 700 0.95rem var(--cuerpo); color: #514c78; }
@@ -125,7 +123,7 @@ const Titulo = detalle ? 'h2' : 'h3';
   .numero { display: grid; place-items: center; width: 2rem; height: 2rem; background: var(--blanco); color: var(--tinta); border-radius: 0.45rem; font: 400 1.05rem/1 var(--moderna); box-shadow: 0 0.2rem 0 #aaa2e0, 0 0.35rem 0.4rem rgb(23 18 61 / 0.35); }
 
   @media (max-width: 52rem) {
-    .mundo { --fila: 34.5rem; } .mundo.detalle { --fila: 39rem; }
+    .mundo { --fila: 34.5rem; } .mundo.detalle { --fila: 39rem; padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
     .mundo:has(.portada) { --alto-portada: 52rem; }
     li { grid-template-columns: minmax(0, 1fr); align-content: center; }
     .isla { width: min(100%, 20rem); justify-self: start; } .detalle .isla { margin-top: 3.2rem; }

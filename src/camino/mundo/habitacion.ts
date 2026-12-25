@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { enCasa } from './figuras';
 import { C, ambiente, aro, bola, caja, cerezo, cil, de, fundir, grupo, luz, maquina, oscuro, pino, plastico, resplandor, suelo, tejado, torii, torno, tubo, vidrio, vivo } from './piezas';
 
-export type Gesto = 'palabra' | 'racha' | 'meta' | 'repaso' | 'leccion' | 'cumplida' | 'pendiente';
+export type Gesto = 'palabra' | 'racha' | 'meta' | 'repaso' | 'leccion' | 'cumplida' | 'pendiente' | 'hira' | 'kata';
 const suave = THREE.MathUtils.smoothstep, PISO = 0.42, PAJA = '#d3dc97', RIBETE = '#2f6b57', PARED = '#fbe6c4', VIGA = '#6b3a2e';
 
 /** Superficie pintada en un lienzo: el pergamino y las tarjetas. */

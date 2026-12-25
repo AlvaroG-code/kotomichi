@@ -28,7 +28,7 @@ const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra }
         <h1>{SALUDOS.map((s) => <span data-si={s.momento}>{s.es}</span>)}</h1>
       </header>
 
-      <section class="plan tablilla" aria-labelledby="plan">
+      <section class="plan tablilla flota" aria-labelledby="plan">
         <p class="aviso"><b>Ejemplo</b> Cuando empieces las lecciones, aquí estará lo tuyo.</p>
         <h2 id="plan">Hoy, {repaso.minutos + leccion.minutos} minutos</h2>
         <ol>
@@ -139,6 +139,6 @@ const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra }
     .cuarto { width: 100%; } .isla { margin: -1.4rem -3% 0; } .cuarto svg { display: none; }
     .cuarto ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.2rem; padding-right: 0.5rem; margin-block: 0.4rem 0.8rem; }
     .cuarto li { position: static; } .cuarto .meta { grid-column: 1 / -1; } .nota { --giro: 0deg; width: 100%; height: 100%; white-space: normal; align-content: start; } .nota b { font-size: 1.1rem; } .racha small + b + small { display: none; }
-    .largo { display: none; } .plan { padding: 1.1rem 1.1rem 1.5rem; }
+    .largo { display: none; } .plan { margin-top: 0.8rem; padding: 1.1rem 1.1rem 1.5rem; }
   }
 </style>

@@ -8,7 +8,7 @@ import sharp from 'sharp';
 const raiz = join(import.meta.dirname, '..');
 const ISLAS = { portada: [1100, 0], encuentros: [640, 0], compras: [640, 0], 'cada-dia': [640, 0.2], 'la-ciudad': [640, 0.5], gustos: [640, 0.8], conectar: [640, 1], 'hablar-natural': [640, 1], 'el-paso': [640, 0.4],
   tia: [599, 0], abuela: [599, 0], ana: [599, 0], puente: [598, 0], palillos: [598, 0], 'yo-kana': [900, 0], 'yo-lectura': [900, 0], 'yo-kanji': [900, 0], perdido: [700, 0], inicio: [1000, 0], 'inicio-noche': [1000, 1],
-  'tab-kana': [800, 0], 'tab-kanji': [800, 0], 'tab-vocabulario': [800, 0], 'tab-clasificacion': [800, 0], 'tab-perfil': [800, 0] };
+  'tab-kana': [800, 0], 'tab-kana-kata': [800, 0], 'tab-kanji': [800, 0], 'tab-vocabulario': [800, 0], 'tab-clasificacion': [800, 0], 'tab-perfil': [800, 0] };
 const pedidas = process.argv.slice(2);
 const salida = join(raiz, 'public/islas');
 await mkdir(salida, { recursive: true });
@@ -19,10 +19,10 @@ pagina.on('console', (m) => m.type() !== 'debug' && console.log(m.text()));
 await pagina.goto('http://localhost:4321/creditos/');
 for (const [id, [lado, noche]] of Object.entries(ISLAS)) {
   if (pedidas.length && !pedidas.includes(id)) continue;
-  const url = await pagina.evaluate(async ([id, lado, noche]) => {
+  const url = await pagina.evaluate(async ([id, lado, noche, gesto]) => {
     const { fotografiar } = await import('/src/camino/mundo/escena.ts');
-    return fotografiar(id, lado, noche, /^(yo|tab)-/.test(id) ? -0.25 : 0.1);
-  }, [id.replace('-noche', ''), lado, noche]);
+    return fotografiar(id, lado, noche, /^(yo|tab)-/.test(id) ? -0.25 : 0.1, gesto);
+  }, [id.replace(/-(noche|kata)$/, ''), lado, noche, id.endsWith('-kata') ? 'kata' : undefined]);
   let datos = Buffer.from(url.split(',')[1], 'base64');
   // Las figuras sueltas se recortan a su contorno; las islas conservan el hueco que ocupan en 3D
   if (lado < 600 || lado === 900) datos = await sharp(datos).trim().webp({ quality: 88 }).toBuffer();

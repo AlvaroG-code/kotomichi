@@ -88,3 +88,5 @@
 | Sonidos | Generados en `src/lib/sonido.ts`: cuerda en kana (una nota por vocal) y en los pasos de la portada, papel en las tarjetas, pincel en los kanji, sello en el pasaporte, puerta en el menú y una melodía corta al cumplir la meta | Hecho, falta el oído de Álvaro |
 | Cuándo suenan | Solo al tocar algo, nunca con lo que se mueve solo. Se apagan desde el menú y el navegador lo recuerda | Probado |
 | Publicación | GitHub Pages, como muestra del diseño. El plan y las notas personales no se suben | Preparado |
+| Carteles que flotan | Suben y bajan los del camino, el plan de Inicio y las tarjetas de las pestañas, también con el ratón encima: al pararse parecían rotos. Se quedan quietos con «menos movimiento» y al usar el teclado | Probado |
+| Letra de Kana | Al pasar a katakana, la あ se da la vuelta y aparece la ア, y el pincel escribe ノ en vez de し. Sin 3D cambia la fotografía | Probado |

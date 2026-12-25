@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 const paginas = ['/', '/creditos/', '/no-existe/', '/app/', '/app/camino/', '/app/kana/', '/app/kanji/', '/app/vocabulario/', '/app/clasificacion/', '/app/perfil/', '/app/ajustes/'];
 
@@ -25,6 +25,14 @@ for (const ruta of paginas) {
       expect(errores).toEqual([]);
     });
   }
+}
+
+/** Pulsa donde está el elemento en ese momento, como una persona: las tarjetas flotan y Playwright esperaría a que se parasen. */
+async function pulsar(que: Locator, dedo = false) {
+  await expect(que).toBeVisible();
+  await que.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const { x, y, width, height } = (await que.boundingBox())!, page = que.page();
+  await (dedo ? page.touchscreen.tap(x + width / 2, y + height / 2) : page.mouse.click(x + width / 2, y + height / 2));
 }
 
 test('todos los enlaces internos llevan a una página que existe', async ({ page, request }) => {
@@ -158,25 +166,33 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     page.on('pageerror', (e) => errores.push(e.message));
     await page.emulateMedia({ reducedMotion });
     await page.goto('/app/kana/');
-    await page.getByRole('button', { name: /^き/ }).click();
+    await pulsar(page.getByRole('button', { name: /^き/ }));
     await expect(page.locator('[data-par]')).toHaveText('き キ');
-    await page.getByText('Katakana', { exact: true }).click();
+    await pulsar(page.getByText('Katakana', { exact: true }));
+    // La letra de al lado también pasa a katakana, en 3D y en la fotografía
+    const isla = page.locator('[data-isla=tab-kana]'), foto = isla.locator('img');
+    await expect(isla).toHaveAttribute('data-gesto', 'kata');
+    await expect(foto).toHaveAttribute('alt', 'Carácter ア en volumen');
+    await expect.poll(() => foto.evaluate((e: HTMLImageElement) => e.src.endsWith('tab-kana-kata.webp') && e.naturalWidth)).toBe(800);
+    await pulsar(page.getByText('Hiragana', { exact: true }));
+    await expect(foto).toHaveAttribute('alt', 'Carácter あ en volumen');
+    await pulsar(page.getByText('Katakana', { exact: true }));
     await expect(page.locator('.tabla')).toHaveClass(/kata/);
     await page.goto('/app/kanji/');
     await page.getByRole('radio', { name: /^山/ }).check({ force: true });
     await expect(page.getByRole('heading', { name: 'Montaña' })).toBeVisible();
     await page.goto('/app/vocabulario/');
     await page.getByRole('radio', { name: /estudiante/ }).check({ force: true });
-    await page.getByRole('button', { name: 'Ver el significado' }).click();
+    await pulsar(page.getByRole('button', { name: 'Ver el significado' }));
     await expect(page.locator('.naipe[data-pos="0"]')).toHaveClass(/vuelta/);
     await expect(page.locator('.naipe[data-pos="0"] h2')).toHaveText('estudiante');
     await page.goto('/app/clasificacion/');
-    await page.getByText('En total', { exact: true }).click();
+    await pulsar(page.getByText('En total', { exact: true }));
     await expect(page.locator('.corre').first()).toContainText('Tanuki');
     await expect(page.locator('.corre').first()).toContainText('4260');
     await page.goto('/app/perfil/');
     await expect(page.locator('.sello.puesto')).toHaveCount(3, { timeout: 8000 });
-    await page.getByRole('button', { name: /Parada 4/ }).click();
+    await pulsar(page.getByRole('button', { name: /Parada 4/ }));
     await expect(page.locator('.sello.puesto')).toHaveCount(4);
     await expect(page.locator('.mision')).toContainText('La ciudad');
     expect(errores).toEqual([]);
@@ -186,7 +202,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
 test('las pestañas se mueven solas y paran al tocarlas', async ({ page }) => {
   await page.goto('/app/kana/');
   await expect(page.locator('[data-par]')).not.toHaveText('あ ア', { timeout: 8000 });
-  await page.getByRole('button', { name: /^ん/ }).click();
+  await pulsar(page.getByRole('button', { name: /^ん/ }));
   await page.waitForTimeout(2600);
   await expect(page.locator('[data-par]')).toHaveText('ん ン');
 });
@@ -224,12 +240,12 @@ test('los sonidos solo responden a la persona y se pueden apagar', async ({ page
   await page.goto('/app/kana/');
   await page.waitForTimeout(4500);
   expect(await page.evaluate(sonidos), 'los ejemplos que se mueven solos no suenan').toBe(0);
-  await page.getByRole('button', { name: /^き/ }).click();
+  await pulsar(page.getByRole('button', { name: /^き/ }));
   expect(await page.evaluate(sonidos)).toBe(1);
   const interruptor = page.getByRole('switch', { name: 'Sonido' });
   await interruptor.click();
   await expect(interruptor).toHaveAttribute('aria-checked', 'false');
-  await page.getByRole('button', { name: /^く/ }).click();
+  await pulsar(page.getByRole('button', { name: /^く/ }));
   expect(await page.evaluate(sonidos)).toBe(1);
   await page.reload();
   await expect(interruptor).toHaveAttribute('aria-checked', 'false');
@@ -253,11 +269,24 @@ test.describe('en el móvil', () => {
   test('las teclas de kana tienen tamaño de dedo y el resultado se ve', async ({ page }) => {
     await page.goto('/app/kana/');
     const tecla = page.getByRole('button', { name: /^ぬ/ });
-    await tecla.tap();
+    await pulsar(tecla, true);
     const { width, height } = (await tecla.boundingBox())!;
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(43);
     await expect(page.locator('.detalle')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.detalle')).toContainText('«nu»');
+  });
+
+  test('la barra de abajo no tapa el final de ninguna pantalla', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    for (const ruta of paginas.filter((r) => r.startsWith('/app/'))) {
+      await page.goto(ruta);
+      const libre = await page.evaluate(() => {
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+        const abajo = [...document.querySelectorAll<HTMLElement>('main .flota, main p')].filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect().bottom);
+        return document.querySelector('nav[aria-label=Secciones]')!.getBoundingClientRect().top - Math.max(...abajo);
+      });
+      expect(libre, ruta).toBeGreaterThan(30);
+    }
   });
 
   test('el 3D de la portada espera al primer gesto', async ({ page }) => {
@@ -282,16 +311,23 @@ test.describe('en el móvil', () => {
   }
 });
 
-for (const width of [1440, 390]) for (const ruta of ['/', '/app/camino/']) {
+for (const width of [1440, 390]) for (const ruta of ['/', '/app/camino/', '/app/', '/app/kana/', '/app/perfil/']) {
   test(`los carteles de ${ruta} flotan a ${width} px y se quedan quietos con menos movimiento`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    const recorre = async () => {
-      const alturas = await page.locator('.placa').first().evaluate(async (e) => { const t: number[] = []; for (let i = 0; i < 26; i++) { t.push(e.getBoundingClientRect().top + scrollY); await new Promise((r) => setTimeout(r, 200)); } return t; });
+    // Mira 5 s de un vaivén de 9: en el peor momento ve el 60 % del recorrido más corto (14,4 px), unos 8,7 px. Parado daría 0
+    const recorre = async (miradas = 26) => {
+      const alturas = await page.locator('.flota').first().evaluate(async (e, n) => { const t: number[] = []; for (let i = 0; i < n; i++) { t.push(e.getBoundingClientRect().top + scrollY); await new Promise((r) => setTimeout(r, 200)); } return t; }, miradas);
       return Math.max(...alturas) - Math.min(...alturas);
     };
     await page.goto(ruta);
-    expect(await recorre()).toBeGreaterThan(12);
+    expect(await recorre()).toBeGreaterThan(8);
+    const cartel = page.locator('.flota').first();
+    await cartel.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const caja = (await cartel.boundingBox())!;
+    await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
+    await page.waitForTimeout(600);
+    expect(await recorre(), 'también con el ratón encima').toBeGreaterThan(8);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    expect(await recorre()).toBe(0);
+    expect(await recorre(8)).toBe(0);
   });
 }

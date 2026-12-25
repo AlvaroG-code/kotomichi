@@ -1,9 +1,10 @@
 /** Las escenas de las pestañas: cada carácter con sus objetos y su propio movimiento. */
 import * as THREE from 'three';
 import { peana } from './figuras';
+import type { Gesto } from './habitacion';
 import { C, aro, bola, caja, cil, de, fundir, grupo, letra, oscuro, torno, tubo, vivo } from './piezas';
 
-type Escena = [piezas: THREE.Object3D[], animar: (t: number) => void];
+type Escena = [piezas: THREE.Object3D[], animar: (t: number) => void, gesto?: (g: Gesto) => void];
 const suave = THREE.MathUtils.smoothstep;
 /** Salto con aplastamiento: se encoge, sube y rebota al caer. `f` va de 0 a 1. */
 function saltar(o: THREE.Object3D, suelo: number, f: number, alto: number) {
@@ -19,17 +20,34 @@ const libro = (w: number, h: number, d: number, c: string) => grupo(0, 0, 0, 0, 
 const estrella = (r: number, c: string) => { const f = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 + Math.PI / 2, q = i % 2 ? r * 0.46 : r; f[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } f.closePath(); const m = bola(0.1, c); m.geometry = new THREE.ExtrudeGeometry(f, { depth: r * 0.3, bevelEnabled: true, bevelSize: r * 0.1, bevelThickness: r * 0.12, bevelSegments: 4 }).translate(0, 0, -r * 0.15); return m; };
 
 function kana(): Escena {
-  const a = vivo(letra('あ', 3.7, C.rosa, C.tinta)), p = vivo(fundir(pincel(C.shu)));
-  a.position.set(0, 0, -0.9);
+  // Dos caras de lo mismo: あ y ア, con し y ノ en la hoja. Se cambian al ponerse de canto, como las fichas de la tabla
+  const caras = [letra('あ', 3.7, C.rosa, C.tinta), letra('ア', 3.7, C.menta, C.tinta)], a = vivo(grupo(0, 0, -0.9, 0, 1, ...caras)), p = vivo(fundir(pincel(C.shu)));
+  const trazos = ['し', 'ノ'].map((c) => plana(c, 0.95, C.tinta, 0, 0.034, 0.45)), escrito = vivo(grupo(-1.35, 0, 2.05, 0.12, 1, ...trazos));
+  const VUELTA = 0.75;
+  let kata = false, desde = -9, ahora = 0;
+  const ver = (k: boolean) => [caras, trazos].forEach(([h, t]) => { h.visible = !k; t.visible = k; });
+  ver(false);
   p.rotation.set(0.32, 0, -0.42);
-  const hoja = grupo(-1.35, 0, 2.05, 0.12, 1, caja(1.75, 0.02, 1.35, C.blanco, 0, 0.012, 0, 0.005), plana('し', 0.95, C.tinta, 0, 0.034, 0.45), caja(1.9, 0.09, 0.12, C.tinta, 0, 0.02, -0.68, 0.03));
-  return [[peana(C.gunjo, 3.7), a, p, hoja, grupo(1.35, 0, 2.1, -0.18, 1, tintero())], (t) => {
-    saltar(a, 0, (t % 3.4) / 1.3, 0.65); a.rotation.y = Math.sin(t * 0.8) * 0.14;
-    // El pincel recorre el trazo de し y vuelve a mojar
+  const hoja = grupo(-1.35, 0, 2.05, 0.12, 1, caja(1.75, 0.02, 1.35, C.blanco, 0, 0.012, 0, 0.005), caja(1.9, 0.09, 0.12, C.tinta, 0, 0.02, -0.68, 0.03));
+  return [[peana(C.gunjo, 3.7), a, p, hoja, escrito, grupo(1.35, 0, 2.1, -0.18, 1, tintero())], (t) => {
+    ahora = t;
+    const va = t - desde, giro = suave(va / VUELTA, 0, 1), vaiven = Math.sin(t * 0.8) * 0.14;
+    saltar(a, 0, Math.max(0, (va % 3.4) - 1.4) / 1.3, 0.65);
+    if (va < VUELTA) a.position.y = Math.sin((va / VUELTA) * Math.PI) * 1.1;
+    else if (va < VUELTA + 0.25) { const g = Math.sin(((va - VUELTA) / 0.25) * Math.PI); a.scale.set(1 + g * 0.06, 1 - g * 0.11, 1 + g * 0.06); }
+    a.rotation.y = vaiven + (giro < 0.5 ? giro : giro - 1) * Math.PI;
+    ver(giro < 0.5 ? !kata : kata);
+    // El pincel recorre el trazo de la hoja, し o ノ, y vuelve a mojar
     const f = (t % 5) / 5, baja = suave(f, 0.05, 0.12) * (1 - suave(f, 0.62, 0.7)), r = suave(f, 0.12, 0.6);
-    const x = r < 0.7 ? -1.55 : -1.55 + ((r - 0.7) / 0.3) * 0.5, z = 1.7 + (r < 0.7 ? (r / 0.7) * 0.75 : 0.75 - Math.sin(((r - 0.7) / 0.3) * Math.PI * 0.5) * 0.22);
+    const [x, z] = kata ? [-1.08 - r ** 1.5 * 0.56, 1.74 + r ** 0.85 * 0.68]
+      : [r < 0.7 ? -1.55 : -1.55 + ((r - 0.7) / 0.3) * 0.5, 1.7 + (r < 0.7 ? (r / 0.7) * 0.75 : 0.75 - Math.sin(((r - 0.7) / 0.3) * Math.PI * 0.5) * 0.22)];
     const tinta = suave(f, 0.7, 0.82) * (1 - suave(f, 0.92, 1));
     p.position.set(x + (1.05 - x) * tinta, 0.06 + (1 - baja) * 0.55 - tinta * 0.28, z + (2.1 - z) * tinta);
+  }, (g) => {
+    if ((g !== 'hira' && g !== 'kata') || kata === (g === 'kata')) return;
+    kata = !kata;
+    // Recién hecha, sale ya cambiada. A media vuelta, deshace el giro desde donde iba
+    if (ahora) desde = ahora - Math.max(0, VUELTA - (ahora - desde)); else ver(kata);
   }];
 }
 function kanji(): Escena {

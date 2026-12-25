@@ -46,7 +46,15 @@ const ejemplos: Record<string, () => void> = {
     };
     entrar(tabla, () => onda(1300));
     fichas.forEach((f, i) => f.addEventListener('click', () => { elegir(f); sonar('nota', i % 5); }));
-    const silabario = (kata: boolean) => { onda(1300); tabla.classList.toggle('kata', kata); };
+    // La isla de al lado cambia con la tabla, en 3D o en la fotografía
+    const isla = document.querySelector<HTMLElement>('[data-isla=tab-kana]')!, foto = isla.querySelector('img')!;
+    const silabario = (kata: boolean) => {
+      onda(1300); tabla.classList.toggle('kata', kata);
+      isla.dataset.gesto = kata ? 'kata' : 'hira';
+      isla.dispatchEvent(new CustomEvent('gesto', { detail: isla.dataset.gesto }));
+      foto.src = foto.src.replace(/tab-kana(-kata)?\./, `tab-kana${kata ? '-kata' : ''}.`);
+      foto.alt = `Carácter ${kata ? 'ア' : 'あ'} en volumen`;
+    };
     panel.addEventListener('change', (e) => { silabario((e.target as HTMLInputElement).value === 'kata'); sonar('papel'); });
     let n = 0;
     pasear(() => {

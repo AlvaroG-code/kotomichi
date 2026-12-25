@@ -211,6 +211,7 @@ export async function montarMundo(marco: HTMLElement, canvas: HTMLCanvasElement,
       if (h.id === 'el-paso' && proxima && !fujiListo()) { cargarFuji().catch(() => {}); continue; }
       if (!h.isla && !creada && !preparando && proxima && cuadros % 6 === 1) {
         h.isla = constructores[h.id]();
+        if (h.el.dataset.gesto) h.isla.gesto?.(h.el.dataset.gesto as Gesto);
         asentar(render, h.isla.grupo, h.id === 'portada' ? RADIO + 0.35 : RADIO);
         estrenar(h.isla.grupo, h.raiz, () => h.el.classList.add('lista'));
         creada = true;
@@ -279,7 +280,7 @@ export async function montarMundo(marco: HTMLElement, canvas: HTMLCanvasElement,
 }
 
 /** Foto de una isla con fondo transparente. La usa scripts/imagenes.mjs para la versión sin 3D. */
-export async function fotografiar(id: string, lado: number, noche: number, giro = 0): Promise<string> {
+export async function fotografiar(id: string, lado: number, noche: number, giro = 0, gesto?: Gesto): Promise<string> {
   await letrasListas();
   const canvas = document.createElement('canvas');
   const render = crearRender(canvas, { preserveDrawingBuffer: true });
@@ -290,6 +291,7 @@ export async function fotografiar(id: string, lado: number, noche: number, giro 
   if (id === 'el-paso') await cargarFuji();
   viento.value = 1.2;
   const isla = constructores[id]();
+  if (gesto) isla.gesto?.(gesto);
   isla.animar(1.2);
   if (!/^yo-/.test(id)) asentar(render, isla.grupo, id === 'portada' ? RADIO + 0.35 : /tia|abuela|ana/.test(id) ? 2.2 : /puente|palillos/.test(id) ? 3.7 : RADIO);
   isla.grupo.rotation.y = GIRO[id] ?? giro;
