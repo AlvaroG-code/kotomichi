@@ -136,3 +136,28 @@ test('llegar desde otra pestaña, sin recargar, también funciona', async ({ pag
   await page.getByRole('link', { name: 'Mi cuenta' }).filter({ visible: true }).click();
   await expect(page.getByRole('heading', { name: 'Tu perfil' })).toBeVisible();
 });
+
+for (const [ruta, zona] of [['/', ''], ['/app/perfil/', '.texto']] as const) {
+  test(`el botón Entrar de ${ruta} se ve, cabe y lleva a la cuenta`, async ({ page }) => {
+    const { errores } = await simular(page, { dentro: false });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(ruta);
+    const boton = page.locator(`${zona} [data-entrar]`).filter({ visible: true });
+    for (const width of [1920, 1060, 1024, 840, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(boton).toHaveText('Entrar');
+      await expect(boton).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `a ${width}`).toBe(0);
+    }
+    const { violations } = await new AxeBuilder({ page }).include(`${zona || '.lema'} [data-entrar]`).analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+    await boton.click();
+    await expect(page.getByRole('heading', { name: 'Entrar o crear una cuenta' })).toBeVisible();
+    expect(errores).toEqual([]);
+  });
+}
+
+test('con la sesión abierta, el botón pone «Mi cuenta»', async ({ page }) => {
+  await simular(page);
+  for (const [ruta, zona] of [['/', '.cabecera'], ['/app/perfil/', '.texto']]) { await page.goto(ruta); await expect(page.locator(`${zona} [data-entrar]`)).toHaveText('Mi cuenta'); }
+});

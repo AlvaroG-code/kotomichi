@@ -1,6 +1,7 @@
 ---
 /** Barra fija de arriba, como el alero de un tejado japonés. La llevan la portada, la 404 y Créditos. */
 import Cajon from './Cajon.astro';
+import Entrar from './Entrar.astro';
 import Logo from './Logo.astro';
 interface Props { /** En la portada los enlaces bajan por la propia página. */ portada?: boolean }
 const { portada = false } = Astro.props;
@@ -11,6 +12,7 @@ const enlaces = [['camino', '道', 'El camino'], ['palabras', '学', 'Cómo se a
   <nav aria-label="Portada">
     {enlaces.map(([id, ja, nombre]) => <a href={portada ? `#${id}` : `/#${id}`} data-seccion={portada ? id : undefined}><span lang="ja" aria-hidden="true">{ja}</span>{nombre}</a>)}
   </nav>
+  <Entrar />
 </header>
 <script>
   import { alEntrar } from '../lib/viaje';
@@ -38,7 +40,10 @@ const enlaces = [['camino', '道', 'El camino'], ['palabras', '学', 'Cómo se a
   nav span { font: 700 1.25rem/1.5 var(--cuerpo); color: var(--yamabuki); transition: rotate 0.35s cubic-bezier(0.3, 1.9, 0.5, 1), scale 0.35s cubic-bezier(0.3, 1.9, 0.5, 1); }
   nav a:hover { background: rgb(255 255 255 / 0.13); } nav a:hover span { rotate: -10deg; scale: 1.18; }
   nav [aria-current] { background: var(--yamabuki); color: var(--tinta); box-shadow: 0 0.22rem 0 #a87c00; } nav [aria-current]:hover { background: var(--yamabuki); } nav [aria-current] span { color: inherit; }
+  .cabecera :global(.entrar) { padding: 0.5rem 1.1rem 0.55rem; font-size: 0.95rem; box-shadow: 0 0.22rem 0 #a87c00; }
   .cabecera :focus-visible { outline-color: var(--blanco); }
+  /* Con menos ancho no cabe todo: en la portada, el botón pasa junto a «Empezar el camino» */
+  @media (max-width: 66rem) { .cabecera :global(.entrar) { display: none; } }
   @media (max-width: 52rem) { nav { display: none; } }
   @media (max-width: 22rem) { .principio { gap: 0.8rem; } }
 </style>

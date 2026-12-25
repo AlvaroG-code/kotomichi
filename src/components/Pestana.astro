@@ -11,7 +11,7 @@ const { id, ja, titulo, texto, color, oscuro, paisaje = 'montes' } = Astro.props
     <div class="texto">
       <h1>{titulo}</h1>
       <p>{texto}</p>
-      <a class="boton" href="/app/camino/">Ver el camino</a>
+      <div class="acciones"><a class="boton" href="/app/camino/">Ver el camino</a><slot name="accion" /></div>
     </div>
     <div class="isla" data-isla={`tab-${id}`} data-girar><img src={`/islas/tab-${id}.webp`} alt={`Carácter ${ja} en volumen`} width="800" height="800" /></div>
     <section class="panel tablilla flota" data-ejemplo={id} aria-label={`Ejemplo de ${titulo}`}>
@@ -32,7 +32,8 @@ const { id, ja, titulo, texto, color, oscuro, paisaje = 'montes' } = Astro.props
   h1 { font-size: clamp(1.8rem, 13cqi, 4rem); }
   .texto { container-type: inline-size; display: grid; gap: 0.8rem; justify-items: start; }
   .texto p { max-width: 30rem; font-size: 1.1rem; font-weight: 700; }
-  .boton { margin-top: 0.4rem; }
+  /* Por encima de la isla, que en el móvil se mete debajo del texto y taparía el botón */
+  .acciones { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.9rem; margin-block: 0.4rem; }
   .isla { align-self: center; justify-self: center; width: min(122%, 64vh, 38rem); margin: -1.5rem -11% -2.5rem; }
   .isla img { object-fit: contain; }
   .panel { --vaiven: 0.45rem; --giro: 0deg; --lado: -1; grid-column: 2; grid-row: 1 / 3; align-self: center; padding: 1.4rem 1.6rem 1.7rem; transform: none; --texto: var(--tinta); --marca: var(--gunjo); --realce: var(--blanco); --texto-suave: #514c78; min-width: 0; }

@@ -4,6 +4,7 @@ import Logo from '../components/Logo.astro';
 import Mundo from '../camino/Mundo.astro';
 import Altura from '../components/Altura.astro';
 import Cabecera from '../components/Cabecera.astro';
+import Entrar from '../components/Entrar.astro';
 ---
 <Base
   titulo="Kotomichi: aprende japonés desde cero hasta el N5, en español"
@@ -17,7 +18,7 @@ import Cabecera from '../components/Cabecera.astro';
           <div class="lema">
             <h1>Aprende japonés desde cero, un paso detrás de otro</h1>
             <p>Del primer saludo al nivel N5, con cada cosa explicada en español.</p>
-            <a class="boton" href="#camino">Empezar el camino</a>
+            <div class="acciones"><a class="boton" href="#camino">Empezar el camino</a><Entrar /></div>
           </div>
           <div class="escenario">
             <div class="sol" aria-hidden="true"></div>
@@ -94,6 +95,9 @@ import Cabecera from '../components/Cabecera.astro';
   .inicio { height: 100%; padding: calc(var(--alto-barra) + 0.8rem) var(--margen) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); gap: 0; align-items: center; }
   .lema { padding-bottom: 3rem; --marca: var(--texto-cielo); --sobre-marca: var(--dia); }
   h1 { font-size: clamp(2.5rem, 4.7vw, 5.3rem); line-height: 1.06; letter-spacing: -0.02em; text-wrap: wrap; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .acciones :global(.entrar) { --marca: var(--blanco); --sobre-marca: var(--tinta); }
+  @media (min-width: 66.01rem) { .acciones :global(.entrar) { display: none; } }
   .lema p { font-size: clamp(1.1rem, 1.4vw, 1.4rem); font-weight: 700; margin: 1.6rem 0 2rem; max-width: 30rem; }
   .escenario { position: relative; justify-self: center; width: min(100%, calc(max(46rem, 100svh) - 6.5rem)); }
   .sol { position: absolute; z-index: -2; inset: 6% 12% 18%; aspect-ratio: 1; border-radius: 50%; background: var(--shu); }
