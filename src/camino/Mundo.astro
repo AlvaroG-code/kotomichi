@@ -107,7 +107,11 @@ const Titulo = detalle ? 'h2' : 'h3';
 
   /* Placa con el nombre, como las de los andenes de tren */
   .placa { grid-row: 1; grid-column: 2; justify-self: start; width: min(100%, 23.5rem); padding: 1.2rem 1.5rem 0; --lado: -1; }
-  .placa:hover, .placa:focus-within { --giro: 1.5deg; }
+  /* Flotan arriba y abajo, cada uno a su ritmo, y se paran para poder leerlos o pulsarlos */
+  .placa { animation: flotar 4.6s ease-in-out infinite alternate; will-change: translate; }
+  li:nth-child(2n) .placa { animation-duration: 5.2s; animation-delay: -2.1s; } li:nth-child(3n) .placa { animation-duration: 4.2s; animation-delay: -3.4s; }
+  @keyframes flotar { from { translate: 0 0.6rem; } to { translate: 0 -0.6rem; } }
+  .placa:hover, .placa:focus-within { --giro: 1.5deg; animation-play-state: paused; }
   .derecha .placa { grid-column: 1; justify-self: end; --lado: 1; }
   .ja { font: 600 2.7rem/1.5 var(--titulo); }
   .ja rt { font: 700 0.95rem var(--cuerpo); color: #514c78; }

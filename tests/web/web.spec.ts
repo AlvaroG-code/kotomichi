@@ -281,3 +281,17 @@ test.describe('en el móvil', () => {
     });
   }
 });
+
+for (const width of [1440, 390]) for (const ruta of ['/', '/app/camino/']) {
+  test(`los carteles de ${ruta} flotan a ${width} px y se quedan quietos con menos movimiento`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const recorre = async () => {
+      const alturas = await page.locator('.placa').first().evaluate(async (e) => { const t: number[] = []; for (let i = 0; i < 26; i++) { t.push(e.getBoundingClientRect().top + scrollY); await new Promise((r) => setTimeout(r, 200)); } return t; });
+      return Math.max(...alturas) - Math.min(...alturas);
+    };
+    await page.goto(ruta);
+    expect(await recorre()).toBeGreaterThan(12);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await recorre()).toBe(0);
+  });
+}
