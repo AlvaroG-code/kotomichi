@@ -289,12 +289,10 @@ test.describe('en el móvil', () => {
     }
   });
 
-  test('el 3D de la portada espera al primer gesto', async ({ page }) => {
+  test('el 3D de la portada se prepara solo, sin esperar a que alguien toque', async ({ page }) => {
     await page.goto('/');
-    await page.waitForTimeout(1500);
-    await expect(page.locator('[data-mundo]')).not.toHaveAttribute('data-activo');
-    await page.mouse.wheel(0, 300);
     await expect(page.locator('[data-mundo]')).toHaveAttribute('data-activo', '', { timeout: 20000 });
+    await expect(page.locator('[data-isla=portada]')).toHaveClass(/lista/);
   });
 
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -395,10 +393,71 @@ test('en móvil el lienzo va pegado a la página y siempre cubre la pantalla', a
   const page = await contexto.newPage();
   await page.addInitScript(() => localStorage.setItem('kotomichi:3d', 'si'));
   await page.goto('/app/camino/');
-  await expect(page.locator('[data-mundo][data-activo] > canvas[data-pegado]')).toBeAttached({ timeout: 20000 });
+  await expect(page.locator('[data-mundo][data-activo] > canvas')).toBeAttached({ timeout: 20000 });
   for (const y of [0, 700, 1900, 99999, 400]) {
     await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y);
     await expect.poll(() => page.evaluate(() => { const c = document.querySelector('[data-mundo] > canvas')!.getBoundingClientRect(), m = document.querySelector('[data-mundo]')!.getBoundingClientRect(); return c.top <= Math.max(0, m.top) + 1 && c.bottom >= Math.min(innerHeight, m.bottom) - 1; }), { timeout: 10000 }).toBe(true);
   }
   await contexto.close();
+});
+
+const SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+for (const [nombre, opciones] of [['en su propio hilo', {}], ['dentro de la página, como en iPhone', { userAgent: SAFARI }]] as const) {
+  test(`al cambiar de pestaña los modelos ya están puestos (3D ${nombre})`, async ({ browser }) => {
+    const contexto = await browser.newContext(opciones), page = await contexto.newPage(), errores: string[] = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    page.on('console', (m) => { if (/no se ha podido|webgl.*error/i.test(m.text())) errores.push(m.text()); });
+    await page.addInitScript(() => localStorage.setItem('kotomichi:3d', 'si'));
+    await page.goto('/app/kana/');
+    const mundo = page.locator('[data-mundo]'), menu = page.locator('nav').filter({ visible: true }).first();
+    await expect(mundo).toHaveAttribute('data-activo', '', { timeout: 20000 });
+    await page.evaluate(() => { (window as Window & { misma?: boolean }).misma = true; });
+    for (const [enlace, titulo] of [['Perfil', 'Perfil'], ['Camino', 'El camino'], ['Kana', 'Kana'], ['Perfil', 'Perfil']]) {
+      await menu.getByRole('link', { name: enlace }).click();
+      await expect(page.locator('h1')).toHaveText(titulo);
+      await expect(page.locator('[data-isla].lista').first()).toBeAttached({ timeout: 20000 });
+      await expect(page.locator('canvas')).toHaveCount(1);
+    }
+    // La segunda vez no hay fundido: el modelo ya estaba hecho
+    await expect(mundo).toHaveAttribute('data-ya', '');
+    await page.goBack();
+    await expect(page.locator('h1')).toHaveText('Kana');
+    await expect(mundo).toHaveAttribute('data-ya', '');
+    // Los ejemplos siguen respondiendo, y la web no se ha recargado
+    await pulsar(page.locator('.ficha').nth(3));
+    await expect(page.locator('.detalle')).toContainText('Se lee «e»');
+    expect(await page.evaluate(() => (window as Window & { misma?: boolean }).misma)).toBe(true);
+    expect(errores).toEqual([]);
+    await contexto.close();
+  });
+}
+
+test('el tema, las animaciones y el sonido se conservan al cambiar de pestaña', async ({ page }) => {
+  await page.goto('/app/ajustes/');
+  await page.getByText('Oscuro').click();
+  const html = page.locator('html'), menu = page.locator('nav').filter({ visible: true }).first(), sonido = page.locator('[data-sonido]').filter({ visible: true }).first();
+  await expect(html).toHaveAttribute('data-tema', 'oscuro');
+  for (const enlace of ['Kanji', 'Vocabulario', 'Clasificación']) { await menu.getByRole('link', { name: enlace }).click(); await expect(page.locator('h1')).toHaveText(enlace); await expect(html).toHaveAttribute('data-tema', 'oscuro'); }
+  // Una pulsación, un cambio: los botones no se quedan con escuchas de pantallas anteriores
+  const antes = await sonido.getAttribute('aria-checked');
+  await sonido.click();
+  await expect(sonido).toHaveAttribute('aria-checked', antes === 'true' ? 'false' : 'true');
+  await menu.getByRole('link', { name: 'Ajustes' }).or(page.getByRole('link', { name: 'Ajustes' }).filter({ visible: true })).first().click();
+  await expect(page.locator('h1')).toHaveText('Ajustes');
+  await expect(page.locator('input[value=oscuro]')).toBeChecked();
+});
+
+test('Inicio saluda según la hora también al llegar desde otra pestaña', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-05-10T22:30:00'));
+  await page.goto('/app/kana/');
+  await page.locator('nav').filter({ visible: true }).first().getByRole('link', { name: 'Inicio' }).click();
+  await expect(page.locator('.hoy')).toHaveAttribute('data-momento', 'noche');
+  await expect(page.locator('h1')).toContainText('Buenas noches');
+});
+
+test('un enlace a una parada baja hasta ella sin recargar', async ({ page }) => {
+  await page.goto('/');
+  await pulsar(page.locator('#gustos .placa a'));
+  await expect(page).toHaveURL(/\/app\/camino\/#gustos$/);
+  await expect(page.locator('#gustos')).toBeInViewport();
 });

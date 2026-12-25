@@ -10,5 +10,9 @@ export default defineConfig({
   trailingSlash: 'always',
   // Astro 7 quita por defecto los espacios entre elementos en línea. En textos los necesitamos.
   compressHTML: true,
+  // Las otras pantallas se piden antes de tocarlas: son unos pocos KB
+  prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
+  // El 3D trabaja en su propio hilo (src/camino/mundo/obrero.ts) y se descarga por partes
+  vite: { worker: { format: 'es' } },
   integrations: site ? [sitemap({ filter: (pagina) => !pagina.includes('/app/') })] : [],
 });

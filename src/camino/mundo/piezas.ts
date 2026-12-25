@@ -1,9 +1,8 @@
 /** Piezas sueltas del mundo en 3D. Todo está modelado aquí con formas básicas: no hay modelos de terceros. */
 import * as THREE from 'three';
-import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { GLIFOS } from '../glifos';
 import { acabar, tipoDe, type Tipo } from './acabados';
-import { ligero } from './equipo';
+import { A_MANO, ligero, lona } from './equipo';
 
 export const C = {
   tinta: '#17123d', noche: '#241c63', gunjo: '#3b2fe0', cielo: '#6fb7ff', menta: '#17c3b2', hierba: '#4fcf8e', pino: '#128a68',
@@ -222,10 +221,8 @@ export const cerezo = (e = 1) =>
 /** Textura de rótulo: el texto japonés pintado sobre un color. */
 function texturaRotulo(texto: string, fondo: string, tinta: string, vertical: boolean) {
   const t = 128, n = [...texto].length;
-  const lienzo = document.createElement('canvas');
-  lienzo.width = vertical ? t : t * n + 40;
-  lienzo.height = vertical ? t * n + 40 : t;
-  const p = lienzo.getContext('2d')!;
+  const lienzo = lona(vertical ? t : t * n + 40, vertical ? t * n + 40 : t);
+  const p = lienzo.getContext('2d', A_MANO)!;
   p.fillStyle = fondo; p.fillRect(0, 0, lienzo.width, lienzo.height);
   p.strokeStyle = tinta; p.lineWidth = 7; p.strokeRect(10, 10, lienzo.width - 20, lienzo.height - 20);
   p.fillStyle = tinta; p.textAlign = 'center'; p.textBaseline = 'middle'; p.font = `${t * 0.68}px "Dela Gothic One"`;
@@ -248,8 +245,8 @@ const halos: THREE.SpriteMaterial[] = [];
 /** Halo de luz alrededor de los neones. Solo se nota cuando cae la noche. */
 export function resplandor(color: string, tam: number, x = 0, y = 0, z = 0) {
   if (!mancha) {
-    const l = document.createElement('canvas'); l.width = l.height = 128;
-    const p = l.getContext('2d')!, g = p.createRadialGradient(64, 64, 0, 64, 64, 64);
+    const l = lona(128);
+    const p = l.getContext('2d', A_MANO)!, g = p.createRadialGradient(64, 64, 0, 64, 64, 64);
     g.addColorStop(0, '#fffc'); g.addColorStop(0.35, '#fff4'); g.addColorStop(1, '#fff0');
     p.fillStyle = g; p.fillRect(0, 0, 128, 128);
     mancha = new THREE.CanvasTexture(l);
@@ -374,10 +371,25 @@ export function gato() {
     bola(0.035, C.tinta, -0.15, 1.25, 0.39), bola(0.035, C.tinta, 0.15, 1.25, 0.39), bola(0.03, C.rosa, 0, 1.17, 0.42), ...[-1, 1].flatMap((l) => [0, 1].map((k) => cil(0.006, 0.006, 0.26, C.tinta, 0, -0.13, 0, 6).rotateZ(Math.PI / 2 + l * (0.12 - k * 0.24)).translateX(1.12 - k * 0.05).translateY(l * -0.32).translateZ(0.3))), ...[-0.24, 0.24].map((x) => { const o = cil(0.01, 0.08, 0.15, C.petalo, x, 1.52, 0.055, 4); o.rotation.z = -x * 0.9; return o; }), caja(0.2, 0.02, 0.1, oscuro(C.sol, 0.6), -0.15, 0.6, 0.47, 0.005), caja(0.02, 0.24, 0.1, oscuro(C.sol, 0.6), -0.15, 0.39, 0.47, 0.005), caja(0.3, 0.42, 0.08, C.sol, -0.15, 0.3, 0.46, 0.08)), pata };
 }
 
+/** Lee el contorno de una letra: solo usa M, L, H, V, Q y Z, siempre con posiciones absolutas. */
+function contorno(d: string) {
+  const s = new THREE.ShapePath();
+  let x = 0, y = 0;
+  for (const [, orden, numeros] of d.matchAll(/([MLHVQZ])([^MLHVQZ]*)/g)) {
+    const n = (numeros.match(/-?[\d.]+/g) ?? []).map(Number);
+    if (orden === 'Z') { s.currentPath!.autoClose = true; continue; }
+    const cuantos = orden === 'Q' ? 4 : orden === 'H' || orden === 'V' ? 1 : 2;
+    for (let i = 0; i < n.length; i += cuantos) {
+      if (orden === 'Q') { s.quadraticCurveTo(n[i], n[i + 1], (x = n[i + 2]), (y = n[i + 3])); continue; }
+      if (orden === 'H') x = n[i]; else if (orden === 'V') y = n[i]; else { x = n[i]; y = n[i + 1]; }
+      if (orden === 'M' && !i) s.moveTo(x, y); else s.lineTo(x, y);
+    }
+  }
+  return s.toShapes();
+}
 /** Un carácter japonés en volumen, apoyado en su base. */
 export function letra(caracter: string, alto: number, c: Color, canto: Color) {
-  const { paths } = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${GLIFOS[caracter]}"/></svg>`);
-  const geo = new THREE.ExtrudeGeometry(paths.flatMap((p) => p.toShapes()), { depth: 176, bevelEnabled: true, bevelSize: 9, bevelThickness: 21, bevelSegments: 5, curveSegments: 10 });
+  const geo = new THREE.ExtrudeGeometry(contorno(GLIFOS[caracter]), { depth: 176, bevelEnabled: true, bevelSize: 9, bevelThickness: 21, bevelSegments: 5, curveSegments: 10 });
   geo.computeBoundingBox();
   const b = geo.boundingBox!, e = alto / 1000;
   geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -95);

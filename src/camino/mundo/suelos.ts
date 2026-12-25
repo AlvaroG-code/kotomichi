@@ -1,6 +1,6 @@
 /** Suelos pintados: cada parada pisa algo que tiene que ver con lo que se aprende en ella. */
 import * as THREE from 'three';
-import { ligero } from './equipo';
+import { A_MANO, ligero, lona } from './equipo';
 import { C } from './piezas';
 
 type Lapiz = CanvasRenderingContext2D;
@@ -75,8 +75,8 @@ export function pavimento(id: string, r: number, media = false) {
   const { pintar, mojado, rugosidad } = SUELOS[id];
   // La media luna solo pinta su mitad del lienzo, que ocupa la mitad de memoria
   const lienzo = (f: (p: Lapiz) => void, px: number, color: boolean) => {
-    const l = document.createElement('canvas'), lado = r * 2 * px; l.width = media ? lado / 2 : lado; l.height = lado;
-    const p = l.getContext('2d')!; p.scale(px * (r / 4), px * (r / 4)); p.translate(media ? 0 : 4, 4); f(p);
+    const lado = r * 2 * px, l = lona(media ? lado / 2 : lado, lado);
+    const p = l.getContext('2d', A_MANO)!; p.scale(px * (r / 4), px * (r / 4)); p.translate(media ? 0 : 4, 4); f(p);
     const t = new THREE.CanvasTexture(l); if (color) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
     return t;
   };

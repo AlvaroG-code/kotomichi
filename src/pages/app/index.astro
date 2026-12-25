@@ -7,7 +7,7 @@ import { secciones } from '../../data/secciones';
 const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra } = HOY, faltan = HOY.parada.total - HOY.parada.hechas;
 ---
 <App titulo="Inicio" descripcion="Tu habitación en Kotomichi: qué toca hoy y cómo vas." lleno>
-  <div class="hoy" data-mundo data-momento="tarde">
+  <div class="hoy" data-mundo data-momento="tarde" data-horas={JSON.stringify(SALUDOS.map((s) => [s.desde, s.momento]))}>
     <script is:inline define:vars={{ horas: SALUDOS.map((s) => [s.desde, s.momento]) }}>
       // Antes de pintar: el cielo y el saludo dependen de la hora de cada uno
       (function () {
@@ -65,9 +65,8 @@ const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra }
   </div>
 </App>
 <script>
-  import { arrancar } from '../../camino/mundo/arranque';
+  import '../../camino/mundo/arranque';
   import '../../camino/inicio';
-  arrancar();
 </script>
 <style>
   .hoy { min-height: 100vh; --c: #17c3b2; --astro: var(--yamabuki); --saludo: var(--blanco); --canto-letra: var(--tinta); color: var(--tinta); overflow: clip; }

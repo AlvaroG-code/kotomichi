@@ -8,23 +8,20 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { adornosDe, type Adorno } from './adornos';
 import { RADIO, constructores, type Isla } from './islas';
 import { asentar } from './asentar';
-import { ligero } from './equipo';
+import { enHilo, letrasListas, ligero, lona } from './equipo';
 import type { Gesto } from './habitacion';
 import { cargarFuji, fujiListo } from './fuji';
 import { viento } from './hierba';
-import { ALCANCE, crearLienzo, nitidez, vigilar } from './lienzo';
+import { ALCANCE, encajar, enfocar, nitidez, vigilar, type Crear, type Medidas, type Motor } from './motor';
 import { C, encenderHalos, redonda } from './piezas';
 
 const DISTANCIA = 40, CAMPO = 28, ANCHO_ISLA = 0.84, SUELO = 0.66, INCLINACION = 0.38;
-const ROTULOS = 'すしほんえきカフェであいおにぎりラーメンとまれ北月火水木金土日';
 
 /** Giro inicial de las islas que tienen una cara mejor. */
 export const GIRO: Record<string, number> = { portada: 0, perdido: -0.85, inicio: -0.52 };
 
 /** Píxeles por unidad del modelo. La portada lleva una isla algo mayor. */
 const escalaDe = (id: string, ancho: number) => (ancho * ANCHO_ISLA) / ((id === 'portada' ? RADIO + 0.35 : RADIO) * 2);
-
-export const letrasListas = () => Promise.all([document.fonts.load('64px "Dela Gothic One"', ROTULOS), document.fonts.load('600 64px "Shippori Mincho"', '猫言'), document.fonts.load('600 64px "Klee One"', '水犬本猫')]);
 
 export function montarLuces(escena: THREE.Scene, render: THREE.WebGLRenderer) {
   const pmrem = new THREE.PMREMGenerator(render);
@@ -68,60 +65,84 @@ export function crearRender(canvas: HTMLCanvasElement, extra: THREE.WebGLRendere
 /** Curva de la noche según lo que se ha bajado: día, atardecer, noche y amanecer en el paso. */
 const nocheEn = (v: number) => THREE.MathUtils.smoothstep(v, 0.3, 0.6) * (1 - THREE.MathUtils.smoothstep(v, 0.86, 0.98));
 
-interface Hueco { id: string; el: HTMLElement; x: number; y: number; ancho: number; raiz: THREE.Group; isla?: Isla; giro: number; meta: number; vuelta: number; encima: boolean; nace: number }
+interface Hueco { id: string; i: number; girar: boolean; x: number; y: number; ancho: number; raiz: THREE.Group; isla?: Isla; giro: number; meta: number; vuelta: number; encima: boolean; nace: number; /** Ya estaba hecha al entrar. */ yo: boolean; pide?: Gesto }
+type Suelto = Adorno & { /** El adorno original, que es la llave de lo ya construido. */ de: Adorno; raiz: THREE.Group; base: THREE.Vector3; medio: number; talla?: number; nace?: number; pieza?: ReturnType<Adorno['crear']> };
 
-export async function montarMundo(marco: HTMLElement, canvas: HTMLCanvasElement, alFallar: () => void): Promise<() => void> {
+/** Las demás pantallas, por orden de uso: se preparan cuando la actual ya está completa. */
+const PANTALLAS: { islas: string[]; zonas: string[] }[] = [
+  { islas: ['encuentros', 'compras'], zonas: ['dia', 'rosa'] }, { islas: ['inicio'], zonas: ['inicio'] },
+  ...['kana', 'vocabulario', 'kanji', 'clasificacion', 'perfil'].map((id) => ({ islas: [`tab-${id}`], zonas: [id] })),
+  { islas: ['cada-dia', 'la-ciudad', 'gustos', 'conectar', 'hablar-natural', 'el-paso'], zonas: ['azul', 'noche', 'alba'] },
+];
+/** Con qué giro está hecha la fotografía de cada isla (scripts/fotos.mjs). */
+const giroDeFoto = (id: string) => GIRO[id] ?? (id.startsWith('tab-') ? -0.25 : 0.1);
+/** Al volver a una pantalla, sus objetos empiezan como al principio. */
+const DE_CERO: Record<string, Gesto> = { 'tab-kana': 'hira', inicio: 'pendiente' };
+/** Postura normal de una isla: un poco inclinada hacia quien mira. */
+const RECTA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), INCLINACION), NADA = new THREE.Quaternion();
+const radioDe = (id: string) => (id === 'portada' ? RADIO + 0.35 : RADIO);
+
+/**
+ * El mundo entero. Sobrevive al cambiar de página: las islas y los adornos ya hechos se guardan,
+ * así que al volver a entrar en una pantalla están puestos desde el primer cuadro.
+ */
+export const crearMundo: Crear = async (canvas, avisar) => {
   await letrasListas();
-  const render = crearRender(canvas);
-  const escena = new THREE.Scene();
-  const camara = new THREE.PerspectiveCamera(CAMPO, 1, 1, 90);
+  const render = crearRender(canvas), escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(CAMPO, 1, 1, 90);
   const luces = montarLuces(escena, render);
-  const fin = new AbortController();
-  const { signal } = fin;
-
-  const huecos: Hueco[] = [...marco.querySelectorAll<HTMLElement>('[data-isla]')].map((el, i) => {
-    const raiz = new THREE.Group();
-    raiz.rotation.x = INCLINACION;
-    escena.add(raiz);
-    return { id: el.dataset.isla!, el, x: 0, y: 0, ancho: 0, raiz, giro: 0, meta: 0, vuelta: GIRO[el.dataset.isla!] ?? (i % 2 ? 0.22 : -0.22), encima: false, nace: -1 };
-  });
+  let fuera = false;
+  const hechas = new Map<string, Isla>(), puestos = new Map<Adorno, ReturnType<Adorno['crear']>>(), fallidas = new Set<string>();
 
   const piedras = new THREE.InstancedMesh(redonda(1, 0.32, 0.42, ligero ? 2 : 3, 0.14), new THREE.MeshStandardMaterial({ roughness: 0.35 }), 500);
   piedras.castShadow = true;
   piedras.frustumCulled = false;
+  piedras.setColorAt(0, new THREE.Color());
   escena.add(piedras);
   let losas: { p: THREE.Vector3; a: number; n: number }[] = [];
 
-  // Nubes, grullas, faroles y fuegos: solo donde hay cielo por franjas
-  const franjas = [...marco.querySelectorAll<HTMLElement>('[data-zona]')];
-  const adornos = adornosDe(franjas.map((f) => f.dataset.zona!), !!marco.querySelector('[data-isla=portada]')).map((a) => ({ ...a, raiz: new THREE.Group(), base: new THREE.Vector3(), medio: a.alto ?? 0.6, pieza: undefined as ReturnType<Adorno['crear']> | undefined }));
-  for (const a of adornos) escena.add(a.raiz);
+  let huecos: Hueco[] = [], adornos: Suelto[] = [], zonas: string[] = [], forzar = false;
+  let ancho = 0, alto = 0, k = 0, largo = 0, tope = 9, medidas: Medidas | undefined;
+  let tiempo = 0, sombra = 0, espera = 0, estrenado = false, aguanta = 0;
 
-  let ancho = 0, alto = 0, k = 0, largo = 0, densidad = nitidez();
-  const lienzo = crearLienzo(marco, canvas, render, camara);
-  const medir = () => {
-    const base = marco.getBoundingClientRect();
-    if (!lienzo.medir(densidad)) return;
-    ancho = canvas.clientWidth; largo = base.height; alto = ancho / camara.aspect;
+  /** Cambia de pantalla sin tirar nada de lo construido. */
+  const empezar: Motor['empezar'] = (inicial) => {
+    for (const { raiz } of [...huecos, ...adornos]) { raiz.clear(); escena.remove(raiz); }
+    zonas = inicial.zonas; forzar = inicial.forzar; estrenado = false; aguanta = 0; medidas = undefined; losas = []; sombra = 0;
+    huecos = inicial.piezas.map(({ id, girar, gesto }, i) => {
+      const raiz = new THREE.Group(), isla = hechas.get(id);
+      raiz.quaternion.copy(RECTA);
+      escena.add(raiz);
+      if (isla) { raiz.add(isla.grupo); const g = gesto ?? DE_CERO[id]; if (g) isla.gesto?.(g); }
+      return { id, i, girar, x: 0, y: 0, ancho: 0, raiz, isla, giro: 0, meta: 0, vuelta: GIRO[id] ?? (i % 2 ? 0.22 : -0.22), encima: false, nace: -1, yo: !!isla };
+    });
+    adornos = adornosDe(zonas, huecos.some((h) => h.id === 'portada')).map((a) => {
+      const raiz = new THREE.Group(), pieza = puestos.get(a);
+      if (pieza) raiz.add(pieza.grupo);
+      escena.add(raiz);
+      return { ...a, de: a, raiz, base: new THREE.Vector3(), medio: a.alto ?? 0.6, pieza };
+    });
+  };
+
+  const medir: Motor['medir'] = (m) => {
+    medidas = m;
+    encajar(render, camara, m, Math.min(tope, nitidez(m.puntos)));
+    ({ ancho, alto, largo } = m);
     k = (2 * DISTANCIA * Math.tan(THREE.MathUtils.degToRad(CAMPO / 2))) / alto;
     for (const h of huecos) {
-      const r = h.el.getBoundingClientRect();
-      h.ancho = r.width;
-      h.x = (r.left - base.left + r.width / 2 - ancho / 2) * k;
-      h.y = -(r.top - base.top + r.height * SUELO) * k;
+      const r = m.piezas[h.i];
+      h.ancho = r.w;
+      h.x = (r.x + r.w / 2 - ancho / 2) * k;
+      h.y = -(r.y + r.h * SUELO) * k;
       h.raiz.position.set(h.x, h.y, 0);
-      h.raiz.scale.setScalar(escalaDe(h.id, r.width) * k);
+      h.raiz.scale.setScalar(escalaDe(h.id, r.w) * k);
     }
-    const altos = new Map(franjas.map((f, i) => {
-      const r = f.getBoundingClientRect(), sigue = franjas[i + 1]?.getBoundingClientRect().top ?? base.bottom;
-      return [f.dataset.zona!, [r.top - base.top, sigue - r.top]] as const;
-    }));
+    const altos = new Map(zonas.map((z, i) => [z, m.zonas[i]]));
     for (const a of adornos) {
-      const [arriba, mide] = altos.get(a.zona)!, lejania = (DISTANCIA - a.z) / DISTANCIA;
+      const { y: arriba, h: mide } = altos.get(a.zona)!, lejania = (DISTANCIA - a.z) / DISTANCIA;
       // En ventanas estrechas los adornos encogen para no tapar las islas
       const talla = a.tam * Math.min(1, Math.max(0.55, ancho / 1440));
       a.base.set(a.x * (ancho / 2) * k * lejania, -(arriba + mide * a.y) * k, a.z);
-      a.raiz.scale.setScalar(talla * k * lejania);
+      a.raiz.scale.setScalar((a.talla = talla * k * lejania));
     }
     trazarCamino();
   };
@@ -149,98 +170,168 @@ export async function montarMundo(marco: HTMLElement, canvas: HTMLCanvasElement,
       }
     });
     piedras.count = losas.length;
+    piedras.visible = losas.length > 0;
     if (piedras.instanceColor) piedras.instanceColor.needsUpdate = true;
   }
 
-  medir();
-  const observador = new ResizeObserver(medir);
-  observador.observe(marco);
-  if (!ligero) observador.observe(canvas);
-
-  // El puntero inclina un poco el mundo; las islas se giran al pasar por encima o al arrastrar.
-  const puntero = { x: 0, y: 0 };
-  addEventListener('pointermove', (e) => { puntero.x = e.clientX / innerWidth - 0.5; puntero.y = e.clientY / innerHeight - 0.5; }, { signal, passive: true });
-  for (const h of huecos) {
-    h.el.addEventListener('pointerenter', () => { h.encima = true; }, { signal });
-    h.el.addEventListener('pointerleave', () => { h.encima = false; }, { signal });
-    h.el.addEventListener('gesto', (e) => h.isla?.gesto?.((e as CustomEvent<Gesto>).detail), { signal });
-    if (h.el.dataset.girar === undefined) continue;
-    let desde: number | null = null;
-    h.el.addEventListener('pointerdown', (e) => { desde = e.clientX; h.el.setPointerCapture(e.pointerId); }, { signal });
-    h.el.addEventListener('pointermove', (e) => { if (desde !== null) { h.meta += (e.clientX - desde) * 0.011; desde = e.clientX; } }, { signal });
-    for (const tipo of ['pointerup', 'pointercancel'] as const) h.el.addEventListener(tipo, () => { desde = null; }, { signal });
-  }
-
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 0, 1), uno = new THREE.Vector3(), talla = new THREE.Vector3();
-  let cuadro = 0, ultimo = 0, tiempo = 0, visible = true, sombra = 0, espera = 3;
-
-  /** Prepara la pieza en la tarjeta gráfica sin parar la página, y la muestra cuando está lista. */
-  let preparando = false;
-  const respiro = () => new Promise<void>((sigue) => { setTimeout(sigue, 30); });
-  const estrenar = async (pieza: { grupo: THREE.Object3D }, donde: THREE.Object3D, antes?: () => Promise<void>, listo?: () => void) => {
-    preparando = true;
-    try { await antes?.(); if (!signal.aborted) await render.compileAsync(pieza.grupo, camara, escena); } catch { /* se muestra igual */ }
-    preparando = false;
-    if (signal.aborted) return;
-    donde.add(pieza.grupo);
-    listo?.();
-    sombra = 0; espera = 4;
-  };
-  const vigila = vigilar(marco, [() => { densidad = ligero ? 1.1 : 1; medir(); }, () => { render.shadowMap.enabled = false; escena.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of [o.material].flat()) m.needsUpdate = true; }); }], () => { desmontar(); alFallar(); });
+  const deFoto = new THREE.Vector3(), deAqui = new THREE.Vector3();
+  const puntero = { x: 0, y: 0 }, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 0, 1), uno = new THREE.Vector3(), talla = new THREE.Vector3();
+  const respiro = () => new Promise<void>((sigue) => { setTimeout(sigue, enHilo ? 2 : 30); });
   // Las sombras no necesitan ir a la misma velocidad que la imagen
   render.shadowMap.autoUpdate = false;
 
-  const pintar = (ahora: number) => {
-    cuadro = requestAnimationFrame(pintar);
-    const paso = ultimo ? ahora - ultimo : 16;
-    ultimo = ahora;
+  /** Dibuja la pieza una vez, sola y delante de la cámara: así ya está subida a la tarjeta gráfica cuando se vea. */
+  const porCalentar: [THREE.Object3D, () => void][] = [];
+  const calentar = () => { for (const [pieza, sigue] of porCalentar.splice(0)) { subir(pieza); sigue(); } };
+  const subir = (pieza: THREE.Object3D) => {
+    const padre = pieza.parent, vistos = escena.children.filter((o) => o.visible && !(o as THREE.Light).isLight), ojo = camara.clone(), g = new THREE.Group();
+    for (const o of vistos) o.visible = false;
+    ojo.clearViewOffset(); ojo.aspect = 1; ojo.updateProjectionMatrix(); ojo.position.set(0, 0, DISTANCIA); ojo.lookAt(0, 0, 0);
+    g.add(pieza); escena.add(g);
+    render.shadowMap.needsUpdate = true; sombra = 0;
+    render.render(escena, ojo);
+    g.remove(pieza); escena.remove(g); padre?.add(pieza);
+    for (const o of vistos) o.visible = true;
+  };
+
+  /** Una sola cosa cada vez, y por pasos: construir, juntar, sentar en el suelo y subir a la tarjeta gráfica. */
+  let preparando = false;
+  const foco = new THREE.PointLight('#fff', 0);
+  /** Usar un programa que aún se está compilando detiene todo hasta que acaba. */
+  const listos = async () => {
+    const faltan = () => (render.info.programs as unknown as { isReady(): boolean }[]).some((p) => !p.isReady());
+    while (!fuera && faltan()) await new Promise((sigue) => { setTimeout(sigue, 10); });
+  };
+  /** Compila los materiales de uno en uno. Todos a la vez ocuparían la tarjeta gráfica 100 ms, y la página se pararía con ella. */
+  const compilar = async (grupo: THREE.Object3D, conFoco: boolean) => {
+    const mallas = new Map<string, THREE.Object3D>();
+    grupo.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) mallas.set(`${[m].flat().map((x) => x.id)} ${o.type} ${!!(o as THREE.Mesh).geometry.attributes.color} ${o.receiveShadow}`, o); });
+    for (const o of mallas.values()) {
+      if (fuera) return;
+      const van = render.info.programs!.length, hijos = o.children;
+      o.children = [];
+      if (conFoco) escena.add(foco);
+      render.compile(o, camara, escena);
+      foco.removeFromParent();
+      o.children = hijos;
+      if (render.info.programs!.length > van) await new Promise((sigue) => { setTimeout(sigue, 14); });
+    }
+    await listos();
+  };
+  const preparar = async (hacer: () => Promise<THREE.Object3D>, listo: () => void, conFoco = false) => {
+    preparando = true;
+    try {
+      const grupo = await hacer();
+      // Los materiales se compilan según las luces que haya: la casa de Inicio lleva una lámpara, y sus nubes tienen que contar con ella
+      await compilar(grupo, conFoco);
+      if (conFoco && !grupo.getObjectByProperty('isPointLight', true)) grupo.add(foco);
+      if (!fuera) await render.compileAsync(grupo, camara, escena);
+      if (!fuera) await new Promise<void>((sigue) => { porCalentar.push([grupo, sigue]); });
+      foco.removeFromParent();
+    } catch (e) { console.warn('Una pieza del 3D no se ha podido preparar:', e); }
+    preparando = false; espera = 2;
+    if (!fuera) listo();
+  };
+  const hacerIsla = (id: string) => void preparar(async () => {
+    const isla = constructores[id]();
+    if (DE_CERO[id]) isla.gesto?.(DE_CERO[id]);
+    await respiro(); isla.unir();
+    await respiro(); await asentar(render, isla.grupo, radioDe(id));
+    isla.animar(tiempo);
+    hechas.set(id, isla);
+    return isla.grupo;
+  }, () => {
+    const h = huecos.find((x) => x.id === id), isla = hechas.get(id);
+    if (!isla) { fallidas.add(id); return; }
+    avisar({ t: 'hecha', id });
+    if (!h || h.isla) return;
+    h.isla = isla; h.nace = tiempo; h.raiz.add(isla.grupo); sombra = 0;
+    if (h.pide) isla.gesto?.(h.pide);
+    if (estrenado) avisar({ t: 'lista', i: h.i });
+  }, id === 'inicio');
+  const hacerAdorno = (a: Adorno) => preparar(async () => {
+    const pieza = a.crear();
+    pieza.grupo.traverse((o) => { o.castShadow = o.receiveShadow = false; });
+    puestos.set(a, pieza);
+    return pieza.grupo;
+  }, () => {
+    const s = adornos.find((x) => x.de === a && !x.pieza);
+    if (s) { s.pieza = puestos.get(a); s.raiz.add(s.pieza!.grupo); s.nace = tiempo; }
+  }, a.zona === 'inicio');
+  const falta = (id: string) => {
+    if (hechas.has(id) || fallidas.has(id)) return false;
+    // El relieve del Fuji se descarga aparte; si falla, se queda la fotografía
+    if (id === 'el-paso' && !fujiListo()) { cargarFuji().catch(() => fallidas.add(id)); return false; }
+    return true;
+  };
+
+  const seVe = (h: Hueco, y: number) => Math.abs(h.y - y) < alto * k * ALCANCE + h.ancho * k * 0.7;
+  // En pantallas estrechas el texto ocupa todo el ancho: arriba no flota nada
+  const asoma = (a: Suelto, y: number) => !(ancho < 832 && a.zona !== 'alba' && a.zona !== 'noche' && a.y < 0.3) && Math.abs(a.base.y - y) < alto * k * (ALCANCE + 0.12) * ((DISTANCIA - a.z) / DISTANCIA) + a.raiz.scale.x * a.medio;
+
+  /** Elige lo siguiente que hay que construir: primero lo que se ve, después lo más cercano y al final las otras pantallas. */
+  function construir(y: number, quieto: boolean, reposo: boolean) {
+    if (preparando || --espera > 0 || !(quieto || enHilo)) return;
+    const lista: [number, () => void][] = [];
+    for (const h of huecos) if (!h.isla && falta(h.id)) lista.push([Math.abs(h.y - y) - (seVe(h, y) ? 1e4 : 0), () => void hacerIsla(h.id)]);
+    for (const a of adornos) if (!a.pieza && !puestos.has(a.de)) lista.push([Math.abs(a.base.y - y) - (asoma(a, y) ? 5e3 : 0), () => void hacerAdorno(a.de)]);
+    if (lista.length) { lista.sort((a, b) => a[0] - b[0])[0][1](); return; }
+    if (!reposo) return;
+    for (const p of PANTALLAS) {
+      const id = p.islas.find(falta);
+      if (id) { void hacerIsla(id); return; }
+      const a = adornosDe(p.zonas, false).find((x) => !puestos.has(x));
+      if (a) { void hacerAdorno(a); return; }
+    }
+  }
+
+  const vigila = vigilar(() => forzar, [() => { tope = ligero ? 1.1 : 1; medir(medidas!); }, () => { render.shadowMap.enabled = false; escena.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of [o.material].flat()) m.needsUpdate = true; }); }], avisar);
+
+  const pintar: Motor['pintar'] = (c) => {
+    if (!medidas) return false;
+    const { paso, arriba, quieto } = c;
     if (paso < 250) viento.value = tiempo += paso / 1000;
-    const { arriba } = lienzo.colocar(ahora), quieto = lienzo.quieto(ahora);
-    if (!lienzo.toca(ahora)) return;
+    puntero.x = c.raton.x / c.ventana.w - 0.5; puntero.y = c.raton.y / c.ventana.h - 0.5;
+    enfocar(camara, medidas, c);
     const y = -(arriba + alto / 2) * k;
     camara.position.set(puntero.x * 2.2, y - puntero.y * 1.2, DISTANCIA);
     camara.lookAt(0, y, 0);
     luces.seguir(y);
     const recorrido = largo > alto ? arriba / (largo - alto) : 0;
-    luces.hora(marco.dataset.hora ? Number(marco.dataset.hora) : nocheEn(recorrido));
+    luces.hora(c.hora ?? nocheEn(recorrido));
 
-    // Se construye de una en una y solo con la página quieta: mientras tanto se ve su fotografía
-    let hueco = quieto && !preparando && --espera < 0;
+    // La primera vez se espera a que esté todo lo que se ve, y entra de una vez
+    if (!estrenado) {
+      aguanta += paso;
+      const dentro = (v: number, medio: number) => Math.abs(v - y) < alto * k * 0.5 + medio;
+      if (aguanta < 6000 && (huecos.some((h) => !h.isla && !fallidas.has(h.id) && dentro(h.y, h.ancho * k * 0.4)) || adornos.some((a) => !a.pieza && asoma(a, y) && dentro(a.base.y, 0)))) { calentar(); construir(y, quieto, false); return false; }
+      estrenado = true; sombra = 0;
+      for (const h of huecos) if (h.isla) { h.nace = h.yo ? tiempo - 9 : tiempo; avisar({ t: 'lista', i: h.i }); }
+      for (const a of adornos) a.nace = tiempo - 9;
+    }
+
     for (const h of huecos) {
-      const cerca = Math.abs(h.y - y) < alto * k * 0.5 + h.ancho * k;
-      h.raiz.visible = cerca && !!h.isla;
-      const proxima = cerca || (h.y - y > -alto * k * 2.6 && h.y - y < alto * k);
-      // El relieve del Fuji se descarga aparte; si falla, se queda la fotografía
-      if (h.id === 'el-paso' && proxima && !fujiListo()) { cargarFuji().catch(() => {}); continue; }
-      if (!h.isla && hueco && proxima) {
-        hueco = false;
-        const isla = (h.isla = constructores[h.id]());
-        if (h.el.dataset.gesto) isla.gesto?.(h.el.dataset.gesto as Gesto);
-        void estrenar(isla, h.raiz, async () => { await respiro(); isla.unir(); await respiro(); await asentar(render, isla.grupo, h.id === 'portada' ? RADIO + 0.35 : RADIO); }, () => { h.nace = tiempo; h.el.classList.add('lista'); });
-      }
-      if (!h.raiz.visible || h.nace < 0) continue;
-      // Empieza quieta, igual que su fotografía, y poco a poco coge vaivén
-      const suave = Math.min(1, (tiempo - h.nace) / 2);
+      h.raiz.visible = !!h.isla && seVe(h, y);
+      if (!h.raiz.visible) continue;
+      // Empieza igual que su fotografía, y poco a poco coge su giro y su vaivén
+      const suave = THREE.MathUtils.smoothstep(tiempo - h.nace, 0.4, 3.2);
       h.giro += (h.meta - h.giro) * 0.09;
-      h.isla!.grupo.rotation.y = h.vuelta + h.giro + Math.sin(tiempo * 0.35 + h.y) * (h.id === 'inicio' ? 0.045 : 0.13) * suave + (h.encima ? puntero.x * 0.9 : 0);
-      const s = h.raiz.scale.x, meta = escalaDe(h.id, h.ancho) * k * (h.encima && h.el.dataset.girar === undefined ? 1.06 : 1);
+      h.isla!.grupo.rotation.y = THREE.MathUtils.lerp(giroDeFoto(h.id), h.vuelta, suave) + h.giro + Math.sin(tiempo * 0.35 + h.y) * (h.id === 'inicio' ? 0.045 : 0.13) * suave + (h.encima ? puntero.x * 0.9 : 0);
+      // La fotografía está hecha de frente: se compensa que aquí la cámara la mire desde un lado
+      if (suave < 1) h.raiz.quaternion.setFromUnitVectors(deFoto.set(0, (SUELO - 0.5) * h.ancho * k, DISTANCIA).normalize(), deAqui.set(camara.position.x - h.x, camara.position.y - h.y, DISTANCIA).normalize()).slerp(NADA, suave).multiply(RECTA);
+      else h.raiz.quaternion.copy(RECTA);
+      const s = h.raiz.scale.x, meta = escalaDe(h.id, h.ancho) * k * (h.encima && !h.girar ? 1.06 : 1);
       h.raiz.scale.setScalar(s + (meta - s) * 0.12);
       h.raiz.position.y = h.y + Math.sin(tiempo * 0.8 + h.x) * 5 * k * suave;
       h.isla!.animar(tiempo);
     }
     for (const a of adornos) {
-      // En pantallas estrechas el texto ocupa todo el ancho: arriba no flota nada
-      a.raiz.visible = !(ancho < 832 && a.zona !== 'alba' && a.zona !== 'noche' && a.y < 0.3) && Math.abs(a.base.y - y) < alto * k * (ALCANCE + 0.12) * ((DISTANCIA - a.z) / DISTANCIA) + a.raiz.scale.x * a.medio;
+      a.raiz.visible = !!a.pieza && asoma(a, y);
       if (!a.raiz.visible) continue;
-      if (!a.pieza) {
-        if (!hueco) continue;
-        a.pieza = a.crear();
-        a.pieza.grupo.traverse((o) => { o.castShadow = o.receiveShadow = false; });
-        void estrenar(a.pieza, a.raiz);
-        hueco = false;
-      }
       a.raiz.position.copy(a.base);
-      a.pieza.animar?.(tiempo, a.raiz);
+      // Si alguien baja más deprisa de lo que se construye, crecen en vez de aparecer de golpe
+      a.raiz.scale.setScalar(a.talla! * Math.max(0.001, THREE.MathUtils.smoothstep(tiempo - (a.nace ?? -9), 0, 0.7)));
+      a.pieza!.animar?.(tiempo, a.raiz);
     }
     for (const l of losas) {
       q.setFromAxisAngle(eje, l.a);
@@ -248,39 +339,36 @@ export async function montarMundo(marco: HTMLElement, canvas: HTMLCanvasElement,
       piedras.setMatrixAt(l.n, m4);
     }
     piedras.instanceMatrix.needsUpdate = true;
+    // Van antes de pintar: al calentar una pieza se usa el mismo lienzo
+    calentar();
+    construir(y, quieto, c.reposo);
     if (--sombra < 0) { render.shadowMap.needsUpdate = true; sombra = ligero ? 2 : 1; }
     render.render(escena, camara);
 
     // Si no va fluido, primero baja la nitidez, después quita sombras y al final deja las imágenes
-    vigila(paso, !preparando && espera < 0);
+    vigila(paso, !preparando && espera <= 0);
+    return true;
   };
-  const ajustar = () => {
-    cancelAnimationFrame(cuadro);
-    ultimo = 0;
-    if (visible && !document.hidden && !signal.aborted) cuadro = requestAnimationFrame(pintar);
-  };
-  const vista = new IntersectionObserver(([e]) => { visible = e.isIntersecting; ajustar(); });
-  vista.observe(marco);
-  document.addEventListener('visibilitychange', ajustar, { signal });
-  canvas.addEventListener('webglcontextlost', () => { desmontar(); alFallar(); }, { signal });
 
-  function desmontar() {
-    fin.abort();
-    cancelAnimationFrame(cuadro);
-    observador.disconnect();
-    vista.disconnect();
-    lienzo.quitar();
-    for (const h of huecos) h.el.classList.remove('lista');
-    render.dispose();
-  }
-  ajustar();
-  return desmontar;
-}
+  await compilar(piedras, false);
+  canvas.addEventListener('webglcontextlost', () => { if (!fuera) avisar({ t: 'fallo' }); });
+  return {
+    empezar, medir, pintar,
+    suceso(s) {
+      const h = huecos[s.i];
+      if (!h) return;
+      if (s.t === 'encima') h.encima = s.si;
+      else if (s.t === 'girar') h.meta += s.d;
+      else if (s.t === 'gesto') { h.pide = s.g; h.isla?.gesto?.(s.g); }
+    },
+    quitar() { fuera = true; render.dispose(); },
+  };
+};
 
 /** Foto de una isla con fondo transparente. La usa scripts/imagenes.mjs para la versión sin 3D. */
 export async function fotografiar(id: string, lado: number, noche: number, giro = 0, gesto?: Gesto): Promise<string> {
   await letrasListas();
-  const canvas = document.createElement('canvas');
+  const canvas = lona(1);
   const render = crearRender(canvas, { preserveDrawingBuffer: true });
   render.setSize(lado, lado, false);
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(CAMPO, 1, 1, 90);

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { C, caja, cil, grupo, luz, resplandor, tejado, vivo } from './piezas';
 import { formaDeNube } from './adornos';
-import { ligero } from './equipo';
+import { A_MANO, ligero, lona } from './equipo';
 
 const azar = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
 const paso = THREE.MathUtils.smoothstep, MALLA = 257, LADOS = ligero ? 168 : 252, ANILLOS = ligero ? 76 : 112;
@@ -101,8 +101,8 @@ export function cieloDelFuji(r: number, h: number) {
   const disco = (radio: number, c: string, z: number) => { const d = cil(radio, radio, 0.05, luz(c), 0, 0, 0, 64); d.rotation.x = Math.PI / 2; d.position.set(0, 0, z); return d; };
   const halo = resplandor(C.sol, 5.4, 0, 0, -2.2), sol = vivo(grupo(0, 0, -r * 0.62, 0, 1, disco(1.38, '#fff3c4', 0), disco(1.28, C.shu, 0.05), rayos, halo));
   // Nieve al viento: motas difusas, no bolitas
-  const lienzo = document.createElement('canvas'); lienzo.width = lienzo.height = 64;
-  const p = lienzo.getContext('2d')!, d = p.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, 'rgba(255,255,255,.9)'); d.addColorStop(0.4, 'rgba(255,255,255,.35)'); d.addColorStop(1, 'rgba(255,255,255,0)'); p.fillStyle = d; p.fillRect(0, 0, 64, 64);
+  const lienzo = lona(64);
+  const p = lienzo.getContext('2d', A_MANO)!, d = p.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, 'rgba(255,255,255,.9)'); d.addColorStop(0.4, 'rgba(255,255,255,.35)'); d.addColorStop(1, 'rgba(255,255,255,0)'); p.fillStyle = d; p.fillRect(0, 0, 64, 64);
   const polvo = vivo(new THREE.InstancedMesh(new THREE.PlaneGeometry(0.42, 0.24), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lienzo), transparent: true, depthWrite: false, opacity: 0.7 }), 46));
   polvo.userData.hoja = true;
   polvo.frustumCulled = false;

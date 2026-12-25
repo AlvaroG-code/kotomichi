@@ -3,19 +3,16 @@
  * Va por encima del HTML, sin recoger el ratón, y pinta cada cosa en su hueco [data-figura].
  * El ritmo lo marca animar.ts con eventos: así texto y 3D van a la vez.
  */
-import { ligero } from './equipo';
+import { enHilo, letrasListas, ligero } from './equipo';
 import * as THREE from 'three';
 import { crearRender, montarLuces } from './escena';
 import { abuela, ana, cuenco, parPalillos, peana, tia, type Personaje } from './figuras';
 import { agua } from './islas';
 import { C, caja, cerezo, fundir, grupo, letra, persona, pino, plastico, prado, puente } from './piezas';
 import { sembrar, viento } from './hierba';
-import { crearLienzo, nitidez, vigilar } from './lienzo';
+import { encajar, enfocar, nitidez, vigilar, type Crear, type Medidas, type Mora, type Motor } from './motor';
 
 const DISTANCIA = 40, CAMPO = 28, INCLINACION = 0.38;
-
-/** Lo que cuenta animar.ts en cada sílaba o palabra que suena. */
-export interface Mora { i: number; n: number; alta?: boolean; larga?: boolean; final?: boolean }
 
 /** Muelle: va hacia su meta, se pasa un poco y vuelve. */
 class Muelle {
@@ -198,59 +195,53 @@ const crear: Record<string, () => Pieza> = {
   yo: hacerPalabra, tia: () => hacerPersonaje(tia(), C.sol, 0.15), abuela: () => hacerPersonaje(abuela(), C.menta, -0.15), ana: () => hacerPersonaje(ana(), C.rosa, 0.1), puente: hacerPuente, palillos: hacerPalillos,
 };
 
-export async function montarVitrina(marco: HTMLElement, canvas: HTMLCanvasElement, alFallar: () => void) {
+export const crearVitrina: Crear = async (canvas, avisar) => {
+  await letrasListas();
   const render = crearRender(canvas), escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(CAMPO, 1, 1, 90), luces = montarLuces(escena, render);
   luces.hora(0);
-  const fin = new AbortController(), { signal } = fin, tan = Math.tan(THREE.MathUtils.degToRad(CAMPO / 2));
-  const puntero = { x: 0.5, y: 0.5 }, cursor = { x: 0, y: 0 };
-  addEventListener('pointermove', (e) => { puntero.x = e.clientX / innerWidth; puntero.y = e.clientY / innerHeight; }, { signal, passive: true });
+  let fuera = false;
+  const tan = Math.tan(THREE.MathUtils.degToRad(CAMPO / 2));
+  const cursor = { x: 0, y: 0 };
 
-  const huecos = [...marco.querySelectorAll<HTMLElement>('[data-figura]')].map((el) => ({ el, raiz: new THREE.Group(), pieza: undefined as Pieza | undefined, lista: false, entra: new Muelle(0.001, 130, 12) }));
-  for (const h of huecos) {
+  const hueco = (id: string, i: number) => {
+    const h = { id, i, raiz: new THREE.Group(), pieza: undefined as Pieza | undefined, lista: false, entra: new Muelle(0.001, 130, 12) };
     h.raiz.rotation.order = 'YXZ';
     escena.add(h.raiz);
-    h.el.addEventListener('mora', (e) => h.pieza?.mora?.((e as CustomEvent<Mora>).detail), { signal });
-    h.el.addEventListener('click', () => h.pieza?.toque?.(), { signal });
-  }
-  let ancho = 0, alto = 0, densidad = nitidez(), preparando = false, cuadro = 0, ultimo = 0, tiempo = 0, visible = true, sombra = 0;
-  const papel = crearLienzo(marco, canvas, render, camara);
-  const medir = () => {
-    if (!papel.medir(densidad)) return;
-    ancho = canvas.clientWidth; alto = ancho / camara.aspect;
+    return h;
   };
-  const observador = new ResizeObserver(medir);
-  observador.observe(ligero ? marco : canvas); medir();
+  let huecos: ReturnType<typeof hueco>[] = [], forzar = false;
+  let ancho = 0, alto = 0, tope = 9, preparando = false, tiempo = 0, sombra = 0, medidas: Medidas | undefined;
+  const medir = (m: Medidas) => { medidas = m; ({ ancho, alto } = m); encajar(render, camara, m, Math.min(tope, nitidez(m.puntos))); };
   render.shadowMap.autoUpdate = false;
-  const vigila = vigilar(marco, [() => { densidad = ligero ? 1.1 : 1; medir(); }], () => { desmontar(); alFallar(); });
+  const vigila = vigilar(() => forzar, [() => { tope = ligero ? 1.1 : 1; medir(medidas!); }], avisar);
   camara.position.z = DISTANCIA;
   luces.seguir(0);
 
-  const pintar = (ahora: number) => {
-    cuadro = requestAnimationFrame(pintar);
-    const ms = ultimo ? ahora - ultimo : 16, dt = Math.min(ms / 1000, 0.05);
-    ultimo = ahora; viento.value = tiempo += dt;
-    if (!alto) return;
-    const k = (2 * DISTANCIA * tan) / alto, { techo, izquierda } = papel.colocar(ahora), quieto = papel.quieto(ahora), lienzo = { top: techo, bottom: techo + alto, left: izquierda };
+  const pintar: Motor['pintar'] = (c) => {
+    if (!medidas) return false;
+    const ms = c.paso, dt = Math.min(ms / 1000, 0.05), k = (2 * DISTANCIA * tan) / alto, lienzo = { top: c.techo, bottom: c.techo + alto, left: c.izquierda };
+    viento.value = tiempo += dt;
+    enfocar(camara, medidas, c);
     let creada = false;
     for (const h of huecos) {
-      const r = h.el.getBoundingClientRect(), cerca = r.bottom > lienzo.top - 250 && r.top < lienzo.bottom + 250;
+      const r = c.figuras![h.i], cerca = r.y + r.h > lienzo.top - 250 && r.y < lienzo.bottom + 250;
       if (!h.pieza) {
-        if (preparando || creada || !cerca || !quieto) continue;
-        const pieza = (h.pieza = crear[h.el.dataset.figura!]());
+        if (preparando || creada || !cerca || !(c.quieto || enHilo)) continue;
+        const pieza = (h.pieza = crear[h.id]());
         creada = preparando = true;
-        sembrar(render, pieza.grupo).then(() => render.compileAsync(pieza.grupo, camara, escena)).catch(() => {}).then(() => { preparando = false; if (signal.aborted) return; h.raiz.add(pieza.grupo); h.lista = true; sombra = 0; h.el.classList.add('lista'); });
+        sembrar(render, pieza.grupo).then(() => render.compileAsync(pieza.grupo, camara, escena)).catch(() => {}).then(() => { preparando = false; if (fuera) return; h.raiz.add(pieza.grupo); h.lista = true; sombra = 0; avisar({ t: 'lista', i: h.i }); });
       }
       h.raiz.visible = cerca && h.lista;
       if (!h.raiz.visible) continue;
-      const pieza = h.pieza, dentro = h.el.dataset.dentro !== undefined;
-      if (dentro && pieza.paso) pieza.paso(Number(h.el.dataset.paso ?? 0));
-      cursor.x = THREE.MathUtils.clamp((puntero.x * innerWidth - (r.left + r.width / 2)) / innerWidth, -1, 1);
-      cursor.y = THREE.MathUtils.clamp((r.top + r.height / 2 - puntero.y * innerHeight) / innerHeight, -1, 1);
+      const pieza = h.pieza, { dentro } = r;
+      if (dentro && pieza.paso) pieza.paso(r.paso);
+      cursor.x = THREE.MathUtils.clamp((c.raton.x - (r.x + r.w / 2)) / c.ventana.w, -1, 1);
+      cursor.y = THREE.MathUtils.clamp((r.y + r.h / 2 - c.raton.y) / c.ventana.h, -1, 1);
       if (dentro) pieza.animar(tiempo, dt, cursor);
-      const m = pieza.medida?.(r.width, r.height), px = m ? m.px : Math.min(r.width / pieza.ancho, 200);
+      const m = pieza.medida?.(r.w, r.h), px = m ? m.px : Math.min(r.w / pieza.ancho, 200);
       h.entra.meta = dentro ? 1 : 0.001;
       const e = pieza.paso ? (dentro ? 1 : 0.001) : Math.max(0.001, h.entra.paso(dt));
-      h.raiz.position.set((r.left - lienzo.left + (m ? m.x : r.width / 2) - ancho / 2) * k, (alto / 2 - (r.bottom - lienzo.top) + pieza.base * px) * k, 0);
+      h.raiz.position.set((r.x - lienzo.left + (m ? m.x : r.w / 2) - ancho / 2) * k, (alto / 2 - (r.y + r.h - lienzo.top) + pieza.base * px) * k, 0);
       // Cada pieza mira a la cámara: así su base no se tuerce en los lados de la pantalla
       h.raiz.rotation.set(INCLINACION + Math.atan2(h.raiz.position.y, DISTANCIA), -Math.atan2(h.raiz.position.x, DISTANCIA), 0);
       h.raiz.scale.setScalar(px * k * e);
@@ -258,17 +249,13 @@ export async function montarVitrina(marco: HTMLElement, canvas: HTMLCanvasElemen
     if (--sombra < 0) { render.shadowMap.needsUpdate = true; sombra = 1; }
     render.render(escena, camara);
     vigila(ms, !creada && !preparando);
+    return true;
   };
-  const ajustar = () => { cancelAnimationFrame(cuadro); ultimo = 0; if (visible && !document.hidden && !signal.aborted) cuadro = requestAnimationFrame(pintar); };
-  const vista = new IntersectionObserver(([e]) => { visible = e.isIntersecting; ajustar(); }, { rootMargin: '250px' });
-  vista.observe(marco);
-  document.addEventListener('visibilitychange', ajustar, { signal });
-  canvas.addEventListener('webglcontextlost', () => { desmontar(); alFallar(); }, { signal });
-  function desmontar() {
-    fin.abort(); cancelAnimationFrame(cuadro); observador.disconnect(); vista.disconnect();
-    for (const h of huecos) h.el.classList.remove('lista');
-    papel.quitar();
-    render.dispose();
-  }
-  ajustar();
-}
+  canvas.addEventListener('webglcontextlost', () => { if (!fuera) avisar({ t: 'fallo' }); });
+  return {
+    empezar(inicial) { huecos = inicial.piezas.map((p, i) => hueco(p.id, i)); forzar = inicial.forzar; },
+    medir, pintar,
+    suceso(s) { const { pieza } = huecos[s.i]; if (s.t === 'mora') pieza?.mora?.(s.m); else if (s.t === 'toque') pieza?.toque?.(); },
+    quitar() { fuera = true; render.dispose(); },
+  };
+};

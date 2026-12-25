@@ -21,13 +21,11 @@ import Cabecera from '../components/Cabecera.astro';
   </div>
 </Base>
 <script>
-  import { arrancar } from '../camino/mundo/arranque';
-  arrancar();
+  import '../camino/mundo/arranque';
 </script>
 <style>
   .pantalla { min-height: 100vh; display: flex; flex-direction: column; background: var(--c); color: var(--tinta); --c: var(--tsutsuji); --marca: var(--tinta); --sobre-marca: var(--blanco); --logo-claro: var(--c); }
   :global([data-tema='oscuro']) .pantalla { --c: #7d1d58; color: var(--blanco); --marca: var(--blanco); --sobre-marca: var(--tinta); }
-  .pantalla > canvas { position: absolute; inset: 0; margin: 0; height: 100%; }
   main { flex: 1; padding: calc(var(--alto-barra) + 1.6rem) var(--margen) 3rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem; align-items: center; }
   .texto { display: grid; justify-items: start; gap: 1.2rem; }
   h1 { font-size: clamp(2.5rem, 5.2vw, 5.6rem); line-height: 1.06; }

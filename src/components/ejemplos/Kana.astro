@@ -39,8 +39,9 @@ const cuantos = (e: string) => KANA.filter((k) => k?.estado === e).length;
   .tabla:global(.kata) .ficha:is(:hover, .elegida) .vuelta { transform: translateZ(2rem) translateY(-0.2rem) rotateX(180deg); }
   .ficha.elegida .cara { border-color: var(--gunjo); box-shadow: 0 0.22rem 0 #1d1590, 0 0.8rem 0.8rem rgb(23 18 61 / 0.3); }
   .ficha:is(:hover, .elegida) { z-index: 1; }
-  .tabla:global(.espera) .vuelta { transform: rotateX(-100deg); opacity: 0; }
-  .tabla:global(.espera) { --onda: 0ms; }
+  /* Al entrar, las fichas ya están puestas y las recorre una ola */
+  .tabla:global(.saluda) .ficha { animation: ola 0.5s calc(0.25s + var(--d) * 55ms) ease-in-out; }
+  @keyframes ola { 40% { translate: 0 -0.55rem; } 75% { translate: 0 0.12rem; } }
   .detalle { display: flex; align-items: center; gap: 1.2rem; padding: 0.55rem 1.1rem; border-radius: 0.6rem; background: var(--tinta); color: var(--blanco); }
   .grande { font-size: 2.6rem; line-height: 1.35; min-width: 6.4rem; text-align: center; }
   .detalle strong { display: block; font-size: 1.2rem; line-height: 1.4; }

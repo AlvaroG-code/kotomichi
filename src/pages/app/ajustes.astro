@@ -3,7 +3,7 @@ import App from '../../layouts/App.astro';
 ---
 <App titulo="Ajustes" descripcion="Aspecto, animaciones, 3D y sonido de Kotomichi.">
   <h1>Ajustes</h1>
-  <form>
+  <form id="ajustes">
     <fieldset>
       <legend>Aspecto</legend>
       <label><input type="radio" name="tema" value="sistema" checked /> Como el sistema</label>
@@ -29,36 +29,39 @@ import App from '../../layouts/App.astro';
 </App>
 <script>
   import { activar, activo, sonar } from '../../lib/sonido';
-  const raiz = document.documentElement;
-  const form = document.querySelector('form')!;
-  const noche = matchMedia('(prefers-color-scheme: dark)');
-  const leer = (k: string) => { try { return localStorage.getItem(`kotomichi:${k}`); } catch { return null; } };
-  const guardar = (k: string, v: string) => { try { localStorage.setItem(`kotomichi:${k}`, v); } catch { /* sin almacenamiento: vale para esta visita */ } };
+  import { alEntrar } from '../../lib/viaje';
+  alEntrar('#ajustes', (el, vida) => {
+    const raiz = document.documentElement;
+    const form = el as HTMLFormElement;
+    const noche = matchMedia('(prefers-color-scheme: dark)');
+    const leer = (k: string) => { try { return localStorage.getItem(`kotomichi:${k}`); } catch { return null; } };
+    const guardar = (k: string, v: string) => { try { localStorage.setItem(`kotomichi:${k}`, v); } catch { /* sin almacenamiento: vale para esta visita */ } };
 
-  const tema = form.elements.namedItem('tema') as RadioNodeList;
-  const tresD = form.elements.namedItem('3d') as RadioNodeList;
-  const animaciones = form.elements.namedItem('animaciones') as HTMLInputElement;
-  tema.value = leer('tema') ?? 'sistema';
-  tresD.value = leer('3d') ?? 'auto';
-  animaciones.checked = leer('animaciones') !== 'no';
-  // El mismo ajuste que el interruptor del menú: si cambia uno, cambia el otro
-  const sonido = form.elements.namedItem('sonido') as HTMLInputElement;
-  sonido.checked = activo();
-  document.addEventListener('kotomichi:sonido', (e) => { sonido.checked = (e as CustomEvent<boolean>).detail; });
+    const tema = form.elements.namedItem('tema') as RadioNodeList;
+    const tresD = form.elements.namedItem('3d') as RadioNodeList;
+    const animaciones = form.elements.namedItem('animaciones') as HTMLInputElement;
+    tema.value = leer('tema') ?? 'sistema';
+    tresD.value = leer('3d') ?? 'auto';
+    animaciones.checked = leer('animaciones') !== 'no';
+    // El mismo ajuste que el interruptor del menú: si cambia uno, cambia el otro
+    const sonido = form.elements.namedItem('sonido') as HTMLInputElement;
+    sonido.checked = activo();
+    document.addEventListener('kotomichi:sonido', (e) => { sonido.checked = (e as CustomEvent<boolean>).detail; }, { signal: vida });
 
-  const aplicar = () => {
-    raiz.dataset.tema = tema.value === 'oscuro' || (tema.value === 'sistema' && noche.matches) ? 'oscuro' : 'claro';
-    if (animaciones.checked) delete raiz.dataset.animaciones;
-    else raiz.dataset.animaciones = 'no';
-  };
-  form.addEventListener('change', (e) => {
-    if (e.target === sonido) { activar(sonido.checked); sonar('nota'); return; }
-    guardar('tema', tema.value);
-    guardar('3d', tresD.value);
-    guardar('animaciones', animaciones.checked ? 'si' : 'no');
-    aplicar();
+    const aplicar = () => {
+      raiz.dataset.tema = tema.value === 'oscuro' || (tema.value === 'sistema' && noche.matches) ? 'oscuro' : 'claro';
+      if (animaciones.checked) delete raiz.dataset.animaciones;
+      else raiz.dataset.animaciones = 'no';
+    };
+    form.addEventListener('change', (e) => {
+      if (e.target === sonido) { activar(sonido.checked); sonar('nota'); return; }
+      guardar('tema', tema.value);
+      guardar('3d', tresD.value);
+      guardar('animaciones', animaciones.checked ? 'si' : 'no');
+      aplicar();
+    });
+    noche.addEventListener('change', aplicar, { signal: vida });
   });
-  noche.addEventListener('change', aplicar);
 </script>
 <style>
   h1 { font-size: clamp(2rem, 3.4vw, 2.9rem); margin-bottom: 1.8rem; }

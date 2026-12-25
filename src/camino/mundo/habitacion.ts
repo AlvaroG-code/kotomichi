@@ -3,6 +3,7 @@
  * el bonsái, la racha; el daruma, la meta; las tarjetas, el repaso, y el libro, la lección.
  */
 import * as THREE from 'three';
+import { A_MANO, lona } from './equipo';
 import { enCasa } from './figuras';
 import { C, ambiente, aro, bola, caja, cerezo, cil, de, fundir, grupo, luz, maquina, oscuro, pino, plastico, resplandor, suelo, tejado, torii, torno, tubo, vidrio, vivo } from './piezas';
 
@@ -11,8 +12,8 @@ const suave = THREE.MathUtils.smoothstep, PISO = 0.42, PAJA = '#d3dc97', RIBETE 
 
 /** Superficie pintada en un lienzo: el pergamino y las tarjetas. */
 function pintada(w: number, h: number, pintar: (p: CanvasRenderingContext2D) => void, px = 220) {
-  const l = document.createElement('canvas'); l.width = Math.round(w * px); l.height = Math.round(h * px);
-  const p = l.getContext('2d')!; p.scale(px, px); pintar(p);
+  const l = lona(Math.round(w * px), Math.round(h * px));
+  const p = l.getContext('2d', A_MANO)!; p.scale(px, px); pintar(p);
   const mapa = new THREE.CanvasTexture(l); mapa.colorSpace = THREE.SRGBColorSpace; mapa.anisotropy = 8;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: mapa, roughness: 0.85, side: THREE.DoubleSide }));
   m.receiveShadow = true;

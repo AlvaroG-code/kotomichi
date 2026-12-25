@@ -104,7 +104,7 @@ import Cabecera from '../components/Cabecera.astro';
   .palabras { background: var(--c); --c: var(--tsutsuji); color: var(--tinta); padding: clamp(4rem, 11vh, 7rem) var(--margen); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 2rem 5rem; align-items: center; }
   /* Lienzo de las letras y los personajes: acompaña a las dos secciones y no recoge el ratón */
   .vitrina { position: relative; }
-  .vitrina > canvas { display: none; position: sticky; top: 0; z-index: 3; width: 100%; height: 100vh; margin-bottom: -100vh; pointer-events: none; }
+  .vitrina > canvas { display: none; position: absolute; top: 0; left: 0; z-index: 3; width: 100%; height: 0; pointer-events: none; will-change: transform; }
   .vitrina[data-activo] > canvas { display: block; }
   .vitrina[data-activo] .lista img, .vitrina[data-activo] .lista ~ .vista img { opacity: 0; }
   .palabras { position: relative; isolation: isolate; }

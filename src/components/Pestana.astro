@@ -21,9 +21,8 @@ const { id, ja, titulo, texto, color, oscuro, paisaje = 'montes' } = Astro.props
   </div>
 </div>
 <script>
-  import { arrancar } from '../camino/mundo/arranque';
+  import '../camino/mundo/arranque';
   import '../camino/pestanas';
-  arrancar();
 </script>
 <style>
   .cuadro { min-height: 100vh; overflow-x: clip; --c: var(--claro); color: var(--tinta); --marca: var(--tinta); --sobre-marca: var(--blanco); }

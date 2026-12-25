@@ -3,6 +3,7 @@
  * Funciona igual con 3D o con imágenes. Con menos movimiento no se activa y todo queda quieto y visible.
  */
 import { sonar } from '../lib/sonido';
+import { alEntrar } from '../lib/viaje';
 import { cuandoSeAcerque } from './mundo/arranque';
 
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -35,7 +36,7 @@ function palabras(seccion: HTMLElement) {
   for (const l of muestra.querySelectorAll('label')) l.addEventListener('click', parar);
 }
 
-function vinetas(marco: HTMLElement) {
+function vinetas(marco: HTMLElement, vida: AbortSignal) {
   if (quieto()) return;
   const voces = [...marco.querySelectorAll<HTMLElement>('[data-voz]')], vistas = new Set<HTMLElement>();
   marco.classList.add('anima');
@@ -73,7 +74,7 @@ function vinetas(marco: HTMLElement) {
   // Hablan por turnos, solo si se ven. Al pasar el ratón por una figura, le toca a ella.
   (async () => {
     await espera(900);
-    for (;;) {
+    while (!vida.aborted) {
       const v = voces[siguiente];
       if (!document.hidden && vistas.has(v) && v.querySelector('[data-dentro]')) {
         const entera = await decir(v);
@@ -89,9 +90,8 @@ function vinetas(marco: HTMLElement) {
   }
 }
 
-const marco = document.querySelector<HTMLElement>('[data-vitrina]');
-if (marco) {
+alEntrar('[data-vitrina]', (marco, vida) => {
   palabras(marco.querySelector<HTMLElement>('.palabras')!);
-  vinetas(marco.querySelector<HTMLElement>('.vinetas')!);
-  if (!quieto()) cuandoSeAcerque(marco, async (canvas, imagenes) => { const { montarVitrina } = await import('./mundo/vitrina'); await montarVitrina(marco, canvas, imagenes); });
-}
+  vinetas(marco.querySelector<HTMLElement>('.vinetas')!, vida);
+  if (!quieto()) cuandoSeAcerque(marco, vida);
+});

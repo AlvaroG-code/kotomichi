@@ -13,18 +13,18 @@ const enlaces = [['camino', '道', 'El camino'], ['palabras', '学', 'Cómo se a
   </nav>
 </header>
 <script>
+  import { alEntrar } from '../lib/viaje';
   // Marca el enlace de la sección que se está viendo
-  const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('.cabecera [data-seccion]')];
-  const secciones = enlaces.map((a) => document.getElementById(a.dataset.seccion!)!);
-  if (enlaces.length) {
-    const vistas = new Set<Element>();
+  alEntrar('.cabecera:has([data-seccion])', (barra, vida) => {
+    const enlaces = [...barra.querySelectorAll<HTMLAnchorElement>('[data-seccion]')], secciones = enlaces.map((a) => document.getElementById(a.dataset.seccion!)!), vistas = new Set<Element>();
     const ojo = new IntersectionObserver((v) => {
       for (const e of v) vistas[e.isIntersecting ? 'add' : 'delete'](e.target);
       const actual = secciones.findLast((s) => vistas.has(s));
       enlaces.forEach((a, i) => { if (secciones[i] === actual) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
     }, { rootMargin: '-40% 0px -59% 0px' });
     secciones.forEach((s) => ojo.observe(s));
-  }
+    vida.addEventListener('abort', () => ojo.disconnect());
+  });
 </script>
 <style>
   .cabecera { --barra: var(--tinta); --marca: var(--blanco); --logo-claro: var(--tinta); --logo-sol: var(--yamabuki); position: fixed; inset: 0 0 auto; z-index: 5; height: var(--alto-barra); display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-inline: var(--margen); background: var(--barra); color: var(--blanco); filter: drop-shadow(0 0.5rem 0.7rem rgb(23 18 61 / 0.35)); }
