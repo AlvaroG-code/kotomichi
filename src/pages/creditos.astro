@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+---
+<Base titulo="Créditos y licencias | Kotomichi" descripcion="Letras, programas y fuentes que hacen posible Kotomichi, con sus licencias.">
+  <header><a href="/" aria-label="Kotomichi, portada"><Logo /></a></header>
+  <main id="contenido">
+    <h1>Créditos y licencias</h1>
+    <h2>Letras</h2>
+    <p>Dela Gothic One, Shippori Mincho, Zen Kaku Gothic New y Klee One, de sus respectivos autores, con la <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>. Las servimos recortadas a los caracteres que usa la web. Licencias completas: <a href="/letras/licencia-dela-gothic-one.txt">Dela Gothic One</a>, <a href="/letras/licencia-shippori-mincho.txt">Shippori Mincho</a>, <a href="/letras/licencia-zen-kaku-gothic-new.txt">Zen Kaku Gothic New</a> y <a href="/letras/licencia-klee-one.txt">Klee One</a>.</p>
+    <h2>Programas</h2>
+    <p><a href="https://astro.build/">Astro</a> y <a href="https://threejs.org/">Three.js</a>, con licencia MIT.</p>
+    <h2>Dibujos y textos</h2>
+    <p>El logo, las escenas en 3D y los textos son originales de Kotomichi. El proyecto se desarrolla con ayuda de inteligencia artificial, y el japonés está pendiente de revisión por una persona nativa.</p>
+  </main>
+</Base>
+<style>
+  header { padding: 1.3rem var(--margen) 0; } header a { text-decoration: none; }
+  main { max-width: 46rem; margin: auto; padding: 4rem var(--margen); display: grid; gap: 0.8rem; }
+  h1 { font-size: 2.6rem; } h2 { font-size: 1.5rem; margin-top: 1.4rem; }
+</style>

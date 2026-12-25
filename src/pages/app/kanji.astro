@@ -1,0 +1,9 @@
+---
+import App from '../../layouts/App.astro';
+import Pestana from '../../components/Pestana.astro';
+import Ejemplo from '../../components/ejemplos/Kanji.astro';
+const texto = 'Aquí guardarás los kanji que aprendas, con su significado, sus lecturas y el orden de los trazos.';
+---
+<App titulo="Kanji" descripcion={texto} lleno>
+  <Pestana id="kanji" ja="字" titulo="Kanji" texto={texto} color="var(--tsutsuji)" oscuro="#7d1d58" paisaje="ciudad"><Ejemplo /></Pestana>
+</App>

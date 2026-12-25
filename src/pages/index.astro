@@ -1,0 +1,216 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Mundo from '../camino/Mundo.astro';
+import Altura from '../components/Altura.astro';
+import Cajon from '../components/Cajon.astro';
+---
+<Base
+  titulo="Kotomichi: aprende japonés desde cero hasta el N5, en español"
+  descripcion="Un camino para aprender japonés explicado desde el español: hiragana, katakana, kanji, gramática y conversación, desde tu primer saludo hasta el nivel N5."
+>
+  <main id="contenido">
+    <Mundo>
+      <Fragment slot="portada">
+        <header class="cabecera">
+          <div class="principio"><Cajon /><a href="/" aria-label="Kotomichi, portada"><Logo /></a></div>
+          <nav aria-label="Portada"><a href="#camino">El camino</a><a href="#palabras">Cómo se aprende</a><a href="#espanol">Desde el español</a></nav>
+        </header>
+        <div class="inicio">
+          <div class="lema">
+            <h1>Aprende japonés desde cero, un paso detrás de otro</h1>
+            <p>Del primer saludo al nivel N5, con cada cosa explicada en español.</p>
+            <a class="boton" href="#camino">Empezar el camino</a>
+          </div>
+          <div class="escenario">
+            <div class="sol" aria-hidden="true"></div>
+            <div class="isla" data-isla="portada" data-girar role="img" aria-label="Isla en miniatura: a un lado, un torii, una pagoda y un cerezo; al otro, edificios con neones. Un tren la rodea y en el centro está el carácter 道, camino.">
+              <img src="/islas/portada.webp" srcset="/islas/portada-600.webp 600w, /islas/portada-760.webp 760w, /islas/portada.webp 1100w" sizes="(max-width: 52rem) 90vw, 50vw" alt="" width="1100" height="1100" fetchpriority="high" />
+            </div>
+          </div>
+        </div>
+      </Fragment>
+      <Fragment slot="titulo">
+        <h2 id="t-camino">Ocho paradas hasta el N5</h2>
+        <p>Cada una acaba con una misión y un examen. Si ya te la sabes, puedes examinarte directamente.</p>
+      </Fragment>
+    </Mundo>
+
+    <div class="vitrina" data-vitrina>
+    <canvas aria-hidden="true"></canvas>
+    <section id="palabras" class="palabras" aria-labelledby="t-palabra">
+      <div class="tejido" aria-hidden="true"></div>
+      <div>
+        <h2 id="t-palabra">{['Las', 'palabras', 'crecen', 'contigo'].map((p, i) => <><span style={`--i:${i}`}>{p}</span>{' '}</>)}</h2>
+        <p>No esperas meses para ver un kanji. Cada palabra empieza en hiragana y cambia cuando demuestras que la sabes.</p>
+      </div>
+      <fieldset class="muestra">
+        <legend class="oculto">Cómo cambia la palabra «yo» según la dominas</legend>
+        <input type="radio" name="paso" id="p1" checked /><label for="p1">Al principio</label>
+        <input type="radio" name="paso" id="p2" /><label for="p2">Cuando la reconoces</label>
+        <input type="radio" name="paso" id="p3" /><label for="p3">Cuando la dominas</label>
+        <div class="letras" data-figura="yo"></div>
+        <div class="vista v1"><img src="/islas/yo-kana.webp" width="770" height="370" alt="わたし" loading="lazy" /><p>Solo hiragana.</p></div>
+        <div class="vista v2"><img src="/islas/yo-lectura.webp" width="533" height="592" alt="私, con わたし escrito encima" loading="lazy" /><p>El kanji, con su lectura encima.</p></div>
+        <div class="vista v3"><img src="/islas/yo-kanji.webp" width="569" height="559" alt="私" loading="lazy" /><p>El kanji solo. Si dudas, puedes volver a mostrar la lectura.</p></div>
+      </fieldset>
+    </section>
+
+    <section id="espanol" class="espanol trama" aria-labelledby="t-espanol">
+      <h2 id="t-espanol">Lo que cuesta cuando hablas español</h2>
+      <div class="vinetas">
+        <article class="ancha">
+          <div class="reparto">
+            <figure data-voz="270"><p class="bocadillo" lang="ja"><span class="oculto">おばさん</span><span class="dicho" aria-hidden="true"><b data-m>お</b><b data-m>ば</b><b data-m>さ</b><b data-m>ん</b></span></p><div class="figura" data-figura="tia"><img src="/islas/tia.webp" width="279" height="359" alt="" loading="lazy" /></div><figcaption>tía, señora</figcaption></figure>
+            <figure data-voz="290"><p class="bocadillo" lang="ja"><span class="oculto">おばあさん</span><span class="dicho" aria-hidden="true"><b data-m>お</b><b data-m>ば</b><b data-m="larga">あ</b><b data-m>さ</b><b data-m>ん</b></span></p><div class="figura" data-figura="abuela"><img src="/islas/abuela.webp" width="279" height="372" alt="" loading="lazy" /></div><figcaption>abuela, anciana</figcaption></figure>
+          </div>
+          <div class="texto"><h3>Una vocal más larga es otra palabra</h3><p>En español alargar la «a» no cambia nada. Aquí puedes llamar abuela a tu tía, así que se entrena de oído.</p></div>
+        </article>
+        <article class="amarilla">
+          <div class="reparto"><figure data-voz="430"><p class="bocadillo" lang="ja"><span class="oculto">わたしは アナです</span><span class="dicho" aria-hidden="true"><b data-m>わたし</b><b data-m>は</b> <b data-m>アナ</b><b data-m="final">です</b></span></p><div class="figura" data-figura="ana"><img src="/islas/ana.webp" width="279" height="359" alt="" loading="lazy" /></div></figure></div>
+          <div class="texto"><h3>El final de la frase manda</h3><p>Palabra por palabra sería «yo, Ana soy». Y ese <span lang="ja">は</span> se escribe «ha», pero se dice «wa».</p></div>
+        </article>
+        <article class="turquesa">
+          <div class="reparto">
+            <figure data-voz="380"><div class="figura" data-figura="puente"><img src="/islas/puente.webp" width="480" height="338" alt="" loading="lazy" /></div><Altura kanji="橋" moras={['は', 'し']} altas={[false, true]} despues={false} significado="puente" /></figure>
+            <figure data-voz="380"><div class="figura" data-figura="palillos"><img src="/islas/palillos.webp" width="472" height="311" alt="" loading="lazy" /></div><Altura kanji="箸" moras={['は', 'し']} altas={[true, false]} despues={false} significado="palillos" /></figure>
+          </div>
+          <div class="texto"><h3>El acento no es fuerza, es altura</h3><p>Las dos se dicen <span lang="ja">はし</span>. Cambia dónde sube y dónde baja la voz, y lo verás dibujado sobre cada palabra.</p></div>
+        </article>
+      </div>
+    </section>
+    </div>
+
+  </main>
+
+  <footer class="trama">
+    <Logo />
+    <p>Kotomichi no está relacionado con el JLPT ni con la Fundación Japón. <a href="/creditos/">Créditos y licencias</a></p>
+  </footer>
+</Base>
+
+<script>
+  import '../camino/animar';
+</script>
+
+<style>
+  .cabecera { height: 5.2rem; display: flex; justify-content: space-between; align-items: center; padding-inline: var(--margen); --marca: var(--texto-cielo); --logo-claro: var(--dia); --logo-sol: var(--shu); }
+  .cabecera a { text-decoration: none; color: inherit; font-weight: 700; }
+  .principio { display: flex; align-items: center; gap: 1.6rem; }
+  .cabecera > nav { display: flex; gap: 2.2rem; }
+  .cabecera > nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+
+  .inicio { height: calc(100% - 5.2rem); padding-inline: var(--margen); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); gap: 0; align-items: center; }
+  .lema { padding-bottom: 3rem; --marca: var(--texto-cielo); --sobre-marca: var(--dia); }
+  h1 { font-size: clamp(2.5rem, 4.7vw, 5.3rem); line-height: 1.06; letter-spacing: -0.02em; text-wrap: wrap; }
+  .lema p { font-size: clamp(1.1rem, 1.4vw, 1.4rem); font-weight: 700; margin: 1.6rem 0 2rem; max-width: 30rem; }
+  .escenario { position: relative; justify-self: center; width: min(100%, calc(max(46rem, 100svh) - 6.5rem)); }
+  .sol { position: absolute; z-index: -2; inset: 6% 12% 18%; aspect-ratio: 1; border-radius: 50%; background: var(--shu); }
+
+  h2 { font-size: clamp(2.1rem, 4vw, 4.1rem); }
+  h2 + p { font-size: 1.15rem; font-weight: 700; margin-top: 0.9rem; }
+
+  .palabras { background: var(--c); --c: var(--tsutsuji); color: var(--tinta); padding: clamp(4rem, 11vh, 7rem) var(--margen); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 2rem 5rem; align-items: center; }
+  /* Lienzo de las letras y los personajes: acompaña a las dos secciones y no recoge el ratón */
+  .vitrina { position: relative; }
+  .vitrina > canvas { display: none; position: sticky; top: 0; z-index: 3; width: 100%; height: 100vh; margin-bottom: -100vh; pointer-events: none; }
+  .vitrina[data-activo] > canvas { display: block; }
+  .vitrina[data-activo] .lista img, .vitrina[data-activo] .lista ~ .vista img { opacity: 0; }
+  .palabras { position: relative; isolation: isolate; }
+  .tejido { position: absolute; inset: 0; z-index: -2; overflow: hidden; opacity: 0.085; }
+  .tejido::before { content: ''; position: absolute; inset: -159.35px -92px 0 0; background: currentColor; mask: url('/fondos/asanoha.svg'); }
+  .anima .tejido::before { animation: tejer 16s linear infinite; }
+  @keyframes tejer { to { transform: translate(-92px, 159.35px); } }
+
+  /* Las palabras del título crecen una tras otra, como dice la frase */
+  .palabras h2 span { display: inline-block; transform-origin: 0 85%; }
+  .anima:not(.espera) h2 span { transition: scale 0.75s cubic-bezier(0.3, 1.9, 0.5, 1) calc(var(--i) * 0.16s), opacity 0.15s calc(var(--i) * 0.16s); }
+  .espera h2 span { scale: 0.15; opacity: 0; }
+  .anima h2 + p { transition: opacity 0.4s 0.7s; }
+  .espera h2 + p { opacity: 0; }
+
+  .palabras::before { content: ''; position: absolute; inset: auto 0 calc(100% - 2px); height: 132px; background: var(--c); mask: url('/fondos/nubes.svg') 700px 0 / 1600px 132px repeat-x; }
+  :global([data-tema='oscuro']) .palabras { --c: #7d1d58; color: var(--blanco); }
+  .muestra label { color: var(--tinta); }
+  .palabras h2 + p { max-width: 30rem; }
+  .muestra { position: relative; border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0.8rem; }
+  .muestra input { position: absolute; opacity: 0; }
+  .muestra label { grid-row: 2; padding: 0.75rem 1.1rem; border-radius: 0.7rem; background: var(--blanco); font-weight: 700; cursor: pointer; box-shadow: 0 0.38rem 0 #a92763; transition: translate 0.12s, box-shadow 0.12s; }
+  .muestra input:checked + label { background: var(--tinta); color: var(--blanco); translate: 0 0.3rem; box-shadow: 0 0.08rem 0 #a92763; }
+  .muestra input:focus-visible + label { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  .letras { grid-column: 1 / -1; grid-row: 1; align-self: start; z-index: 1; height: var(--alto-letras); cursor: grab; }
+  .muestra { --alto-letras: clamp(14rem, 27vw, 25rem); }
+  /* La barra del botón mide cuánto falta para el paso siguiente */
+  .muestra label { position: relative; overflow: hidden; }
+  .sola input:checked + label::after { content: ''; position: absolute; inset: auto 0 0; height: 0.28rem; background: var(--yamabuki); transform-origin: 0 50%; animation: llenar 4.2s linear both; }
+  .sola:is(.fuera, :hover, :focus-within) input:checked + label::after { animation-play-state: paused; }
+  @keyframes llenar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .muestra label:hover { translate: 0 -0.2rem; box-shadow: 0 0.58rem 0 #a92763; }
+  .anima:not(.espera) .muestra label { transition: translate 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 0.2s, scale 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) 0.9s, background 0.2s; }
+  .anima .muestra label:nth-of-type(2) { transition-delay: 0s, 0s, 1s, 0s; } .anima .muestra label:nth-of-type(3) { transition-delay: 0s, 0s, 1.1s, 0s; }
+  .espera .muestra label { scale: 0; }
+  .espera .vista { opacity: 0 !important; }
+  .vista { grid-column: 1 / -1; grid-row: 1; visibility: hidden; opacity: 0; scale: 0.86; transform-origin: 30% 100%; transition: opacity 0.25s, scale 0.45s cubic-bezier(0.3, 1.7, 0.5, 1); }
+  .vista img { display: block; width: auto; height: var(--alto-letras); max-width: 100%; object-fit: contain; object-position: left bottom; }
+  .vista p { font-weight: 700; margin-top: 0.8rem; }
+  #p1:checked ~ .v1, #p2:checked ~ .v2, #p3:checked ~ .v3 { visibility: visible; opacity: 1; scale: 1; }
+
+  :global([data-tema='oscuro']) .espanol > h2 { color: var(--blanco); }
+  :global([data-tema='oscuro']) .espanol { background: var(--tinta); }
+  .espanol { background: var(--blanco); color: var(--tinta); --texto: var(--tinta); --marca: var(--gunjo); --realce: var(--asagi); padding: clamp(4rem, 11vh, 7rem) var(--margen); }
+  /* Viñetas de manga: el hueco entre ellas va en diagonal */
+  /* El borde recortado no admite sombra propia: el grosor sale del contenedor */
+  .vinetas { filter: drop-shadow(0 0.55rem 0 var(--tinta)) drop-shadow(0 1.3rem 1.1rem rgb(23 18 61 / 0.3)); }
+  :global([data-tema='oscuro']) .vinetas { filter: drop-shadow(0 0.55rem 0 #060314) drop-shadow(0 1.3rem 1.1rem rgb(0 0 0 / 0.5)); }
+  .vinetas { position: relative; margin-top: 2.6rem; display: grid; grid-template-columns: 1.02fr 1fr; gap: 1rem 0; }
+  article { display: flex; flex-direction: column; justify-content: space-between; gap: 1.4rem; padding: 2rem; background: var(--realce); background-image: radial-gradient(rgb(23 18 61 / 0.13) 22%, transparent 24%); background-size: 11px 11px; }
+  .ancha { grid-column: 1 / -1; background-color: #cfcaff; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; padding-inline: 3rem; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 0 100%); padding-bottom: 4rem; }
+  .amarilla { background-color: var(--yamabuki); margin-top: -1.4rem; clip-path: polygon(0 3rem, 100% 1.55rem, calc(100% - 3.5rem) 100%, 0 100%); padding: 4.5rem 5rem 2.4rem 3rem; }
+  .turquesa { background-color: var(--asagi); margin: -1.4rem 0 0 -2.4rem; clip-path: polygon(3.5rem 1.35rem, 100% 0, 100% 100%, 0 100%); padding: 4.5rem 2.4rem 2.4rem 5rem; }
+  .reparto { display: flex; justify-content: space-evenly; align-items: end; gap: 1.5rem; }
+  figure { margin: 0; display: grid; justify-items: center; gap: 0.5rem; }
+  .figura img { display: block; }
+  .figura img { height: clamp(11rem, 17vw, 16rem); width: auto; }
+  .turquesa .figura img { height: clamp(8rem, 11vw, 11rem); max-width: 100%; object-fit: contain; }
+  figcaption { font-weight: 700; }
+  .bocadillo { position: relative; margin-bottom: 0.9rem; padding: 0.7rem 1.5rem; background: var(--blanco); border: 4px solid var(--tinta); border-radius: 50% / 48%; box-shadow: 0 0.35rem 0 rgb(23 18 61 / 0.22); font-size: clamp(1.4rem, 2.1vw, 2.1rem); line-height: 1.4; white-space: nowrap; }
+  .bocadillo::before, .bocadillo::after { content: ''; position: absolute; left: 50%; top: calc(100% - 1px); width: 1.5rem; height: 1.3rem; background: var(--tinta); clip-path: polygon(0 0, 100% 0, 15% 100%); }
+  .bocadillo::after { left: calc(50% + 5px); top: calc(100% - 4px); width: calc(1.5rem - 11px); height: calc(1.3rem - 4px); background: var(--blanco); }
+  .dicho { display: inline-block; }
+  .dicho b { display: inline-block; font-weight: inherit; transform-origin: 50% 85%; transition: transform 0.2s cubic-bezier(0.3, 1.8, 0.5, 1), color 0.15s; }
+  .dicho b[data-m='larga'] { color: #c01a5e; }
+  .dicho b[data-m='final'] { color: var(--gunjo); }
+  .dicho .suena { transform: translateY(-0.14em) scale(1.32); color: #c8301b; }
+  .dicho .suena[data-m='larga'] { transform: translateY(-0.1em) scale(1.75, 1.35); }
+  [data-voz='430'] .suena { transform: translateY(-0.2em) scale(1.08); }
+  .bocadillo { transform-origin: 50% 130%; transition: scale 0.3s cubic-bezier(0.3, 1.9, 0.5, 1); }
+  .habla .bocadillo { scale: 1.07; }
+  figure[data-voz] { cursor: pointer; }
+
+  /* Cada viñeta se abre como si se pasara la página */
+  .anima article { transition: clip-path 0.75s cubic-bezier(0.6, 0, 0.2, 1); }
+  .anima .texto { transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.55s, opacity 0.2s 0.55s; }
+  .anima .bocadillo { transition: scale 0.45s cubic-bezier(0.3, 1.9, 0.5, 1) var(--tarda, 0s); }
+  .espera .texto { scale: 0.8; opacity: 0; }
+  .espera .bocadillo { scale: 0; --tarda: 0.7s; }
+  @media (min-width: 52.01rem) {
+    .ancha.espera, .amarilla.espera { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+    .turquesa.espera { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+  }
+
+  .texto { position: relative; background: var(--blanco); padding: 1.2rem 1.4rem 1.3rem; border-radius: 0.8rem; box-shadow: 0 0.12rem 0 #aaa2e0, 0 0.24rem 0 #aaa2e0, 0 0.36rem 0 #aaa2e0, 0 0.48rem 0 #aaa2e0, 0 1.2rem 1.4rem -0.2rem rgb(23 18 61 / 0.42); }
+  h3 { font-size: clamp(1.25rem, 1.7vw, 1.7rem); margin-bottom: 0.4rem; }
+
+  footer { background: var(--tinta); color: var(--blanco); --marca: var(--blanco); --logo-claro: var(--tinta); display: flex; flex-wrap: wrap; gap: 1rem 3rem; align-items: center; justify-content: space-between; padding: 2.4rem var(--margen); }
+  footer a { color: var(--yamabuki); }
+
+  @media (max-width: 52rem) {
+    .cabecera > nav { display: none; }
+    .inicio { grid-template-columns: minmax(0, 1fr); align-content: start; }
+    .lema { padding-block: 1.5rem 0; }
+    .palabras, .vinetas, .ancha { grid-template-columns: minmax(0, 1fr); }
+    .muestra { grid-template-columns: repeat(3, minmax(0, 1fr)); } .muestra label { padding: 0.6rem; font-size: 0.95rem; line-height: 1.3; }
+    article, .ancha, .amarilla, .turquesa { clip-path: none; margin: 0; padding: 1.5rem 1rem; }
+    .bocadillo { padding-inline: 0.9rem; font-size: 1.25rem; }
+  }
+</style>

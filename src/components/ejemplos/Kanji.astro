@@ -1,0 +1,58 @@
+---
+/** Ficha de un kanji: los trazos se dibujan en su orden. Los contornos son dibujos propios, simplificados. */
+import { KANJI } from '../../data/ejemplos';
+---
+{KANJI.map((k, i) => (
+  <article class:list={['kanji', { ver: i === 0 }]} data-kanji={k.ja}>
+    <svg viewBox="0 0 100 100" role="img" aria-label={`Orden de los ${k.trazos.length} trazos de ${k.ja}`} style={`--n:${k.trazos.length}`}>
+      <path class="guia" d="M50 3V97M3 50H97M3 3 97 97M97 3 3 97" />
+      {k.trazos.map((d) => <path class="sombra" d={d} />)}
+      {k.trazos.map((d, j) => <path class="trazo" d={d} pathLength="1" style={`--i:${j}`} />)}
+      {k.trazos.map((d, j) => { const [x, y] = d.match(/M([\d.]+) ([\d.]+)/)!.slice(1).map(Number); const [dx, dy] = k.numeros[j]; return <g class="num" style={`--i:${j}`}><circle cx={x + dx} cy={y + dy} r="4.400" /><text x={x + dx} y={y + dy + 2.1} text-anchor="middle">{j + 1}</text></g>; })}
+    </svg>
+    <div class="datos">
+      <h2>{k.significado}</h2>
+      <dl>
+        <div><dt>Lectura japonesa</dt><dd lang="ja">{k.kun}</dd></div>
+        <div><dt>Lectura china</dt><dd lang="ja">{k.on}</dd></div>
+        <div><dt>Trazos</dt><dd>{k.trazos.length}</dd></div>
+        <div><dt>En una palabra</dt><dd><span lang="ja"><ruby>{k.palabra}<rt>{k.lectura}</rt></ruby></span> {k.quiere}</dd></div>
+      </dl>
+      <button type="button" class="otra">Repetir los trazos</button>
+    </div>
+  </article>
+))}
+<fieldset class="teclas fila">
+  <legend class="oculto">Elige un kanji</legend>
+  {KANJI.map((k, i) => <label><input type="radio" name="kanji" value={k.ja} checked={i === 0} aria-label={`${k.ja}, ${k.significado}`} /><span lang="ja" aria-hidden="true">{k.ja}</span></label>)}
+</fieldset>
+<style>
+  .kanji { display: none; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.6rem; align-items: center; }
+  .kanji.ver { display: grid; }
+  svg { width: 100%; max-height: 52vh; border-radius: 0.8rem; background: #fffaf0; border: 3px solid var(--tinta); box-shadow: 0 0.45rem 0 var(--tinta), 0 1.1rem 1.2rem -0.2rem rgb(23 18 61 / 0.35); }
+  .guia { stroke: #e6b9ca; stroke-width: 0.5; stroke-dasharray: 2 2; fill: none; }
+  .sombra, .trazo { fill: none; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke: #ebe6f5; }
+  .trazo { stroke: var(--tinta); stroke-dasharray: 1 1.2; }
+  .num circle { fill: var(--shu); } .num text { font: 700 6px var(--cuerpo); fill: var(--blanco); }
+  /* «dibuja» se quita y se pone para repetir */
+  .kanji:global(.dibuja) .trazo { animation: trazar 0.55s cubic-bezier(0.5, 0, 0.3, 1) calc(0.35s + var(--i) * 0.68s) both; }
+  .kanji:global(.dibuja) .num { transform-box: fill-box; transform-origin: center; animation: salir 0.3s cubic-bezier(0.3, 1.9, 0.5, 1) calc(0.2s + var(--i) * 0.68s) both; }
+  .kanji:global(.dibuja) h2 { animation: salir 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) both; transform-origin: 0 80%; }
+  .kanji:global(.dibuja) dl > div { animation: entrar 0.4s calc(0.25s + var(--j) * 0.14s) both; }
+  dl > div:nth-child(1) { --j: 0; } dl > div:nth-child(2) { --j: 1; } dl > div:nth-child(3) { --j: 2; } dl > div:nth-child(4) { --j: 3; }
+  @keyframes trazar { from { stroke-dashoffset: 1.1; opacity: 0; } 8% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+  @keyframes salir { from { transform: scale(0); } }
+  @keyframes entrar { from { transform: translateY(0.8rem); opacity: 0; } }
+  h2 { font-size: clamp(1.5rem, 2.4vw, 2.3rem); margin-bottom: 0.8rem; }
+  dl { margin: 0 0 1.2rem; display: grid; gap: 0.55rem; }
+  dt { font-size: 0.95rem; line-height: 1.4; color: var(--texto-suave); } dd { margin: 0; font-size: 1.2rem; line-height: 1.55; font-weight: 700; }
+  dd [lang='ja'] { font-size: 1.5rem; line-height: 1.7; }
+  .otra { font: 700 1rem var(--cuerpo); padding: 0.5rem 1rem 0.55rem; border: 0; border-radius: 0.6rem; background: var(--yamabuki); color: var(--tinta); box-shadow: 0 0.3rem 0 #a87c00; cursor: pointer; transition: translate 0.12s, box-shadow 0.12s; }
+  .otra:hover { translate: 0 0.1rem; box-shadow: 0 0.2rem 0 #a87c00; } .otra:active { translate: 0 0.25rem; box-shadow: 0 0.05rem 0 #a87c00; }
+  .fila { margin-top: 1.6rem; } .fila span { font-size: 1.7rem; line-height: 1.25; }
+  @media (max-width: 52rem) {
+    .kanji { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; } svg { width: min(100%, 17rem); justify-self: center; }
+    dl { grid-template-columns: 1fr 1fr; gap: 0.6rem 1rem; } dl > div:nth-child(4) { grid-column: 1 / -1; } h2 { margin-bottom: 0.4rem; }
+    .fila { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; } .teclas label { padding-inline: 0; text-align: center; }
+  }
+</style>

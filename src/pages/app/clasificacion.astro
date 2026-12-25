@@ -1,0 +1,9 @@
+---
+import App from '../../layouts/App.astro';
+import Pestana from '../../components/Pestana.astro';
+import Ejemplo from '../../components/ejemplos/Clasificacion.astro';
+const texto = 'Aquí verás los puntos de la semana y los totales. Aparecer será siempre decisión tuya.';
+---
+<App titulo="Clasificación" descripcion={texto} lleno>
+  <Pestana id="clasificacion" ja="位" titulo="Clasificación" texto={texto} color="var(--asagi)" oscuro="#0c4a5c" paisaje="ciudad"><Ejemplo /></Pestana>
+</App>

@@ -1,0 +1,90 @@
+# Decisiones y comprobaciones
+
+## 25 de diciembre de 2026, fase 0
+
+| Tema | Resultado | Estado |
+|---|---|---|
+| Objetivo del primer año | Portfolio y uso propio | Decidido |
+| `kotomichi.com` | Registrado por otra persona | No disponible |
+| `kotomichi.app` | No consta como registrado (RDAP) | Confirmar al comprar |
+| `kotomichi.es` | Sin servidores DNS, pero no confirmado | Mirar en dominios.es |
+| Otra app o web llamada Kotomichi | Ninguna en una búsqueda general | Falta mirar OEPM y EUIPO |
+| Shippori Mincho, Zen Kaku Gothic New y Klee One | SIL Open Font License 1.1 | Confirmado en google/fonts |
+| Google Text-to-Speech y menores de 18 | Google lo lista en "Pre-Trained APIs", fuera de "Generative AI Services", que es donde está el límite de edad | Es una deducción nuestra. No usar voces Gemini ni Chirp sin revisarlo |
+| Acento japonés en voces Neural2 | La documentación no dice qué voces lo admiten | Se comprueba con la prueba de voz |
+| Voces de VOICEVOX | Uso comercial con crédito, pero cada personaje tiene normas propias | Leer las del personaje si se elige |
+| Web del JLPT | En mantenimiento | Repetir antes de cerrar la sección 1 |
+
+## 25 de diciembre de 2026, fase 1, entrega 1
+
+| Tema | Resultado | Estado |
+|---|---|---|
+| Logo | "El rollo colgado" (`docs/logos/rollo-colgado*.svg`) | Decidido. Los colores cambian con el rediseño |
+| Astro 7 en lugar de Astro 6 | La 6 tenía 7 avisos de seguridad sin arreglo | Decidido |
+| Node | Astro 7 pide 22.23.4 o más. Se instala el 22.24.0 dentro del proyecto, sin tocar el del equipo | Usar siempre `npm run` |
+| Avisos de `npm audit` | Quedan los de `svgo` y sus dependencias, que llegan con Astro y no tienen arreglo publicado. Solo actúan al compilar y con dibujos nuestros | Revisar al actualizar Astro |
+| Peso de las letras | De unos 21 MB en origen a unos 170 KB, con solo los caracteres usados | `npm run letras` si se añade texto |
+| Política de contenidos (CSP) | Aún no está. Hay cabeceras básicas en `public/_headers` | Entrega 3 |
+
+## 25 de diciembre de 2026, rediseño
+
+Álvaro pidió unir el Japón clásico y el moderno, que la web fuera llamativa, usar Three.js y que el camino bajara en vertical. Esto sustituye a la parte D del plan (el rollo horizontal de papel recortado).
+
+| Tema | Resultado | Estado |
+|---|---|---|
+| Idea central | Islas en miniatura en 3D. Cada una junta algo clásico y algo de hoy | Hecho |
+| Camino | Vertical, en zigzag, con losas entre paradas. Inspirado en la disposición de LingoDeer, sin copiar sus dibujos, iconos ni textos | Hecho |
+| Cielo | Pasa del día a la noche y al amanecer al bajar. Los bordes son las nubes de los rollos antiguos | Hecho |
+| Colores | Tinta, ultramar 群青, amarillo 山吹, rosa 躑躅, turquesa 浅葱 y bermellón 朱. El bermellón ya no es solo para sellos | Decidido |
+| Letras | Dela Gothic One para títulos en español y Shippori Mincho para los títulos en japonés, porque la gruesa empasta los kanji | Decidido |
+| Modelos 3D | Hechos por código en `src/camino/mundo/`, sin modelos de terceros | Hecho |
+| Sin 3D | Se ven fotografías de las mismas islas (`npm run fotos`). Pasa si el equipo es modesto, no hay WebGL, se pide menos movimiento, va lento o la pantalla es estrecha. Se puede elegir en Ajustes | Hecho |
+| 3D en el móvil | Apagado al principio, porque Lighthouse en móvil daba 51. Encendido después, ver «Móvil y sonido» | Sustituido |
+| Lighthouse de la portada | 98 en ordenador con el 3D encendido y 90 en móvil simulado, con los modelos detallados. Accesibilidad, buenas prácticas y SEO, 100 | Medido |
+| Diseño anterior | Copias en `privado/diseno-1/` y `privado/diseno-2/` (antes del fondo nuevo), que no se suben a Git | Borrar cuando no haga falta |
+| Fondo | Tramas tradicionales (olas 青海波 y hojas de cáñamo 麻の葉), montes y ciudad en capas, y adornos en 3D: nubes, grullas, carpas, sombrillas, pétalos, tren, luna, faroles y fuegos artificiales. Dibujos propios en `public/fondos/` y `src/camino/mundo/adornos.ts` | Hecho |
+| Sin 3D | El fondo conserva tramas y paisaje, pero no los adornos | Hecho |
+| Nubes | Esponjosas, no de barras como en los rollos antiguos: a Álvaro le parecían cilindros | Decidido |
+| Acabado del 3D | Miniatura detallada, no juguete: ventanas, balcones, tejas, azulejo, roca, personas con rasgos y ropa, y sombra de contacto (`asentar.ts`). Se calcula en `src/camino/mundo/acabados.ts`, sin texturas descargadas | Hecho |
+| «Las palabras crecen contigo» y viñetas | Animadas con un segundo lienzo (`vitrina.ts`). `animar.ts` marca el ritmo: resalta cada mora y el personaje se mueve con ella. El avance solo se para al elegir un paso | Hecho |
+| Menos movimiento | Con esa preferencia o con las animaciones apagadas en Ajustes, las dos secciones quedan quietas y con imágenes | Probado |
+| Sección "Lo que conviene saber antes" | Quitada de la portada a petición de Álvaro | Decidido |
+
+## 25 de diciembre de 2026, detalle, tarjetas y pestañas
+
+| Tema | Decisión | Estado |
+|---|---|---|
+| Monte Fuji | Relieve esculpido con `npm run fuji`: una simulación de lluvia abre los barrancos y de ahí salen color, nieve, senda y bosque. Se guarda en `public/fuji` (unos 630 KB) y solo se descarga al acercarse a la isla. Lleva unos mil abetos y refugios de montaña. Si falla la descarga, se queda la foto | Hecho |
+| Hierba | `hierba.ts` planta briznas, plumeros, tréboles, hojas anchas, margaritas y campanillas donde el suelo está libre, y el viento las mueve. El canto de las islas enseña la tierra | Hecho |
+| Tarjetas | Clase `.tablilla`: placa gruesa, girada hacia su isla, que se endereza al pasar el ratón. Las viñetas tienen grosor | Hecho |
+| Márgenes | El contenido se centra y no pasa de 98 rem en pantallas anchas. Los adornos importantes ya no se cortan en el borde; las nubes sí, a propósito | Hecho |
+| Menú en la portada | Botón «Menú» que abre el mismo lateral de la aplicación. También en la 404. Funciona sin JavaScript | Hecho |
+| Pestañas | Cada una con su escena 3D y un ejemplo que se puede usar: tabla de kana, trazos de kanji, mazo de palabras, carrera semanal y pasaporte. Van marcados como «Ejemplo» y salen de `src/data/ejemplos.ts` | Hecho |
+| Movimiento de los ejemplos | Avanzan solos, esperan con el ratón encima y se detienen al tocarlos. Con «menos movimiento» no hay nada automático | Hecho |
+| Trazos de los kanji | Dibujos propios y simplificados. En la entrega 4 se decidirá si se usan los de KanjiVG (CC BY-SA) | Provisional |
+| Acento y frases de los ejemplos | Puestos por mí, sin contrastar todavía en dos fuentes ni revisión nativa | Pendiente |
+
+## 25 de diciembre de 2026, Inicio, suelos y logo
+
+| Tema | Decisión | Estado |
+|---|---|---|
+| Para qué sirve Inicio | Decir de un vistazo qué toca hoy. La portada presenta la web, Camino es el mapa e Inicio es el plan del día | Decidido |
+| Diseño de Inicio | Una habitación japonesa en 3D (`habitacion.ts`) donde cada objeto cuenta algo: pergamino, palabra del día; bonsái, racha; daruma, meta; tarjetas y libro, repaso y lección. Reaccionan al señalar su nota y se presentan solos hasta que se toca algo | Hecho |
+| Momento del día | El saludo, el cielo y la luz cambian con la hora del equipo: mañana, tarde, atardecer y noche. El tema oscuro usa siempre la noche | Hecho |
+| Datos de Inicio | Inventados y marcados como «Ejemplo» (`src/data/hoy.ts`). Los de verdad llegan en las entregas 3 a 6 | Provisional |
+| Suelos de las islas | Pintados en `suelos.ts`: aparcamiento en Compras, plano desplegado en La ciudad, callejón mojado en Hablar natural, calendario en Cada día y suelo a cuadros en Gustos. Se quedan como estaban Encuentros, Conectar, El paso, la portada y la 404 | Hecho |
+| Nitidez de los suelos | Lienzos de 2048 píxeles y un filtro más nítido al verlos de lado. A 1200 se veían borrosos | Hecho |
+| Parpadeo del suelo de la casa | Dos piezas acababan en el mismo plano y la hierba atravesaba las tablas | Corregido |
+| Logo | Conviene redibujarlo sin cambiar la idea: el logo y el icono de la pestaña no coinciden y pierden contraste en pequeño. Propuesta en `docs/logos/rollo-refinado.svg`, con comparación al lado | Pendiente de Álvaro |
+
+## 25 de diciembre de 2026, móvil y sonido
+
+| Tema | Decisión | Estado |
+|---|---|---|
+| Móvil | Se adelanta desde la fase 6: quien reciba el enlace lo abrirá en el teléfono | Hecho en las pantallas actuales |
+| Menú en el móvil | Barra fija abajo con Inicio, Camino, Kana, Vocabulario y «Más», que abre el resto | Hecho |
+| Kana en el móvil | Una fila por consonante, teclas de 43 píxeles o más y el resultado siempre a la vista | Hecho |
+| 3D en el móvil | Encendido, con menos hierba, sombras y texturas más pequeñas. En la portada espera al primer gesto para que abra rápido. Si va lento, baja la calidad sola y al final deja las imágenes | Falta probar en teléfonos reales |
+| Sonidos | Generados en `src/lib/sonido.ts`: cuerda en kana (una nota por vocal) y en los pasos de la portada, papel en las tarjetas, pincel en los kanji, sello en el pasaporte, puerta en el menú y una melodía corta al cumplir la meta | Hecho, falta el oído de Álvaro |
+| Cuándo suenan | Solo al tocar algo, nunca con lo que se mueve solo. Se apagan desde el menú y el navegador lo recuerda | Probado |
+| Publicación | GitHub Pages, como muestra del diseño. El plan y las notas personales no se suben | Preparado |

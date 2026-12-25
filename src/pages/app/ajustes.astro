@@ -1,0 +1,60 @@
+---
+import App from '../../layouts/App.astro';
+---
+<App titulo="Ajustes" descripcion="Aspecto, animaciones y 3D de Kotomichi.">
+  <h1>Ajustes</h1>
+  <form>
+    <fieldset>
+      <legend>Aspecto</legend>
+      <label><input type="radio" name="tema" value="sistema" checked /> Como el sistema</label>
+      <label><input type="radio" name="tema" value="claro" /> Claro</label>
+      <label><input type="radio" name="tema" value="oscuro" /> Oscuro</label>
+    </fieldset>
+    <fieldset>
+      <legend>Movimiento</legend>
+      <label><input type="checkbox" name="animaciones" checked /> Mostrar animaciones</label>
+    </fieldset>
+    <fieldset>
+      <legend>Escenas en 3D</legend>
+      <label><input type="radio" name="3d" value="auto" checked /> Según mi equipo</label>
+      <label><input type="radio" name="3d" value="si" /> Siempre</label>
+      <label><input type="radio" name="3d" value="no" /> Nunca, usar imágenes</label>
+    </fieldset>
+    <p>Se guarda en este navegador al momento.</p>
+  </form>
+</App>
+<script>
+  const raiz = document.documentElement;
+  const form = document.querySelector('form')!;
+  const noche = matchMedia('(prefers-color-scheme: dark)');
+  const leer = (k: string) => { try { return localStorage.getItem(`kotomichi:${k}`); } catch { return null; } };
+  const guardar = (k: string, v: string) => { try { localStorage.setItem(`kotomichi:${k}`, v); } catch { /* sin almacenamiento: vale para esta visita */ } };
+
+  const tema = form.elements.namedItem('tema') as RadioNodeList;
+  const tresD = form.elements.namedItem('3d') as RadioNodeList;
+  const animaciones = form.elements.namedItem('animaciones') as HTMLInputElement;
+  tema.value = leer('tema') ?? 'sistema';
+  tresD.value = leer('3d') ?? 'auto';
+  animaciones.checked = leer('animaciones') !== 'no';
+
+  const aplicar = () => {
+    raiz.dataset.tema = tema.value === 'oscuro' || (tema.value === 'sistema' && noche.matches) ? 'oscuro' : 'claro';
+    if (animaciones.checked) delete raiz.dataset.animaciones;
+    else raiz.dataset.animaciones = 'no';
+  };
+  form.addEventListener('change', () => {
+    guardar('tema', tema.value);
+    guardar('3d', tresD.value);
+    guardar('animaciones', animaciones.checked ? 'si' : 'no');
+    aplicar();
+  });
+  noche.addEventListener('change', aplicar);
+</script>
+<style>
+  h1 { font-size: clamp(2rem, 3.4vw, 2.9rem); margin-bottom: 1.8rem; }
+  form { display: grid; gap: 2rem; max-width: 30rem; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  legend { font: 400 1.25rem var(--moderna); margin-bottom: 0.6rem; padding: 0; }
+  label { display: flex; align-items: center; gap: 0.7rem; cursor: pointer; }
+  input { width: 1.2rem; height: 1.2rem; accent-color: var(--marca); }
+</style>

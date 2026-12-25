@@ -1,0 +1,28 @@
+---
+/** Dibuja la altura de la voz sobre cada mora. `despues` indica si la partícula que sigue va alta. */
+interface Props { kanji: string; moras: string[]; altas: boolean[]; despues: boolean; significado: string }
+const { kanji, moras, altas, despues, significado } = Astro.props;
+const paso = 40;
+const y = (alta: boolean) => (alta ? 10 : 32);
+const puntos = [...altas, despues].map((a, i) => ({ x: 20 + i * paso, y: y(a) }));
+const ancho = 40 + moras.length * paso;
+const texto = `${significado}: ${moras.map((m, i) => `${m} ${altas[i] ? 'alta' : 'baja'}`).join(', ')}, y lo que sigue ${despues ? 'alto' : 'bajo'}`;
+---
+<figure>
+  <svg viewBox={`0 0 ${ancho} 78`} width={ancho * 1.05} role="img" aria-label={texto}>
+    <path d={'M' + puntos.map((p) => `${p.x} ${p.y}`).join('L')} fill="none" stroke="var(--marca)" stroke-width="3" />
+    {puntos.map((p, i) => <circle cx={p.x} cy={p.y} r="5.500" fill={i < moras.length ? 'var(--marca)' : 'var(--realce)'} stroke="var(--marca)" stroke-width="3" />)}
+    {moras.map((m, i) => <text x={20 + i * paso} y="68" text-anchor="middle" class="mora" aria-hidden="true" data-m data-x={puntos[i].x} data-y={puntos[i].y} data-alta={altas[i] ? 'si' : 'no'}>{m}</text>)}
+    <circle class="voz" r="9" style={`transform: translate(${puntos[0].x}px, ${puntos[0].y}px)`} />
+  </svg>
+  <figcaption><span lang="ja">{kanji}</span> {significado}</figcaption>
+</figure>
+<style>
+  figure { margin: 0; }
+  .mora { font: 600 24px var(--estudio); fill: var(--texto); transform-box: fill-box; transform-origin: 50% 80%; transition: transform 0.2s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .mora:global(.suena) { transform: scale(1.45); }
+  svg { overflow: visible; }
+  .voz { fill: var(--blanco); stroke: var(--tinta); stroke-width: 3; opacity: 0; transition: transform 0.2s cubic-bezier(0.4, 1.4, 0.5, 1), opacity 0.2s; }
+  :global(.habla) .voz { opacity: 1; }
+  figcaption { font: 400 1.0625rem/1.5 var(--cuerpo); color: var(--texto); }
+</style>

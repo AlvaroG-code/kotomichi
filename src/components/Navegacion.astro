@@ -1,0 +1,33 @@
+---
+/** Lista de pestañas. La usan el lateral de la aplicación y el cajón de la portada. */
+import { menu } from '../data/menu';
+const actual = Astro.url.pathname.replace(/\/?$/, '/');
+const enlaces = [...menu, { ruta: '/app/ajustes/', nombre: 'Ajustes', icono: '調' }];
+---
+<nav aria-label="Principal">
+  <ul>
+    {enlaces.map((e) => (
+      <li class:list={{ aparte: e.nombre === 'Ajustes' }}>
+        <a href={e.ruta} aria-current={actual === e.ruta ? 'page' : undefined}>
+          <span class="icono" lang="ja" aria-hidden="true">{e.icono}</span>{e.nombre}
+        </a>
+      </li>
+    ))}
+    <li><button type="button" role="switch" aria-checked="true" data-sonido hidden><span class="icono" lang="ja" aria-hidden="true">音</span>Sonido<i aria-hidden="true"></i></button></li>
+  </ul>
+</nav>
+<script>import '../lib/sonido-boton';</script>
+<style>
+  nav { flex: 1; display: flex; }
+  ul { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
+  .aparte { margin-top: auto; padding-top: 1rem; }
+  a, button { width: 100%; display: flex; align-items: center; gap: 0.8rem; padding: 0.42rem 0.6rem; border-radius: 0.7rem; color: inherit; font-weight: 700; text-decoration: none; }
+  button { border: 0; background: none; font: inherit; font-weight: 700; line-height: inherit; cursor: pointer; } button[hidden] { display: none; }
+  i { position: relative; width: 2.3rem; height: 1.3rem; margin-left: auto; border-radius: 1rem; background: rgb(255 255 255 / 0.3); transition: background 0.2s; }
+  i::after { content: ''; position: absolute; inset: 0.2rem auto 0.2rem 0.2rem; aspect-ratio: 1; border-radius: 50%; background: var(--blanco); transition: translate 0.2s; }
+  [aria-checked='true'] i { background: var(--yamabuki); } [aria-checked='true'] i::after { background: var(--tinta); translate: 1rem 0; }
+  a:hover, button:hover { background: rgb(255 255 255 / 0.13); }
+  a[aria-current] { background: var(--yamabuki); color: var(--tinta); box-shadow: 0 0.22rem 0 #a87c00; }
+  .icono { font: 700 1.3rem/1.7 var(--cuerpo); width: 1.7em; text-align: center; transition: rotate 0.35s cubic-bezier(0.3, 1.9, 0.5, 1), scale 0.35s cubic-bezier(0.3, 1.9, 0.5, 1); }
+  a:hover .icono, button:hover .icono { rotate: -10deg; scale: 1.18; }
+</style>

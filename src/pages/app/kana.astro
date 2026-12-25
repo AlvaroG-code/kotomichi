@@ -1,0 +1,9 @@
+---
+import App from '../../layouts/App.astro';
+import Pestana from '../../components/Pestana.astro';
+import Ejemplo from '../../components/ejemplos/Kana.astro';
+const texto = 'Aquí practicarás el hiragana y el katakana, y verás en una tabla qué caracteres dominas ya.';
+---
+<App titulo="Kana" descripcion={texto} lleno>
+  <Pestana id="kana" ja="あ" titulo="Kana" texto={texto} color="var(--yamabuki)" oscuro="#2a1f8f" paisaje="montes"><Ejemplo /></Pestana>
+</App>

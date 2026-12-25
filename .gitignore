@@ -1,0 +1,36 @@
+# Dependencias y resultados de compilación
+node_modules/
+dist/
+.astro/
+coverage/
+test-results/
+playwright-report/
+
+# Secretos: nunca se suben
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+
+# Copias de la base de datos y banco de exámenes (van en el repositorio privado)
+*.dump
+*.sql.gz
+*.age
+/privado/
+
+# Notas personales del proyecto: se quedan en el ordenador
+/prompt-kotomichi.txt
+/docs/plan.md
+
+# Audio de prueba
+/pruebas-voz/audio/
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+.vscode/*
+.wrangler/
+supabase/.temp/

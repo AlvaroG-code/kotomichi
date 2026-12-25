@@ -1,0 +1,9 @@
+---
+import App from '../../layouts/App.astro';
+import Pestana from '../../components/Pestana.astro';
+import Ejemplo from '../../components/ejemplos/Vocabulario.astro';
+const texto = 'Aquí se guardarán solas las palabras de tus lecciones, con su lectura, su acento y lo bien que las sabes.';
+---
+<App titulo="Vocabulario" descripcion={texto} lleno>
+  <Pestana id="vocabulario" ja="語" titulo="Vocabulario" texto={texto} color="#cfcaff" oscuro="#231c57" paisaje="ciudad"><Ejemplo /></Pestana>
+</App>

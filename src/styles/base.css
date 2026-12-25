@@ -1,0 +1,100 @@
+@font-face { font-family: 'Dela Gothic One'; src: url('/letras/dela-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Shippori Mincho'; src: url('/letras/shippori-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Zen Kaku Gothic New'; src: url('/letras/zen-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Zen Kaku Gothic New'; src: url('/letras/zen-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Klee One'; src: url('/letras/klee-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+:root {
+  color-scheme: light;
+
+  /* Colores. Los nombres son los tradicionales japoneses, pero subidos de tono */
+  --tinta: #17123d;      /* 墨 */
+  --gunjo: #3b2fe0;      /* 群青, azul ultramar */
+  --yamabuki: #ffc71f;   /* 山吹, amarillo */
+  --tsutsuji: #ff5c9e;   /* 躑躅, rosa azalea */
+  --asagi: #17c3b2;      /* 浅葱, turquesa */
+  --shu: #f2452d;        /* 朱, bermellón: torii, faroles y sellos */
+  --blanco: #ffffff;
+
+  /* Usos en la interfaz */
+  --fondo: #f5f5fc;
+  --superficie: #ffffff;
+  --texto: var(--tinta);
+  --texto-suave: #514c78;
+  --marca: var(--gunjo);
+  --sobre-marca: var(--blanco);
+  --linea: #d3d1ea;
+  --realce: #e6e4f8;
+
+  --moderna: 'Dela Gothic One', 'Zen Kaku Gothic New', sans-serif;
+  --titulo: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+  --cuerpo: 'Zen Kaku Gothic New', 'Yu Gothic', 'Hiragino Sans', system-ui, sans-serif;
+  --estudio: 'Klee One', 'Yu Kyokasho', 'Hiragino Maru Gothic ProN', serif;
+
+  /* En pantallas anchas el contenido no pasa de 98rem y se centra */
+  --margen: max(clamp(1.25rem, 5.5vw, 6rem), (100vw - 98rem) / 2);
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --fondo: #17123d;
+  --superficie: #231c57;
+  --texto: #f3f1ff;
+  --texto-suave: #bdb7e6;
+  --marca: var(--yamabuki);
+  --sobre-marca: var(--tinta);
+  --linea: #40377f;
+  --realce: #2c2468;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 400 1.0625rem/1.65 var(--cuerpo); }
+h1, h2, h3 { font-family: var(--moderna); font-weight: 400; line-height: 1.16; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+svg { display: block; }
+a { color: var(--marca); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; box-shadow: 0 0 0 3px var(--yamabuki); }
+[lang='ja'] { font-family: var(--estudio); font-weight: 600; }
+rt { font-size: 0.45em; font-weight: 600; }
+
+.boton {
+  display: inline-block; padding: 0.95rem 1.7rem 1rem; background: var(--marca); color: var(--sobre-marca);
+  font: 400 1.05rem/1.2 var(--moderna); text-decoration: none; border: 0; border-radius: 0.7rem; cursor: pointer;
+  /* Tecla con canto, como el botón de una máquina expendedora */
+  box-shadow: 0 0.38rem 0 color-mix(in srgb, var(--marca) 62%, #000); transition: translate 0.12s, box-shadow 0.12s;
+}
+.boton:hover { translate: 0 0.12rem; box-shadow: 0 0.26rem 0 color-mix(in srgb, var(--marca) 62%, #000); }
+.boton:active { translate: 0 0.34rem; box-shadow: 0 0.04rem 0 color-mix(in srgb, var(--marca) 62%, #000); }
+/* Tablilla: una placa gruesa que se ve un poco de lado. --lado dice hacia dónde mira (1 o -1) */
+.tablilla {
+  --lado: 1; --canto: #aaa2e0; --giro: 7deg; border-radius: 0.8rem; background: var(--blanco); color: var(--tinta);
+  transform: perspective(70rem) rotateY(calc(var(--lado) * var(--giro))) rotateX(2deg);
+  box-shadow: calc(var(--lado) * -0.1rem) 0.12rem 0 var(--canto), calc(var(--lado) * -0.2rem) 0.24rem 0 var(--canto), calc(var(--lado) * -0.3rem) 0.36rem 0 var(--canto), calc(var(--lado) * -0.4rem) 0.48rem 0 var(--canto), calc(var(--lado) * -0.5rem) 0.6rem 0 var(--canto),
+    calc(var(--lado) * -0.7rem) 1rem 0.6rem rgb(23 18 61 / 0.32), calc(var(--lado) * -1.4rem) 2.6rem 2.6rem -0.6rem rgb(23 18 61 / 0.42), inset 0 0 0 1px rgb(255 255 255 / 0.9);
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+/* Mundo en 3D: el lienzo acompaña la página y las imágenes quedan debajo por si no hay 3D */
+[data-mundo] { position: relative; isolation: isolate; }
+[data-mundo] > canvas { position: sticky; z-index: -1; top: 0; display: block; width: 100%; height: 100vh; margin-bottom: -100vh; pointer-events: none; opacity: 0; transition: opacity 0.6s; }
+[data-mundo][data-activo] > canvas { opacity: 1; }
+[data-isla] { aspect-ratio: 1; }
+[data-isla] img { display: block; width: 100%; height: 100%; -webkit-user-drag: none; }
+[data-mundo][data-activo] [data-isla].lista img { visibility: hidden; }
+[data-girar] { cursor: grab; touch-action: pan-y; user-select: none; }
+[data-girar]:active { cursor: grabbing; }
+
+/* Tramas tradicionales (olas y hojas de cáñamo) dibujadas en un tono parecido al del fondo */
+.trama { position: relative; isolation: isolate; }
+.trama::after { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: currentColor; opacity: 0.085; mask: var(--trama, url('/fondos/olas.svg')); }
+
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar { position: absolute; left: 1rem; top: -5rem; z-index: 10; }
+.saltar:focus { top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+:root[data-animaciones='no'] *, :root[data-animaciones='no'] *::before, :root[data-animaciones='no'] *::after { animation: none !important; transition: none !important; }

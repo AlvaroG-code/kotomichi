@@ -1,0 +1,26 @@
+---
+/** Botón «Menú» que abre el lateral desde las páginas que no lo llevan a la vista. Funciona sin JavaScript. */
+import Logo from './Logo.astro';
+import Navegacion from './Navegacion.astro';
+interface Props { /** Sin botón propio: lo abre otro, como la barra del móvil. */ sinBoton?: boolean }
+const { sinBoton = false } = Astro.props;
+---
+{!sinBoton && <button class="abrir" type="button" popovertarget="cajon"><span aria-hidden="true"></span>Menú</button>}
+<div id="cajon" popover>
+  <div class="arriba"><Logo /><button type="button" popovertarget="cajon" popovertargetaction="hide">Cerrar</button></div>
+  <Navegacion />
+</div>
+<style>
+  button { font: 700 1rem/1.2 var(--cuerpo); cursor: pointer; border: 0; border-radius: 0.6rem; }
+  .abrir { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.95rem 0.65rem; background: var(--blanco); color: var(--tinta); box-shadow: 0 0.28rem 0 rgb(23 18 61 / 0.45); transition: translate 0.12s, box-shadow 0.12s; }
+  .abrir:hover { translate: 0 0.1rem; box-shadow: 0 0.18rem 0 rgb(23 18 61 / 0.45); }
+  .abrir span { width: 1.1rem; height: 0.85rem; background: linear-gradient(currentColor 0 0) 0 0 / 100% 3px, linear-gradient(currentColor 0 0) 0 50% / 70% 3px, linear-gradient(currentColor 0 0) 0 100% / 100% 3px; background-repeat: no-repeat; }
+  #cajon { position: fixed; inset: 0 auto 0 0; width: min(19.5rem, 88vw); height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 1.4rem 1rem 1.3rem; border: 0; background: var(--tinta); color: var(--blanco); --marca: var(--blanco); --logo-claro: var(--tinta); --logo-sol: var(--yamabuki); overflow-y: auto; box-shadow: 0.5rem 0 0 #0b0724, 1.6rem 0 3rem rgb(23 18 61 / 0.5); translate: calc(-100% - 3rem) 0; transition: translate 0.38s cubic-bezier(0.3, 1.15, 0.5, 1), display 0.38s allow-discrete, overlay 0.38s allow-discrete; }
+  #cajon:popover-open { display: flex; flex-direction: column; translate: 0 0; }
+  @starting-style { #cajon:popover-open { translate: calc(-100% - 3rem) 0; } }
+  #cajon::backdrop { background: rgb(23 18 61 / 0.5); }
+  .arriba { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: 0 0.2rem 1.6rem 0.6rem; }
+  .arriba button { padding: 0.5rem 0.75rem; background: rgb(255 255 255 / 0.13); color: inherit; }
+  .arriba button:hover { background: rgb(255 255 255 / 0.24); }
+  #cajon :focus-visible { outline-color: var(--blanco); }
+</style>

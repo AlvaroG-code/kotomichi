@@ -1,0 +1,42 @@
+{
+  "name": "kotomichi",
+  "version": "0.0.1",
+  "description": "Web en español para aprender japonés desde cero hasta el nivel N5",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "revisar": "astro check",
+    "letras": "node scripts/letras.mjs",
+    "imagenes": "node scripts/imagenes.mjs",
+    "test": "vitest run",
+    "test:web": "playwright test",
+    "fuji": "node scripts/fuji.mjs",
+    "fotos": "node scripts/fotos.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.3",
+    "three": "^0.188.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@expo-google-fonts/dela-gothic-one": "0.4.1",
+    "@expo-google-fonts/klee-one": "0.4.2",
+    "@expo-google-fonts/shippori-mincho": "0.4.1",
+    "@expo-google-fonts/zen-kaku-gothic-new": "0.4.2",
+    "@playwright/test": "1.66.1",
+    "@types/three": "0.188.0",
+    "node": "22.24.0",
+    "sharp": "0.35.6",
+    "subset-font": "2.10.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

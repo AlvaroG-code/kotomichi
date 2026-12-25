@@ -1,0 +1,22 @@
+---
+interface Props { conNombre?: boolean }
+const { conNombre = true } = Astro.props;
+---
+<span class="logo">
+  <svg viewBox="8 3 84 92" width="37" height="40" aria-hidden="true">
+    <path d="M31 18 50 5.500 69 18" fill="none" stroke="var(--marca)" stroke-width="3" stroke-linejoin="round" />
+    <path d="M25 18h50v70H25z" fill="var(--marca)" />
+    <rect x="19" y="15.500" width="62" height="7" rx="2.200" fill="var(--marca)" />
+    <circle cx="60" cy="40" r="7.500" fill="var(--logo-sol, var(--yamabuki))" />
+    <path d="M25 57c9-9 17-10 25-5 8 4 16 1 25-5v5c-9 5.500-17 8.500-25 4.500-8-4.500-16-3.500-25 5z" fill="color-mix(in srgb, var(--marca) 62%, var(--logo-claro, var(--superficie)))" />
+    <path d="M52 57c8 3 10 6 2 9.500-10 4-17 9.500-14 19.500h24c-7-7-6-12 0-16.500 7-4.500 2-9.500-11-13z" fill="var(--logo-claro, var(--superficie))" />
+    <rect x="17" y="86" width="66" height="7.500" rx="2.200" fill="var(--marca)" />
+    <path d="M10 87.500h5.500v4.500H10zM84.500 87.500H90v4.500h-5.500z" fill="var(--logo-sol, var(--yamabuki))" />
+  </svg>
+  {conNombre && <span class="nombre">Kotomichi</span>}
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--marca); }
+  .nombre { font: 400 1.4rem/1 var(--moderna); letter-spacing: -0.01em; }
+</style>

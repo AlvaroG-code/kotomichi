@@ -1,0 +1,56 @@
+---
+/** Página de una pestaña que aún no tiene datos: explica para qué sirve, y al lado un ejemplo que se puede tocar. */
+import Fondo from './Fondo.astro';
+interface Props { id: string; ja: string; titulo: string; texto: string; color: string; oscuro: string; paisaje?: 'montes' | 'ciudad' }
+const { id, ja, titulo, texto, color, oscuro, paisaje = 'montes' } = Astro.props;
+---
+<div class="cuadro" data-mundo style={`--claro:${color};--oscuro:${oscuro}`}>
+  <Fondo paisaje={paisaje} trama={paisaje === 'ciudad' ? 'asanoha' : 'olas'} zona={id} />
+  <canvas aria-hidden="true"></canvas>
+  <div class="rejilla">
+    <div class="texto">
+      <h1>{titulo}</h1>
+      <p>{texto}</p>
+      <a class="boton" href="/app/camino/">Ver el camino</a>
+    </div>
+    <div class="isla" data-isla={`tab-${id}`} data-girar><img src={`/islas/tab-${id}.webp`} alt={`Carácter ${ja} en volumen`} width="800" height="800" /></div>
+    <section class="panel tablilla" data-ejemplo={id} aria-label={`Ejemplo de ${titulo}`}>
+      <p class="aviso"><b>Ejemplo</b> Cuando empieces las lecciones, aquí estará lo tuyo.</p>
+      <slot />
+    </section>
+  </div>
+</div>
+<script>
+  import { arrancar } from '../camino/mundo/arranque';
+  import '../camino/pestanas';
+  arrancar();
+</script>
+<style>
+  .cuadro { min-height: 100vh; --c: var(--claro); color: var(--tinta); --marca: var(--tinta); --sobre-marca: var(--blanco); }
+  :global([data-tema='oscuro']) .cuadro { --c: var(--oscuro); color: var(--blanco); --marca: var(--yamabuki); --sobre-marca: var(--tinta); }
+  .rejilla { min-height: 100vh; padding: 2.6rem var(--margen) 3.4rem; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); grid-template-rows: auto minmax(0, 1fr); gap: 0.5rem clamp(1.8rem, 3.5vw, 4rem); }
+  /* Se ajusta al hueco para que «Clasificación» quepa en una línea */
+  h1 { font-size: clamp(1.8rem, 13cqi, 4rem); }
+  .texto { container-type: inline-size; display: grid; gap: 0.8rem; justify-items: start; }
+  .texto p { max-width: 30rem; font-size: 1.1rem; font-weight: 700; }
+  .boton { margin-top: 0.4rem; }
+  .isla { align-self: center; justify-self: center; width: min(122%, 64vh, 38rem); margin: -1.5rem -11% -2.5rem; }
+  .isla img { object-fit: contain; }
+  .panel { --giro: 0deg; --lado: -1; grid-column: 2; grid-row: 1 / 3; align-self: center; padding: 1.4rem 1.6rem 1.7rem; transform: none; --texto: var(--tinta); --marca: var(--gunjo); --realce: var(--blanco); --texto-suave: #514c78; min-width: 0; }
+  .aviso { margin-bottom: 1.1rem; font-size: 1rem; color: var(--texto-suave); }
+  .aviso b { display: inline-block; margin-right: 0.4rem; padding: 0.05rem 0.6rem; border-radius: 0.4rem; background: var(--tinta); color: var(--blanco); }
+  .panel :global(:focus-visible) { outline-color: var(--tinta); }
+  @media (max-width: 90rem) { .rejilla { grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.3fr); } }
+  /* Sin sitio para dos columnas, el ejemplo baja y ocupa todo el ancho */
+  @media (max-width: 76rem) { .rejilla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none; align-items: center; align-content: start; } .panel { grid-column: 1 / -1; grid-row: auto; } .isla { width: min(100%, 24rem); margin: -1rem 0; } }
+  @media (max-width: 52rem) { .rejilla { grid-template-columns: minmax(0, 1fr); } .rejilla { padding: 1.6rem var(--margen) 8.5rem; gap: 0; } .panel { padding: 1.1rem 1rem 1.4rem; } .aviso { margin-bottom: 0.8rem; } .texto { gap: 0.5rem; } .boton { display: none; } .isla { width: min(112%, 24rem); margin: -2.6rem -6% -0.6rem; } }
+</style>
+<style is:global>
+  /* Botones de elegir: teclas con canto, iguales en las cinco pestañas */
+  .teclas { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .teclas label { position: relative; padding: 0.5rem 1rem 0.55rem; border-radius: 0.6rem; background: #e8e5fb; color: var(--tinta); font-weight: 700; cursor: pointer; box-shadow: 0 0.3rem 0 #aaa2e0; transition: translate 0.12s, box-shadow 0.12s, background 0.2s; }
+  .teclas label:hover { translate: 0 -0.12rem; box-shadow: 0 0.42rem 0 #aaa2e0; }
+  .teclas label:has(:checked) { background: var(--gunjo); color: var(--blanco); translate: 0 0.22rem; box-shadow: 0 0.08rem 0 #1d1590; }
+  .teclas input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .teclas label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
+</style>

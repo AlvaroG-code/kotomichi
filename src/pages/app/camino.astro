@@ -1,0 +1,16 @@
+---
+import App from '../../layouts/App.astro';
+import Mundo from '../../camino/Mundo.astro';
+---
+<App titulo="Camino" descripcion="Las ocho paradas del camino, de los saludos al nivel N5." lleno>
+  <Mundo detalle>
+    <Fragment slot="titulo">
+      <h1 id="t-camino">El camino</h1>
+      <p>Cada parada se cierra con una misión y un examen, que se aprueba con un 80 %. Las lecciones se están preparando.</p>
+    </Fragment>
+  </Mundo>
+</App>
+<style>
+  h1 { font-size: clamp(2.2rem, 4vw, 3.6rem); padding-top: 2.4rem; }
+  p { margin-top: 0.5rem; font-weight: 700; }
+</style>

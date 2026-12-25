@@ -1,0 +1,9 @@
+---
+import App from '../../layouts/App.astro';
+import Pestana from '../../components/Pestana.astro';
+import Ejemplo from '../../components/ejemplos/Perfil.astro';
+const texto = 'Aquí estará tu pasaporte de viaje, con un sello por cada parada que apruebes.';
+---
+<App titulo="Perfil" descripcion={texto} lleno>
+  <Pestana id="perfil" ja="私" titulo="Perfil" texto={texto} color="#ffd9e7" oscuro="#5b1636" paisaje="montes"><Ejemplo /></Pestana>
+</App>

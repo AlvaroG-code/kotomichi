@@ -1,0 +1,15 @@
+{
+  "nota": "El acento sigue la notación de Google: ^ marca el inicio de la frase tonal y ! la bajada. Todos los acentos están pendientes de contrastar en dos fuentes y de revisión nativa.",
+  "frases": [
+    { "id": "01-puente", "idioma": "ja", "texto": "橋", "yomi": "^はし!", "es": "puente", "escucha": "Debe sonar distinto de la 02 si va seguido de una partícula." },
+    { "id": "02-palillos", "idioma": "ja", "texto": "箸", "yomi": "^は!し", "es": "palillos", "escucha": "La voz baja después de «ha»." },
+    { "id": "03-puente-ga", "idioma": "ja", "texto": "橋が", "yomi": "^はし!が", "es": "el puente (con が)", "escucha": "La voz baja en «ga»." },
+    { "id": "04-borde-ga", "idioma": "ja", "texto": "端が", "yomi": "^はしが", "es": "el borde (con が)", "escucha": "La voz no baja." },
+    { "id": "05-tia", "idioma": "ja", "texto": "おばさん", "yomi": "^おばさん", "es": "tía, señora", "escucha": "«ba» corta." },
+    { "id": "06-abuela", "idioma": "ja", "texto": "おばあさん", "yomi": "^おば!あさん", "es": "abuela, anciana", "escucha": "«baa» larga, claramente distinta de la 05." },
+    { "id": "07-saludo", "idioma": "ja", "texto": "はじめまして。ケンです。", "es": "Encantado. Soy Ken.", "escucha": "Naturalidad y tono amable." },
+    { "id": "08-presentacion", "idioma": "ja", "texto": "わたしはアナです。どうぞよろしく。", "es": "Me llamo Ana. Mucho gusto.", "escucha": "は debe sonar «wa»." },
+    { "id": "09-explicacion", "idioma": "es", "texto": "La partícula wa marca de qué estamos hablando. Y desu cierra la frase con cortesía.", "escucha": "Español de España, claro y sin sonar a robot." },
+    { "id": "10-comparacion", "idioma": "es", "texto": "En español decimos: soy estudiante. En japonés, el verbo va siempre al final.", "escucha": "Pausas y entonación." }
+  ]
+}

@@ -1,0 +1,23 @@
+---
+/** Barra de abajo en el móvil: lo que más se usa queda a mano del pulgar y el resto está en «Más». */
+import { menu } from '../data/menu';
+const actual = Astro.url.pathname.replace(/\/?$/, '/');
+const fijas = menu.filter((m) => ['Inicio', 'Camino', 'Kana', 'Vocabulario'].includes(m.nombre));
+const fuera = !fijas.some((m) => m.ruta === actual);
+---
+<nav aria-label="Secciones">
+  {fijas.map((e) => <a href={e.ruta} aria-current={actual === e.ruta ? 'page' : undefined}><span lang="ja" aria-hidden="true">{e.icono}</span>{e.nombre}</a>)}
+  <button type="button" popovertarget="cajon" class:list={{ fuera }}><span class="mas" aria-hidden="true"></span>Más</button>
+</nav>
+<style>
+  nav { display: none; }
+  @media (max-width: 52rem) {
+    nav { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 0.85fr); gap: 0.15rem; padding: 0.4rem 0.4rem calc(0.45rem + env(safe-area-inset-bottom)); background: var(--tinta); color: var(--blanco); box-shadow: 0 -0.3rem 0 rgb(11 7 36 / 0.5), 0 -1rem 1.6rem rgb(23 18 61 / 0.28); }
+    a, button { display: grid; justify-items: center; align-content: center; min-height: 3.35rem; padding: 0.2rem 0; border: 0; border-radius: 0.7rem; background: none; color: inherit; font: 700 0.78rem/1.25 var(--cuerpo); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale 0.15s; }
+    a:active, button:active { scale: 0.93; }
+    span { font: 700 1.35rem/1.35 var(--cuerpo); }
+    .mas { width: 1.35rem; height: 1.05rem; margin: 0.4rem 0; background: linear-gradient(currentColor 0 0) 0 0 / 100% 3px, linear-gradient(currentColor 0 0) 0 50% / 70% 3px, linear-gradient(currentColor 0 0) 0 100% / 100% 3px; background-repeat: no-repeat; }
+    [aria-current], .fuera { background: var(--yamabuki); color: var(--tinta); box-shadow: 0 0.2rem 0 #a87c00; }
+    :focus-visible { outline: 3px solid var(--blanco); outline-offset: -3px; }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+/** Paisaje de fondo para páginas de una sola pantalla. Saca sus tonos del color --c del padre. */
+interface Props { trama?: 'olas' | 'asanoha'; paisaje?: 'montes' | 'ciudad'; zona?: string }
+const { trama = 'olas', paisaje = 'montes', zona } = Astro.props;
+---
+<div class:list={['fondo', paisaje]} data-zona={zona} aria-hidden="true" style={`--trama:url('/fondos/${trama}.svg')`}>
+  <s></s><slot /><i class="alta"></i><b class="lejos"></b><b class="cerca"><u></u></b>
+</div>
+<style>
+  .fondo { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: var(--c); --t1: color-mix(in srgb, var(--c) 93%, var(--tinta)); --t2: color-mix(in srgb, var(--c) 88%, var(--tinta)); --t3: color-mix(in srgb, var(--c) 84%, var(--tinta)); --claro: color-mix(in srgb, var(--c) 72%, white); }
+  s, b, u, i { position: absolute; inset: 0; }
+  s { background: var(--t1); mask: var(--trama); }
+  .alta { inset: 9% 0 auto; height: 116px; background: var(--claro); mask: url('/fondos/nubes-sueltas.svg') 300px 0 / 1600px 116px repeat-x; }
+  b { top: var(--y); background: var(--color); }
+  b::before, u { content: ''; position: absolute; inset: auto 0 calc(100% - 1px); height: var(--alto); background: var(--color); mask: var(--silueta) var(--x, 0) 0 / 1600px var(--alto) repeat-x; }
+  u { background: var(--yamabuki); mask-image: url('/fondos/ventanas.svg'); display: none; }
+  .ciudad u { display: block; }
+  .lejos { --y: 84%; --color: var(--t2); --x: 500px; }
+  .cerca { --y: 94%; --color: var(--t3); }
+  .montes .lejos { --silueta: url('/fondos/montes-lejos.svg'); --alto: 340px; }
+  .montes .cerca { --silueta: url('/fondos/montes-cerca.svg'); --alto: 230px; }
+  .ciudad .lejos { --silueta: url('/fondos/ciudad-lejos.svg'); --alto: 330px; }
+  .ciudad .cerca { --silueta: url('/fondos/ciudad-cerca.svg'); --alto: 250px; }
+  :global([data-tema='oscuro']) .fondo { --t1: color-mix(in srgb, var(--c) 92%, white); --claro: color-mix(in srgb, var(--c) 88%, white); }
+</style>

@@ -1,0 +1,283 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const paginas = ['/', '/creditos/', '/no-existe/', '/app/', '/app/camino/', '/app/kana/', '/app/kanji/', '/app/vocabulario/', '/app/clasificacion/', '/app/perfil/', '/app/ajustes/'];
+
+for (const ruta of paginas) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`${ruta} en ${colorScheme}: accesible, sin errores y sin desbordes`, async ({ page }) => {
+      const errores: string[] = [];
+      page.on('pageerror', (e) => errores.push(e.message));
+      page.on('console', (m) => { if (m.type() === 'error' && ruta !== '/no-existe/') errores.push(m.text()); });
+      page.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('/no-existe/')) errores.push(`${r.status()} ${r.url()}`); });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      const respuesta = await page.goto(ruta);
+      expect(respuesta!.status()).toBe(ruta === '/no-existe/' ? 404 : 200);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('html')).toHaveAttribute('data-tema', colorScheme === 'dark' ? 'oscuro' : 'claro');
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+      for (const width of [1920, 1440, 1024, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(sobra, `desborde a ${width} px`).toBe(0);
+      }
+      expect(errores).toEqual([]);
+    });
+  }
+}
+
+test('todos los enlaces internos llevan a una página que existe', async ({ page, request }) => {
+  const enlaces = new Set<string>();
+  for (const ruta of paginas) {
+    await page.goto(ruta);
+    for (const h of await page.locator('a[href^="/"]').evaluateAll((a) => a.map((e) => e.getAttribute('href')!))) enlaces.add(h);
+  }
+  for (const h of enlaces) expect((await request.get(h)).status(), h).toBe(200);
+});
+
+test('la portada y el camino se leen sin JavaScript', async ({ browser }) => {
+  const contexto = await browser.newContext({ javaScriptEnabled: false, baseURL: 'http://localhost:4322' });
+  const page = await contexto.newPage();
+  await page.goto('/');
+  await expect(page.locator('#camino li')).toHaveCount(8);
+  await page.getByText('Cuando la dominas').click();
+  await expect(page.locator('.v3')).toBeVisible();
+  await expect(page.locator('.v1')).toBeHidden();
+  await contexto.close();
+});
+
+test('la página 404 lleva de vuelta al camino', async ({ page }) => {
+  await page.goto('/no-existe/');
+  await page.getByRole('link', { name: 'Volver al camino' }).click();
+  await expect(page).toHaveURL(/\/app\/camino\/$/);
+  await expect(page.locator('aside a[aria-current=page]')).toContainText('Camino');
+});
+
+test('los ajustes se guardan y se aplican en otras páginas', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/app/ajustes/');
+  await page.getByLabel('Oscuro').check();
+  await page.getByLabel('Mostrar animaciones').uncheck();
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro');
+  await page.waitForTimeout(1500);
+  await expect(page.locator('[data-mundo]')).not.toHaveAttribute('data-activo');
+  await expect(page.locator('[data-isla=portada] img')).toBeVisible();
+  await page.goto('/app/ajustes/');
+  await expect(page.getByLabel('Oscuro')).toBeChecked();
+  await page.getByLabel('Como el sistema').check();
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
+});
+
+test('con el teclado se puede saltar al contenido', async ({ page }) => {
+  await page.goto('/app/');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('main a').first()).toBeFocused();
+});
+
+test('las pestañas de la aplicación no se ofrecen a los buscadores', async ({ page }) => {
+  await page.goto('/app/');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+  await page.goto('/');
+  await expect(page.locator('meta[name=robots]')).toHaveCount(0);
+});
+
+for (const ruta of ['/', '/app/', '/app/camino/', '/app/kana/', '/app/clasificacion/', '/no-existe/']) {
+  test(`el 3D se enciende en ${ruta} y tapa las imágenes`, async ({ page }) => {
+    const errores: string[] = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    page.on('console', (m) => { if (/no se ha podido|webgl.*error|shader/i.test(m.text())) errores.push(m.text()); });
+    await page.addInitScript(() => localStorage.setItem('kotomichi:3d', 'si'));
+    await page.goto(ruta);
+    await expect(page.locator('[data-mundo][data-activo]')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('[data-isla].lista img').first()).toBeHidden({ timeout: 20000 });
+    expect(errores).toEqual([]);
+  });
+}
+
+test('sin tarjeta gráfica se quedan las imágenes', async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  await expect(page.locator('[data-mundo]')).not.toHaveAttribute('data-activo');
+  await expect(page.locator('[data-isla=portada] img')).toBeVisible();
+});
+
+test('las letras y las viñetas se animan, y elegir un paso detiene el avance', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  await page.addInitScript(() => localStorage.setItem('kotomichi:3d', 'si'));
+  await page.goto('/');
+  await page.locator('.muestra').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-vitrina][data-activo]')).toBeAttached({ timeout: 20000 });
+  await expect(page.locator('[data-figura=yo].lista')).toBeAttached({ timeout: 20000 });
+  await expect(page.locator('#p2')).toBeChecked({ timeout: 12000 });
+  await page.locator('label[for=p1]').click();
+  await expect(page.locator('.muestra')).not.toHaveClass(/sola/);
+  await expect(page.locator('[data-figura=yo]')).toHaveAttribute('data-paso', '0');
+  await page.waitForTimeout(4800);
+  await expect(page.locator('#p1')).toBeChecked();
+  await page.locator('.vinetas').scrollIntoViewIfNeeded();
+  await expect(page.locator('.vinetas .espera')).toHaveCount(0, { timeout: 8000 });
+  await expect(page.locator('.habla .suena').first()).toBeAttached({ timeout: 8000 });
+  expect(errores).toEqual([]);
+});
+
+test('con menos movimiento todo queda quieto y a la vista', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('.vinetas').scrollIntoViewIfNeeded();
+  await expect(page.locator('.espera, .anima, .sola')).toHaveCount(0);
+  await expect(page.locator('[data-vitrina]')).not.toHaveAttribute('data-activo');
+  await expect(page.locator('[data-figura=tia] img')).toBeVisible();
+  await page.locator('label[for=p3]').click();
+  await expect(page.locator('.v3 img')).toBeVisible();
+});
+
+test('el botón Menú de la portada abre el lateral y Escape lo cierra', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#cajon')).toBeHidden();
+  await page.getByRole('button', { name: 'Menú' }).click();
+  await expect(page.locator('#cajon')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include('#cajon').analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#cajon')).toBeHidden();
+  await page.getByRole('button', { name: 'Menú' }).click();
+  await page.locator('#cajon').getByRole('link', { name: 'Kana' }).click();
+  await expect(page).toHaveURL(/\/app\/kana\/$/);
+});
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`los ejemplos de las pestañas responden (movimiento: ${reducedMotion})`, async ({ page }) => {
+    const errores: string[] = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/app/kana/');
+    await page.getByRole('button', { name: /^き/ }).click();
+    await expect(page.locator('[data-par]')).toHaveText('き キ');
+    await page.getByText('Katakana', { exact: true }).click();
+    await expect(page.locator('.tabla')).toHaveClass(/kata/);
+    await page.goto('/app/kanji/');
+    await page.getByRole('radio', { name: /^山/ }).check({ force: true });
+    await expect(page.getByRole('heading', { name: 'Montaña' })).toBeVisible();
+    await page.goto('/app/vocabulario/');
+    await page.getByRole('radio', { name: /estudiante/ }).check({ force: true });
+    await page.getByRole('button', { name: 'Ver el significado' }).click();
+    await expect(page.locator('.naipe[data-pos="0"]')).toHaveClass(/vuelta/);
+    await expect(page.locator('.naipe[data-pos="0"] h2')).toHaveText('estudiante');
+    await page.goto('/app/clasificacion/');
+    await page.getByText('En total', { exact: true }).click();
+    await expect(page.locator('.corre').first()).toContainText('Tanuki');
+    await expect(page.locator('.corre').first()).toContainText('4260');
+    await page.goto('/app/perfil/');
+    await expect(page.locator('.sello.puesto')).toHaveCount(3, { timeout: 8000 });
+    await page.getByRole('button', { name: /Parada 4/ }).click();
+    await expect(page.locator('.sello.puesto')).toHaveCount(4);
+    await expect(page.locator('.mision')).toContainText('La ciudad');
+    expect(errores).toEqual([]);
+  });
+}
+
+test('las pestañas se mueven solas y paran al tocarlas', async ({ page }) => {
+  await page.goto('/app/kana/');
+  await expect(page.locator('[data-par]')).not.toHaveText('あ ア', { timeout: 8000 });
+  await page.getByRole('button', { name: /^ん/ }).click();
+  await page.waitForTimeout(2600);
+  await expect(page.locator('[data-par]')).toHaveText('ん ン');
+});
+
+// Inicio cambia con la hora: se comprueba en los cuatro momentos del día
+for (const [hora, saludo] of [['08', 'Buenos días'], ['14', 'Buenas tardes'], ['19', 'Buenas tardes'], ['23', 'Buenas noches']]) {
+  test(`Inicio a las ${hora} h saluda bien y se lee bien`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(`2027-03-10T${hora}:00:00`));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/app/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(saludo, { useInnerText: true });
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+  });
+}
+
+test('la meta de Inicio se completa y se deshace', async ({ page }) => {
+  await page.goto('/app/');
+  const meta = page.getByRole('button', { name: /Meta de hoy/ });
+  await expect(meta).toContainText('6 de 10 min');
+  await meta.click();
+  await expect(meta).toHaveAttribute('aria-pressed', 'true');
+  await expect(meta).toContainText('10 de 10 min');
+  await meta.click();
+  await expect(meta).toHaveAttribute('aria-pressed', 'false');
+  await expect(meta).toContainText('6 de 10 min');
+});
+
+// Cuenta los sonidos que arrancan, sin tener que oírlos
+const contarSonidos = () => { const w = window as unknown as { sonidos: number }, f = AudioBufferSourceNode.prototype.start; w.sonidos = 0; AudioBufferSourceNode.prototype.start = function (...a) { w.sonidos++; return f.apply(this, a as []); }; };
+const sonidos = () => (window as unknown as { sonidos: number }).sonidos;
+
+test('los sonidos solo responden a la persona y se pueden apagar', async ({ page }) => {
+  await page.addInitScript(contarSonidos);
+  await page.goto('/app/kana/');
+  await page.waitForTimeout(4500);
+  expect(await page.evaluate(sonidos), 'los ejemplos que se mueven solos no suenan').toBe(0);
+  await page.getByRole('button', { name: /^き/ }).click();
+  expect(await page.evaluate(sonidos)).toBe(1);
+  const interruptor = page.getByRole('switch', { name: 'Sonido' });
+  await interruptor.click();
+  await expect(interruptor).toHaveAttribute('aria-checked', 'false');
+  await page.getByRole('button', { name: /^く/ }).click();
+  expect(await page.evaluate(sonidos)).toBe(1);
+  await page.reload();
+  await expect(interruptor).toHaveAttribute('aria-checked', 'false');
+});
+
+test.describe('en el móvil', () => {
+  test.use({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+
+  test('la barra de abajo lleva a las secciones y «Más» abre el resto', async ({ page }) => {
+    await page.goto('/app/');
+    const barra = page.getByRole('navigation', { name: 'Secciones' });
+    await expect(barra).toBeInViewport();
+    await barra.getByRole('link', { name: 'Kana' }).tap();
+    await expect(page).toHaveURL(/\/app\/kana\/$/);
+    await expect(barra.getByRole('link', { name: 'Kana' })).toHaveAttribute('aria-current', 'page');
+    await barra.getByRole('button', { name: 'Más' }).tap();
+    await page.locator('#cajon').getByRole('link', { name: 'Kanji' }).tap();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kanji');
+  });
+
+  test('las teclas de kana tienen tamaño de dedo y el resultado se ve', async ({ page }) => {
+    await page.goto('/app/kana/');
+    const tecla = page.getByRole('button', { name: /^ぬ/ });
+    await tecla.tap();
+    const { width, height } = (await tecla.boundingBox())!;
+    expect(Math.min(width, height)).toBeGreaterThanOrEqual(43);
+    await expect(page.locator('.detalle')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.detalle')).toContainText('«nu»');
+  });
+
+  test('el 3D de la portada espera al primer gesto', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(1500);
+    await expect(page.locator('[data-mundo]')).not.toHaveAttribute('data-activo');
+    await page.mouse.wheel(0, 300);
+    await expect(page.locator('[data-mundo]')).toHaveAttribute('data-activo', '', { timeout: 20000 });
+  });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`las pantallas se leen bien y caben en 360 px (${colorScheme})`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 640 });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      for (const ruta of paginas) {
+        await page.goto(ruta);
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map((v) => `${ruta} ${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), ruta).toBe(0);
+      }
+    });
+  }
+});

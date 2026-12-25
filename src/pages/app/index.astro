@@ -1,0 +1,144 @@
+---
+/** Inicio: tu habitación. Saluda según la hora, dice qué toca hoy y cada objeto cuenta algo del estudio. */
+import App from '../../layouts/App.astro';
+import Fondo from '../../components/Fondo.astro';
+import { HOY, SALUDOS } from '../../data/hoy';
+import { secciones } from '../../data/secciones';
+const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra } = HOY, faltan = HOY.parada.total - HOY.parada.hechas;
+---
+<App titulo="Inicio" descripcion="Tu habitación en Kotomichi: qué toca hoy y cómo vas." lleno>
+  <div class="hoy" data-mundo data-momento="tarde">
+    <script is:inline define:vars={{ horas: SALUDOS.map((s) => [s.desde, s.momento]) }}>
+      // Antes de pintar: el cielo y el saludo dependen de la hora de cada uno
+      (function () {
+        var d = new Date(), h = d.getHours() + d.getMinutes() / 60, m = 'noche', c = document.querySelector('.hoy');
+        horas.forEach(function (x) { if (h >= x[0]) m = x[1]; });
+        c.dataset.momento = m;
+        var v = m === 'noche' ? ((h + 4) % 24) / 9 : (h - 5) / 15;
+        c.style.setProperty('--sol-x', 40 + v * 50 + '%');
+        c.style.setProperty('--sol-y', 46 - Math.sin(v * Math.PI) * 14 + '%');
+      })();
+    </script>
+    <Fondo zona="inicio" paisaje="ciudad"><em class="estrellas"></em><em class="disco"></em></Fondo>
+    <canvas aria-hidden="true"></canvas>
+
+    <div class="rejilla">
+      <header>
+        {SALUDOS.map((s) => <p class="ja" lang="ja" role="img" aria-label={s.ja} data-si={s.momento}>{[...s.ja].map((c, i) => <span aria-hidden="true" style={`--i:${i}`}>{c}</span>)}</p>)}
+        <h1>{SALUDOS.map((s) => <span data-si={s.momento}>{s.es}</span>)}</h1>
+      </header>
+
+      <section class="plan tablilla" aria-labelledby="plan">
+        <p class="aviso"><b>Ejemplo</b> Cuando empieces las lecciones, aquí estará lo tuyo.</p>
+        <h2 id="plan">Hoy, {repaso.minutos + leccion.minutos} minutos</h2>
+        <ol>
+          <li><a href="/app/vocabulario/" data-gesto="repaso"><i>1</i><span><b>Repasar {repaso.tarjetas} tarjetas</b><small>Lo que hoy estás a punto de olvidar</small></span><em>{repaso.minutos} min</em></a></li>
+          <li><a href={`/app/camino/#${parada.id}`} data-gesto="leccion"><i>2</i><span><b>Lección {leccion.numero}, <span lang="ja">{leccion.titulo}</span></b><small>{leccion.logro}</small></span><em>{leccion.minutos} min</em></a></li>
+        </ol>
+        <div class="tramo">
+          <p>Faltan {faltan} lecciones para el examen de {parada.nombre}</p>
+          <div class="losas" aria-hidden="true">
+            {Array.from({ length: HOY.parada.total }, (_, i) => <i class:list={{ hecha: i < HOY.parada.hechas, ahora: i === HOY.parada.hechas }} style={`--i:${i}`}></i>)}
+            <img src={`/islas/${siguiente.id}.webp`} alt="" width="640" height="640" />
+          </div>
+        </div>
+        <a class="boton" href="/app/camino/">Ver el camino</a>
+      </section>
+
+      <div class="cuarto">
+        <div class="isla" data-isla="inicio" data-girar>
+          <img class="dia" src="/islas/inicio.webp" alt="Habitación japonesa con una mesa baja, un pergamino, un bonsái, un daruma y una gata dormida" width="1000" height="1000" loading="lazy" />
+          <img class="noche" src="/islas/inicio-noche.webp" alt="Habitación japonesa de noche con una mesa baja, un pergamino, un bonsái, un daruma y una gata dormida" width="1000" height="1000" loading="lazy" />
+        </div>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <g data-hilo="palabra"><path d="M42.700 15V27.500" /><circle cx="42.700" cy="28" r="1" /></g>
+          <g data-hilo="racha"><path d="M88 34C87 41 83 43.500 78.500 44" /><circle cx="78.500" cy="44" r="1" /></g>
+          <g data-hilo="meta"><path d="M11 45C11 51 16 53.500 23 53.500" /><circle cx="23" cy="53.500" r="1" /></g>
+        </svg>
+        <ul>
+          <li class="palabra"><a class="nota tablilla" href="/app/vocabulario/" data-gesto="palabra"><small>Palabra del día</small><b><span lang="ja">{palabra.lectura}</span> {palabra.significado}</b></a></li>
+          <li class="racha"><a class="nota tablilla" href="/app/perfil/" data-gesto="racha"><small>Racha</small><b>{racha} días<span class="largo"> seguidos</span></b><small>El bonsái crece contigo</small></a></li>
+          <li class="meta"><button class="nota tablilla" type="button" data-gesto="meta" data-llevas={meta.llevas} data-total={meta.total} aria-pressed="false"><small>Meta de hoy</small><b><span data-min>{meta.llevas}</span> de {meta.total} min</b><u style={`--v:${meta.llevas / meta.total}`}></u><small data-pista>Toca para completarla</small></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</App>
+<script>
+  import { arrancar } from '../../camino/mundo/arranque';
+  import '../../camino/inicio';
+  arrancar();
+</script>
+<style>
+  .hoy { min-height: 100vh; --c: #17c3b2; --astro: var(--yamabuki); --saludo: var(--blanco); --canto-letra: var(--tinta); color: var(--tinta); overflow: clip; }
+  .hoy[data-momento='manana'] { --c: #ffb24d; --astro: #fff1b8; }
+  .hoy[data-momento='ocaso'] { --c: #ff7f8f; --astro: var(--shu); }
+  .hoy[data-momento='noche'], :global([data-tema='oscuro']) .hoy { --c: #2a2087; --astro: #ffe9a8; --saludo: var(--yamabuki); --canto-letra: #0d0929; color: var(--blanco); }
+  .hoy:not([data-momento='noche']) :global(.fondo.ciudad u) { opacity: 0.55; }
+  .disco { position: absolute; left: var(--sol-x, 65%); top: var(--sol-y, 34%); width: min(44vw, 74vh); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--astro); box-shadow: 0 0 0 1.6rem color-mix(in srgb, var(--astro) 28%, transparent), 0 0 0 4rem color-mix(in srgb, var(--astro) 14%, transparent); }
+  .estrellas { position: absolute; inset: 0 0 30%; background: var(--blanco); mask: url('/fondos/estrellas.svg'); display: none; }
+  .hoy[data-momento='noche'] .estrellas, :global([data-tema='oscuro']) .hoy .estrellas { display: block; }
+  .hoy[data-momento='noche'] .disco, :global([data-tema='oscuro']) .hoy .disco { width: min(30vw, 50vh); }
+
+  .rejilla { min-height: 100vh; padding: 2.2rem var(--margen) 2.6rem; display: grid; grid-template-columns: minmax(20rem, 25rem) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 1.4rem clamp(1rem, 2vw, 2.5rem); }
+  [data-si] { display: none; }
+  [data-momento='manana'] [data-si='manana'], [data-momento='tarde'] [data-si='tarde'], [data-momento='ocaso'] [data-si='ocaso'], [data-momento='noche'] [data-si='noche'] { display: block; }
+  /* Letras con canto, como si fueran otra pieza del decorado */
+  .ja { font: 400 clamp(3.4rem, 5.4vw, 6rem)/1.15 var(--moderna); white-space: nowrap; color: var(--saludo); --p: 0.018em; text-shadow: var(--p) var(--p) 0 var(--canto-letra), calc(var(--p) * 2) calc(var(--p) * 2) 0 var(--canto-letra), calc(var(--p) * 3) calc(var(--p) * 3) 0 var(--canto-letra), calc(var(--p) * 4) calc(var(--p) * 4) 0 var(--canto-letra), calc(var(--p) * 5) calc(var(--p) * 5) 0 var(--canto-letra), calc(var(--p) * 6) calc(var(--p) * 6) 0 var(--canto-letra); }
+  .ja span { display: inline-block; animation: cae 0.7s calc(0.15s + var(--i) * 0.09s) cubic-bezier(0.3, 1.5, 0.5, 1) backwards, ola 7s calc(4s + var(--i) * 0.09s) ease-in-out infinite; }
+  @keyframes cae { from { opacity: 0; transform: translateY(-1.1em) rotate(-14deg); } }
+  @keyframes ola { 0%, 9%, 100% { translate: 0 0; } 3% { translate: 0 -0.16em; } 6% { translate: 0 0.04em; } }
+  h1 { margin-top: 0.4rem; font-size: clamp(1.5rem, 2.2vw, 2.1rem); }
+  /* Aparta las estrellas que caen justo detrás del saludo */
+  .hoy[data-momento='noche'] h1, :global([data-tema='oscuro']) .hoy h1 { width: fit-content; background: var(--c); box-shadow: 0 0 0.5rem 0.35rem var(--c); }
+
+  .plan { --giro: -4deg; --texto: var(--tinta); --texto-suave: #514c78; --marca: var(--gunjo); --sobre-marca: var(--blanco); --realce: var(--blanco); align-self: start; padding: 1.3rem 1.4rem 1.6rem; display: grid; gap: 0.9rem; }
+  .plan :focus-visible, .nota:focus-visible { outline-color: var(--tinta); }
+  .aviso { font-size: 0.95rem; line-height: 1.5; color: var(--texto-suave); }
+  .aviso b { display: inline-block; margin-right: 0.3rem; padding: 0 0.55rem; border-radius: 0.4rem; background: var(--tinta); color: var(--blanco); }
+  h2 { font-size: 1.7rem; }
+  ol { display: grid; gap: 0.75rem; }
+  ol a { display: grid; grid-template-columns: auto 1fr auto; gap: 0.8rem; align-items: center; padding: 0.7rem 0.8rem; border-radius: 0.7rem; background: #efedfd; color: var(--tinta); text-decoration: none; box-shadow: 0 0.3rem 0 #aaa2e0; transition: translate 0.15s, box-shadow 0.15s, background 0.25s; }
+  ol a:hover, ol a.late { background: var(--yamabuki); box-shadow: 0 0.45rem 0 #c08f00; translate: 0 -0.15rem; }
+  ol i { display: grid; place-items: center; width: 2.3rem; aspect-ratio: 1; border-radius: 0.55rem; background: var(--gunjo); color: var(--blanco); font: 400 1.1rem/1 var(--moderna); }
+  ol b { display: block; line-height: 1.35; } ol b span { font-size: 1.02em; white-space: nowrap; }
+  ol small { display: block; font-size: 0.95rem; line-height: 1.35; color: #3f3a68; }
+  ol em { font-style: normal; font-weight: 700; white-space: nowrap; }
+  .tramo p { font-weight: 700; line-height: 1.4; }
+  .losas { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.2rem; }
+  .losas i { flex: 1; height: 0.62rem; border-radius: 0.2rem; background: #dcd8f6; box-shadow: 0 0.2rem 0 #aaa2e0; translate: 0 calc(sin(var(--i) * 0.9) * 0.28rem); }
+  .losas .hecha { background: var(--yamabuki); box-shadow: 0 0.2rem 0 #c08f00; }
+  .losas .ahora { background: var(--tsutsuji); box-shadow: 0 0.2rem 0 #b32562; animation: bota 1.6s ease-in-out infinite; }
+  @keyframes bota { 50% { transform: translateY(-0.3rem); } }
+  .losas img { width: 4.4rem; height: auto; margin: -0.8rem -0.3rem -0.4rem 0; }
+  .boton { justify-self: start; }
+
+  .cuarto { position: relative; grid-column: 2; grid-row: 1 / 3; align-self: center; justify-self: center; width: min(100%, 92vh, 58rem); container-type: inline-size; }
+  .noche, .hoy[data-momento='noche'] .dia, :global([data-tema='oscuro']) .hoy .dia { display: none; }
+  .hoy[data-momento='noche'] .noche, :global([data-tema='oscuro']) .hoy .noche { display: block; }
+  .cuarto svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+  .cuarto path { fill: none; stroke: var(--blanco); stroke-width: 0.55; stroke-linecap: round; stroke-dasharray: 0.01 1.35; filter: drop-shadow(0 0.15px 0.3px var(--tinta)); }
+  .cuarto circle { fill: var(--blanco); stroke: var(--tinta); stroke-width: 0.45; transform-box: fill-box; transform-origin: center; transition: scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .cuarto .late circle { scale: 1.9; }
+  li { min-width: 0; }
+  .cuarto li { position: absolute; }
+  .cuarto .palabra { left: 27%; top: 1%; } .cuarto .racha { right: -3%; top: 17%; } .cuarto .meta { left: -2.5%; top: 25%; }
+  .nota { --giro: 6deg; display: grid; justify-items: start; padding: 0.6rem 0.95rem 0.7rem; border: 0; font: 400 1rem/1.35 var(--cuerpo); text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .racha .nota { --lado: -1; }
+  .nota:hover, .nota.late { transform: perspective(70rem) translateY(-0.35rem) scale(1.05); }
+  .nota small { font-size: 0.95rem; color: #514c78; }
+  .nota b { font: 400 1.2rem/1.35 var(--moderna); } .nota b [lang] { font: 600 1.35rem/1.2 var(--estudio); margin-right: 0.3rem; }
+  .nota u { width: 100%; height: 0.6rem; margin: 0.25rem 0 0.2rem; border-radius: 0.3rem; background: linear-gradient(var(--shu), var(--shu)) 0 / calc(var(--v) * 100%) 100% no-repeat #dcd8f6; transition: background-size 0.8s cubic-bezier(0.3, 1.2, 0.5, 1); }
+
+  @media (min-width: 76.001rem) and (max-width: 90rem) { .rejilla { grid-template-columns: minmax(18rem, 21.5rem) minmax(0, 1fr); } .cuarto .racha { right: -5%; } .cuarto .meta { left: -3%; } }
+  /* Sin sitio para dos columnas, la habitación va primero */
+  @media (max-width: 76rem) { .rejilla { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; justify-items: center; } header { justify-self: start; } .cuarto { grid-column: 1; grid-row: 2; width: min(92%, 44rem); } .plan { width: min(100%, 36rem); --giro: 0deg; } }
+  @media (max-width: 52rem) {
+    .ja { font-size: clamp(2.8rem, 15vw, 4.6rem); }
+    .rejilla { padding: 1.5rem var(--margen) 8.5rem; gap: 0.6rem; }
+    .cuarto { width: 100%; } .isla { margin: -1.4rem -3% 0; } .cuarto svg { display: none; }
+    .cuarto ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.2rem; padding-right: 0.5rem; margin-block: 0.4rem 0.8rem; }
+    .cuarto li { position: static; } .cuarto .meta { grid-column: 1 / -1; } .nota { --giro: 0deg; width: 100%; height: 100%; white-space: normal; align-content: start; } .nota b { font-size: 1.1rem; } .racha small + b + small { display: none; }
+    .largo { display: none; } .plan { padding: 1.1rem 1.1rem 1.5rem; }
+  }
+</style>

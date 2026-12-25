@@ -1,0 +1,132 @@
+---
+/**
+ * El camino vertical: una parada a cada lado y un sendero de losas entre ellas.
+ * El HTML funciona solo, con imágenes de las islas. Si el equipo puede, Three.js
+ * pinta el mundo en un lienzo que acompaña la página (ver mundo/arranque.ts).
+ */
+import { secciones } from '../data/secciones';
+interface Props { detalle?: boolean }
+const { detalle = false } = Astro.props;
+const conPortada = Astro.slots.has('portada');
+const Titulo = detalle ? 'h2' : 'h3';
+---
+<div class:list={['mundo', { detalle }]} data-mundo data-paradas={secciones.length}>
+  <div class="cielo" aria-hidden="true">
+    {['dia', 'rosa', 'azul', 'noche', 'alba'].map((z) => <i class={z} data-zona={z}><s /><b class="lejos" /><b class="cerca"><u /></b></i>)}
+  </div>
+  <canvas aria-hidden="true"></canvas>
+  {conPortada && <div class="portada"><slot name="portada" /></div>}
+  <section id="camino" aria-labelledby="t-camino">
+    <div class="rotulo"><slot name="titulo" /></div>
+    <ol>
+      {secciones.map((s, i) => (
+        <li id={s.id} class={i % 2 ? 'derecha' : 'izquierda'}>
+          <div class="isla" data-isla={s.id}>
+            <img src={`/islas/${s.id}.webp`} alt="" width="640" height="640" loading={i || conPortada ? 'lazy' : 'eager'} />
+          </div>
+          {i < secciones.length - 1 && (
+            <svg class="sendero" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 0C0 62 14 50 34 50H66C86 50 100 38 100 100" />
+            </svg>
+          )}
+          <div class="placa tablilla">
+            <p class="ja" lang="ja">{s.titulo === s.lectura ? s.titulo : <ruby>{s.titulo}<rt>{s.lectura}</rt></ruby>}</p>
+            <Titulo>{detalle ? s.nombre : <a href={`/app/camino/#${s.id}`}>{s.nombre}</a>}</Titulo>
+            <p>{detalle ? s.contenido : s.logro}</p>
+            {detalle && <p><strong>Misión:</strong> {s.mision}</p>}
+            <p class="linea"><span class="numero">{s.numero}</span><span class:list={['estado', { aqui: i === 0 }]}>{i === 0 ? 'Empiezas aquí' : `Se abre al aprobar la parada ${i}`}</span></p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</div>
+
+<script>
+  import { arrancar } from './mundo/arranque';
+  arrancar();
+</script>
+
+<style>
+  .mundo { padding-bottom: 3rem; --fila: clamp(23rem, 34vw, 29rem); --alto-portada: 0px; --alto-titulo: 9rem; background: var(--dia); color: var(--texto-cielo); --dia: var(--yamabuki); --texto-cielo: var(--tinta); }
+  :global([data-tema='oscuro']) .mundo { --dia: #2a1f8f; --texto-cielo: var(--blanco); }
+  .mundo:has(.portada) { padding-bottom: 10rem; --alto-portada: max(46rem, 100svh); --alto-titulo: 19rem; }
+
+  /*
+   * El cielo cambia de hora: día, atardecer, noche y amanecer. Cada franja lleva una trama tradicional
+   * y dos capas de paisaje. Los bordes son bancos de nubes, con otro más claro detrás.
+   */
+  .cielo { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+  .cielo i { --inicio: calc(var(--alto-portada) + var(--alto-titulo)); position: absolute; inset-inline: 0; top: calc(var(--inicio) + var(--fila) * var(--desde)); height: calc(var(--fila) * (var(--hasta) - var(--desde)) + 14rem); background: var(--c); }
+  .cielo i:not(.dia)::before { content: ''; position: absolute; inset: auto 0 calc(100% + 1.4rem); height: 132px; background: color-mix(in srgb, var(--c) 62%, var(--reflejo, white)); mask: url('/fondos/nubes.svg') calc(var(--dx, 0px) + 730px) 0 / 1600px 132px repeat-x; }
+  .cielo i:not(.dia)::after { content: ''; position: absolute; inset: auto 0 calc(100% - 2px); height: 132px; background: var(--c); mask: url('/fondos/nubes.svg') var(--dx, 0) 0 / 1600px 132px repeat-x; }
+  .cielo s { position: absolute; inset: 0; background: var(--trama-color); mask: var(--trama), linear-gradient(transparent, #000 14rem); mask-composite: intersect; }
+  .cielo .dia s { mask: var(--trama); }
+  .cielo b { position: absolute; inset: var(--y) 0 -14rem; background: var(--color); }
+  .cielo b::before, .cielo u { content: ''; position: absolute; inset: auto 0 calc(100% - 1px); height: var(--alto); background: var(--color); mask: var(--silueta) var(--x, 0) 0 / 1600px var(--alto) repeat-x; }
+  .cielo u { background: var(--ventanas, transparent); mask-image: url('/fondos/ventanas.svg'); }
+  .lejos { --color: var(--c2); --y: var(--y2); --silueta: var(--s2); --alto: var(--a2); }
+  .cerca { --color: var(--c3); --y: var(--y3); --silueta: var(--s3); --alto: var(--a3); }
+  .dia, .rosa, .alba { --s2: url('/fondos/montes-lejos.svg'); --a2: 340px; --s3: url('/fondos/montes-cerca.svg'); --a3: 230px; }
+  .azul, .noche { --s2: url('/fondos/ciudad-lejos.svg'); --a2: 330px; --s3: url('/fondos/ciudad-cerca.svg'); --a3: 250px; }
+  .cielo .dia { --desde: 0; --hasta: 1.05; --c: var(--dia); --trama-color: #f4b000; --trama: url('/fondos/olas.svg'); --c2: #ffb330; --c3: #ff9d2e; --y2: 62%; --y3: 78%; top: 0; height: calc(var(--inicio) + var(--fila) * 1.05 + 14rem); }
+  .mundo:has(.portada) .dia { --s2: url('/fondos/ciudad-lejos.svg'); --a2: 330px; --y2: calc(var(--alto-portada) - 3rem); --y3: calc(var(--alto-portada) + 2.5rem); }
+  .rosa { --c: var(--tsutsuji); --desde: 1.05; --hasta: 3.05; --trama-color: #f24a8d; --trama: url('/fondos/asanoha.svg'); --c2: #f8478c; --c3: #ea3079; --y2: 46%; --y3: 62%; }
+  .azul { --c: var(--gunjo); --desde: 3.05; --hasta: 5.05; --dx: 500px; --trama-color: #4a3ff0; --trama: radial-gradient(#000 24%, transparent 26%) 0 0 / 16px 16px; --c2: #3023c6; --c3: #2418a0; --y2: 48%; --y3: 66%; --ventanas: #ffc71f; }
+  .noche { --reflejo: #6a5cff; --c: var(--tinta); --desde: 5.05; --hasta: 7.1; --dx: 200px; --trama-color: #cfcaff; --trama: url('/fondos/estrellas.svg'); --c2: #261d68; --c3: #0b0724; --y2: 62%; --y3: 76%; --ventanas: #ff8fc0; --x: 700px; }
+  .alba { --c: var(--yamabuki); --desde: 7.1; --hasta: 9; --dx: 900px; --trama-color: #f4b000; --trama: url('/fondos/olas.svg'); --c2: #ffb330; --c3: #ff9d2e; --y2: 30%; --y3: 40%; }
+
+  :global([data-tema='oscuro']) .cielo .dia { --trama-color: #3528a3; --c2: #35209a; --c3: #1d1470; }
+  :global([data-tema='oscuro']) .cielo i { --reflejo: #6a5cff; }
+  :global([data-tema='oscuro']) .rosa { --c: #7d1d58; --trama-color: #8d2866; --c2: #6b1549; --c3: #540d38; }
+  :global([data-tema='oscuro']) .azul { --c: #2a1f8f; --trama-color: #3528a3; --c2: #21177a; --c3: #170f5c; }
+  :global([data-tema='oscuro']) .noche { --c: #0d0929; --c2: #1b1450; --c3: #060314; }
+  :global([data-tema='oscuro']) .alba { --c: #a1273f; --trama-color: #ae3249; --c2: #8d1d38; --c3: #74142f; }
+
+  /* Las capas se mueven a distinta velocidad al bajar, donde el navegador lo permite */
+  @supports (animation-timeline: view()) {
+    .cielo b { animation: capa linear both; animation-timeline: view(); }
+    .cielo .lejos { --viaje: 5rem; }
+    .cielo .cerca { --viaje: 2rem; }
+    @keyframes capa { from { translate: 0 var(--viaje); } to { translate: 0 calc(var(--viaje) * -1); } }
+  }
+
+  .portada { height: var(--alto-portada); }
+  .rotulo { height: var(--alto-titulo); padding-inline: var(--margen); }
+  .rotulo :global(p) { max-width: 34rem; }
+
+  ol { max-width: 78rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4.5vw, 4.5rem); }
+  li { position: relative; height: var(--fila); display: grid; grid-template-columns: 1fr 1fr; align-items: center; scroll-margin-top: 2rem; }
+  .isla { width: min(100%, calc(var(--fila) * 1.02)); justify-self: center; grid-row: 1; grid-column: 1; }
+  .derecha .isla { grid-column: 2; }
+
+  .sendero { position: absolute; z-index: -1; left: 25%; width: 50%; top: 82%; height: 58%; overflow: visible; }
+  .derecha .sendero { transform: scaleX(-1); }
+  .sendero path { fill: none; stroke: var(--blanco); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 16 20; vector-effect: non-scaling-stroke; }
+  .mundo[data-activo] .sendero { display: none; }
+
+  /* Placa con el nombre, como las de los andenes de tren */
+  .placa { grid-row: 1; grid-column: 2; justify-self: start; width: min(100%, 23.5rem); padding: 1.2rem 1.5rem 0; --lado: -1; }
+  .placa:hover, .placa:focus-within { --giro: 1.5deg; }
+  .derecha .placa { grid-column: 1; justify-self: end; --lado: 1; }
+  .ja { font: 600 2.7rem/1.5 var(--titulo); }
+  .ja rt { font: 700 0.95rem var(--cuerpo); color: #514c78; }
+  .placa :is(h2, h3) { font: 700 1.3rem/1.3 var(--cuerpo); letter-spacing: 0; }
+  .placa a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  .placa a:hover { color: var(--gunjo); }
+  .placa p { line-height: 1.5; }
+  .detalle .placa { width: min(100%, 27rem); }
+  .linea { --t: var(--gunjo); display: flex; align-items: center; gap: 0.8rem; margin: 1rem -1.5rem 0; padding: 0.55rem 1.5rem 0.7rem; background: var(--t); color: var(--blanco); font-weight: 700; border-radius: 0 0 0.8rem 0.8rem; box-shadow: inset 0 0.2rem 0 rgb(23 18 61 / 0.22), inset 0 -0.22rem 0 rgb(23 18 61 / 0.3); }
+  li:first-child .linea { background: var(--tinta); color: var(--yamabuki); }
+  .numero { display: grid; place-items: center; width: 2rem; height: 2rem; background: var(--blanco); color: var(--tinta); border-radius: 0.45rem; font: 400 1.05rem/1 var(--moderna); box-shadow: 0 0.2rem 0 #aaa2e0, 0 0.35rem 0.4rem rgb(23 18 61 / 0.35); }
+
+  @media (max-width: 52rem) {
+    .mundo { --fila: 34.5rem; } .mundo.detalle { --fila: 39rem; }
+    .mundo:has(.portada) { --alto-portada: 52rem; }
+    li { grid-template-columns: minmax(0, 1fr); align-content: center; }
+    .isla { width: min(100%, 20rem); justify-self: start; } .detalle .isla { margin-top: 3.2rem; }
+    .derecha .isla { grid-column: 1; justify-self: end; }
+    .placa, .derecha .placa { grid-row: 2; grid-column: 1; justify-self: stretch; width: auto; }
+    .sendero { display: none; }
+  }
+</style>
