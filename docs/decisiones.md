@@ -101,3 +101,20 @@
 | iPhone, 3D en su propio hilo | Apagado en Safari. Se activa en un teléfono con `?hilo=1` y se quita con `?hilo=0` | Falta probar en el iPhone |
 | Primera entrada | La fotografía y el modelo empiezan en la misma postura y se funden, y los adornos aparecen todos a la vez y de forma suave | Probado |
 | 3D en iPhone y Android | El lienzo va pegado a la página para que islas y textos se muevan juntos, con nitidez 1,5, 30 cuadros en reposo y el Fuji a la medida. El ahorro de batería de un iPhone (30 cuadros) ya no apaga el 3D | Falta probar en un iPhone 13 Pro Max y en un Android de verdad |
+
+## 25 de diciembre de 2026, fase 1, entrega 3: cuentas
+
+| Tema | Decisión | Estado |
+|---|---|---|
+| Entrar | Con Google y, cuando haya dominio, con un enlace al correo. Sin contraseñas: no hay que guardarlas ni recuperarlas | Probado con un Supabase simulado. El 26 de diciembre de 2026 Álvaro entra con Google en el proyecto de pruebas. Falta probar allí descargar y borrar |
+| Funciones de servidor | Dentro de PostgreSQL, no en Edge Functions como decía el plan. Así la web no necesita la clave secreta en ningún sitio y las pruebas se ejecutan sin internet | Decidido |
+| Permisos | Todo empieza cerrado. Cada persona lee lo suyo y solo puede cambiar alias, dibujo, zona y visibilidad | Probado con dos usuarios y un visitante |
+| Tablas | Solo `profiles`, `lesson_progress` e `item_state`. Las de exámenes, puntos e insignias llegan con sus entregas | Decidido |
+| Progreso de invitado | Se pasa a la cuenta una vez, preguntando antes: en un ordenador compartido puede ser de otra persona. Llega como mucho a «casi aprendida» | Probado. Se llenará con las lecciones (entrega 4) |
+| Edad | 14 años. La ley que la subía a 16 no llegó a aprobarse: caducó en octubre de 2026 al disolverse las Cortes, según fuentes secundarias | Volver a mirarlo antes de abrir |
+| Clave de Supabase | Solo la publicable. Si alguien pone otra, la web no compila | Hecho |
+| Política de contenidos (CSP) | Dentro de cada página, porque GitHub Pages no admite cabeceras | Probado |
+| Dirección compartida | En `alvarog-code.github.io` viven otros proyectos y comparten almacén del navegador: un fallo en uno podría leer la sesión de Kotomichi. Se arregla con dominio propio | Pendiente, antes de invitar a gente |
+| Proyecto de pruebas | `kotomichi-pruebas`, en Irlanda (Unión Europea). Un visitante no puede leer las tablas ni usar las funciones | Comprobado contra el proyecto real |
+| Copias | Diarias, cifradas, 30 días, en un repositorio privado (`supabase/copias/copia.yml`) | La primera copia sale bien el 26 de diciembre de 2026. Falta probar a restaurarla con `npm run probar-copia` |
+| Política de privacidad | Redactada con ayuda de IA, sin revisión legal. El responsable y el contacto los pone Álvaro | Revisar antes de abrir |

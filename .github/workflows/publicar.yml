@@ -27,9 +27,19 @@ jobs:
       - run: npm run build
         env:
           SITE_URL: https://alvarog-code.github.io
+          # Son datos públicos. Van en Settings > Secrets and variables > Actions > Variables
+          PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
+          PUBLIC_SUPABASE_KEY: ${{ vars.PUBLIC_SUPABASE_KEY }}
+          PUBLIC_RESPONSABLE: ${{ vars.PUBLIC_RESPONSABLE }}
+          PUBLIC_CONTACTO: ${{ vars.PUBLIC_CONTACTO }}
+          PUBLIC_CUENTA_CORREO: ${{ vars.PUBLIC_CUENTA_CORREO }}
       - run: node scripts/subcarpeta.mjs /kotomichi
         env:
           SITE_URL: https://alvarog-code.github.io
+      # Otra vez, porque al adaptar las rutas cambian los guiones
+      - run: node scripts/politica.mjs
+        env:
+          PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

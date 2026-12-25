@@ -1,0 +1,120 @@
+---
+import App from '../../layouts/App.astro';
+import Fondo from '../../components/Fondo.astro';
+import { abiertas, AVATARES, conCorreo, EDAD } from '../../data/cuentas';
+---
+<App titulo="Mi cuenta" descripcion="Entra para guardar tu progreso y seguir en cualquier dispositivo." lleno>
+  <div class="cuadro" data-mundo>
+    <Fondo zona="perfil" />
+    <canvas aria-hidden="true"></canvas>
+    <div class="rejilla">
+      <div class="texto">
+        <h1>Mi cuenta</h1>
+        <p>Guarda tu progreso y sigue el camino desde cualquier dispositivo.</p>
+        <div class="isla" data-isla="encuentros" data-girar><img src="/islas/encuentros.webp" alt="" width="640" height="640" /></div>
+      </div>
+      {abiertas ? (
+        <section class="tablilla panel" data-cuenta aria-label="Tu cuenta">
+          <p data-aviso role="status"></p>
+          <p data-parte="cargando">Abriendo…</p>
+          <noscript><p>Para entrar en tu cuenta hace falta JavaScript.</p></noscript>
+
+          <div data-parte="fuera" hidden>
+            <h2>Entrar o crear una cuenta</h2>
+            <p>Es el mismo botón para las dos cosas. No tendrás que inventar una contraseña.</p>
+            <label class="casilla"><input type="checkbox" name="edad" /><span>Tengo {EDAD} años o más y he leído la <a href="/privacidad/">política de privacidad</a>.</span></label>
+            <button class="boton" type="button" data-google>Seguir con Google</button>
+            {conCorreo && (
+              <form data-por-correo>
+                <label for="correo">O recibe un enlace en tu correo</label>
+                <input id="correo" name="correo" type="email" autocomplete="email" required maxlength="254" />
+                <button class="boton claro">Enviar enlace</button>
+              </form>
+            )}
+          </div>
+
+          <div data-parte="dentro" hidden>
+            <div class="nota" data-invitado hidden>
+              <h2>Tienes progreso sin guardar</h2>
+              <p>En este navegador hay <b data-hay></b> de antes de entrar. Se puede pasar a tu cuenta una sola vez.</p>
+              <button class="boton" type="button" data-importar>Pasarlo a mi cuenta</button>
+            </div>
+            <form data-perfil>
+              <h2>Tu perfil</h2>
+              <label for="alias">Alias</label>
+              <input id="alias" name="alias" autocomplete="off" minlength="3" maxlength="20" pattern="[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ_\-]+" aria-describedby="a-alias" />
+              <p class="pista" id="a-alias">De 3 a 20 letras o números, sin espacios. Mejor que no sea tu nombre real.</p>
+              <fieldset>
+                <legend>Dibujo</legend>
+                {AVATARES.map((a) => <label title={a.nombre}><input type="radio" name="avatar" value={a.id} aria-label={a.nombre} /><span lang="ja" aria-hidden="true">{a.ja}</span></label>)}
+              </fieldset>
+              <label class="casilla"><input type="checkbox" name="visible" /><span>Quiero salir en la clasificación. Se verán mi alias, mi dibujo, mis puntos, mi puesto y mis insignias, nunca mi correo.</span></label>
+              <button class="boton">Guardar perfil</button>
+            </form>
+            <section class="aparte">
+              <h2>Tus datos</h2>
+              <p>Has entrado como <b data-correo></b>. Solo lo ves tú.</p>
+              <div class="fila"><button class="boton claro" type="button" data-descargar>Descargar mis datos</button><button class="boton claro" type="button" data-salir>Salir</button></div>
+              <details>
+                <summary>Borrar mi cuenta</summary>
+                <form data-borrar>
+                  <p>Se borran tu perfil y todo tu progreso, y no se puede deshacer. En las copias de seguridad desaparecen a los 30 días.</p>
+                  <label for="confirmar">Escribe BORRAR para confirmarlo</label>
+                  <input id="confirmar" name="confirmar" autocomplete="off" />
+                  <button class="boton rojo">Borrar mi cuenta</button>
+                </form>
+              </details>
+            </section>
+          </div>
+        </section>
+      ) : (
+        <section class="tablilla panel" aria-label="Tu cuenta">
+          <h2>Las cuentas aún no están abiertas</h2>
+          <p>Mientras tanto puedes usar toda la web sin registrarte. No guardamos ningún dato tuyo.</p>
+          <a class="boton" href="/app/camino/">Ver el camino</a>
+        </section>
+      )}
+    </div>
+  </div>
+</App>
+<script>
+  import '../../camino/mundo/arranque';
+  import '../../lib/cuenta';
+</script>
+<style>
+  .cuadro { min-height: 100vh; overflow-x: clip; --c: #a8ece4; color: var(--tinta); }
+  :global([data-tema='oscuro']) .cuadro { --c: #0c4a52; color: var(--blanco); }
+  .rejilla { min-height: 100vh; padding: 2.6rem var(--margen) 3.4rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(1.8rem, 3.5vw, 4rem); align-items: center; }
+  .texto { align-self: start; position: sticky; top: 2.6rem; }
+  h1 { font-size: clamp(2rem, 4vw, 3.6rem); }
+  .texto p { margin-top: 0.8rem; max-width: 26rem; font-size: 1.1rem; font-weight: 700; }
+  .isla { width: min(100%, 60vh, 34rem); margin: -1rem auto 0; }
+  .panel { --giro: 0deg; --lado: -1; transform: none; padding: 1.8rem 2rem 2.2rem; --texto: var(--tinta); --marca: var(--gunjo); --sobre-marca: var(--blanco); --texto-suave: #514c78; min-width: 0; }
+  .panel, .panel [data-parte]:not([hidden]), form, .nota:not([hidden]), .aparte { display: grid; gap: 0.9rem; justify-items: start; }
+  .panel [data-parte] { gap: 2rem; } .panel [data-parte='fuera'] { gap: 1.1rem; }
+  form, .panel [data-parte] { width: 100%; }
+  [hidden] { display: none; }
+  h2 { font-size: 1.45rem; }
+  [data-aviso]:empty { display: none; }
+  [data-aviso] { width: 100%; padding: 0.7rem 1rem; border-radius: 0.6rem; background: #d5f5ef; font-weight: 700; } [data-aviso].mal { background: #ffdcd6; }
+  label { font-weight: 700; }
+  input:not([type='checkbox'], [type='radio']) { width: min(100%, 24rem); padding: 0.7rem 0.9rem; border: 2px solid #6f69a0; border-radius: 0.6rem; background: var(--blanco); color: var(--tinta); font: 400 1.1rem/1.3 var(--cuerpo); }
+  .casilla { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; font-weight: 400; line-height: 1.45; cursor: pointer; }
+  .casilla input { width: 1.4rem; height: 1.4rem; margin: 0.05rem 0 0; accent-color: var(--gunjo); }
+  .pista { margin-top: -0.4rem; font-size: 1rem; color: var(--texto-suave); }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; } legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
+  fieldset label { position: relative; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 0.6rem; background: #e8e5fb; box-shadow: 0 0.3rem 0 #aaa2e0; cursor: pointer; transition: translate 0.12s, box-shadow 0.12s; }
+  fieldset span { font: 600 1.7rem/1 var(--titulo); } fieldset input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  fieldset label:has(:checked) { background: var(--gunjo); color: var(--blanco); translate: 0 0.22rem; box-shadow: 0 0.08rem 0 #1d1590; }
+  fieldset label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  .nota { width: 100%; padding: 1.2rem 1.3rem 1.6rem; border-radius: 0.7rem; background: var(--yamabuki); --marca: var(--tinta); }
+  .aparte { width: 100%; padding-top: 1.6rem; border-top: 2px solid #d3d1ea; } .fila { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .boton { font-size: 1rem; } .boton:disabled { opacity: 0.6; cursor: progress; }
+  .claro { --marca: #dcd8f8; --sobre-marca: var(--tinta); } .rojo { --marca: #b32916; }
+  summary { padding: 0.5rem 0; font-weight: 700; cursor: pointer; } details form { padding-top: 0.6rem; }
+  .panel :focus-visible { outline-color: var(--tinta); }
+  @media (max-width: 76rem) { .rejilla { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; } .texto { position: static; } .isla { width: min(100%, 22rem); margin-block: -1.5rem -1rem; } }
+  /* En el móvil, lo importante es llegar pronto al botón de entrar */
+  @media (max-width: 52rem) { .isla { width: 14rem; margin-block: -1rem -0.4rem; } }
+  @media (max-width: 52rem) { .rejilla { padding: 1.6rem var(--margen) 8.5rem; gap: 0.6rem; } .panel { padding: 1.4rem 1.2rem 1.8rem; } }
+</style>

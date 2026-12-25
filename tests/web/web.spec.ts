@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator } from '@playwright/test';
 
-const paginas = ['/', '/creditos/', '/no-existe/', '/app/', '/app/camino/', '/app/kana/', '/app/kanji/', '/app/vocabulario/', '/app/clasificacion/', '/app/perfil/', '/app/ajustes/'];
+const paginas = ['/', '/creditos/', '/no-existe/', '/app/', '/app/camino/', '/app/kana/', '/app/kanji/', '/app/vocabulario/', '/app/clasificacion/', '/app/perfil/', '/app/ajustes/', '/app/cuenta/', '/privacidad/'];
 
 for (const ruta of paginas) {
   for (const colorScheme of ['light', 'dark'] as const) {

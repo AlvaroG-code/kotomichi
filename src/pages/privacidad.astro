@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Cabecera from '../components/Cabecera.astro';
+import { abiertas, conCorreo, CONTACTO, EDAD, RESPONSABLE } from '../data/cuentas';
+---
+<Base titulo="Privacidad | Kotomichi" descripcion="Qué datos guarda Kotomichi, para qué, durante cuánto tiempo y cómo borrarlos.">
+  <Cabecera />
+  <main id="contenido">
+    <h1>Privacidad</h1>
+    <p>Kotomichi se puede usar sin cuenta. No hay publicidad, ni estadísticas de visitas, ni cookies de seguimiento, y no vendemos datos a nadie.</p>
+
+    <h2>Si no tienes cuenta</h2>
+    <p>Tus ajustes y tu progreso se guardan solo en tu navegador. No nos llegan. Se borran al limpiar los datos de la web en tu navegador.</p>
+    <p>La web está alojada en GitHub Pages. GitHub recibe tu dirección IP al abrirla, como cualquier alojamiento, y la usa por seguridad. Lo explica en su <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement">declaración de privacidad</a>.</p>
+
+    {abiertas ? <>
+      <h2>Si creas una cuenta</h2>
+      <p>El responsable de tus datos es {RESPONSABLE}. Para cualquier cosa sobre ellos, escribe a <a href={`mailto:${CONTACTO}`}>{CONTACTO}</a>.</p>
+      <h3>Qué guardamos</h3>
+      <ul>
+        <li><b>Para entrar:</b> tu correo y las fechas de alta y de última entrada. Con Google llegan también tu nombre y la dirección de tu foto. No los usamos ni los enseñamos.</li>
+        <li><b>Tu perfil:</b> alias, dibujo, zona horaria y si quieres salir en la clasificación.</li>
+        <li><b>Tu progreso:</b> lecciones, y qué kana, kanji, palabras y gramática has practicado, con sus aciertos y fallos.</li>
+      </ul>
+      <p>Lo usamos solo para que puedas entrar y seguir donde lo dejaste. La base legal es prestarte el servicio que pides al crear la cuenta. Salir en la clasificación es voluntario, empieza apagado y lo puedes quitar cuando quieras.</p>
+      <h3>Qué ven los demás</h3>
+      <p>Nada, salvo que elijas salir en la clasificación. En ese caso se ven tu alias, tu dibujo, tus puntos, tu puesto y tus insignias. Tu correo y tu nombre no se ven nunca.</p>
+      <h3>Quién más los trata</h3>
+      <ul>
+        <li><b>Supabase</b> guarda las cuentas y el progreso en la Unión Europea. Es una empresa de Estados Unidos, así que puede haber accesos desde fuera de la Unión Europea, con las garantías de su <a href="https://supabase.com/legal/dpa">contrato de tratamiento de datos</a>.</li>
+        <li><b>Google</b>, solo si entras con tu cuenta de Google.</li>
+        {conCorreo && <li><b>Resend</b> envía los correos con el enlace para entrar.</li>}
+        <li><b>GitHub</b> guarda las copias de seguridad, cifradas.</li>
+      </ul>
+      <h3>Cuánto tiempo</h3>
+      <p>Mientras tengas la cuenta. Al borrarla se elimina todo al momento, y en las copias de seguridad desaparece a los 30 días.</p>
+      <h3>Tus derechos</h3>
+      <p>En <a href="/app/cuenta/">Mi cuenta</a> puedes ver, corregir, descargar y borrar tus datos sin pedir permiso. También puedes escribirnos para limitar su uso u oponerte. Si crees que no lo hacemos bien, puedes reclamar ante la <a href="https://www.aepd.es/">Agencia Española de Protección de Datos</a>.</p>
+      <h3>Edad</h3>
+      <p>Para crear una cuenta hay que tener {EDAD} años o más. Si sabemos que una cuenta es de alguien menor, la borraremos.</p>
+    </> : <>
+      <h2>Las cuentas aún no están abiertas</h2>
+      <p>Hoy no se puede crear una cuenta, así que no guardamos ningún dato personal. Antes de abrirlas, aquí pondrá quién responde de los datos, qué se guarda y cómo borrarlo.</p>
+    </>}
+
+    <h2>Lo que se guarda en tu navegador</h2>
+    <p>No son cookies de seguimiento. Sirven para que la web funcione como la has dejado, y por eso no te pedimos permiso con un aviso.</p>
+    <ul>
+      <li>Aspecto, animaciones, 3D y sonido.</li>
+      <li>Tu progreso, si estudias sin cuenta.</li>
+      {abiertas && <li>Tu sesión, para no tener que entrar cada vez. Se borra al salir.</li>}
+    </ul>
+    <p>Última actualización: 25 de diciembre de 2026.</p>
+  </main>
+</Base>
+<style>
+  main { max-width: 46rem; margin: auto; padding: calc(var(--alto-barra) + 4rem) var(--margen) 4rem; display: grid; gap: 0.8rem; }
+  h1 { font-size: 2.6rem; } h2 { font-size: 1.5rem; margin-top: 1.4rem; } h3 { font-size: 1.15rem; margin-top: 0.8rem; }
+  ul { display: grid; gap: 0.5rem; padding-left: 1.2rem; list-style: disc; }
+</style>

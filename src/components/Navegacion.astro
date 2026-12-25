@@ -1,13 +1,14 @@
 ---
 /** Lista de pestañas. La usan el lateral de la aplicación y el cajón de la portada. */
+import { abiertas } from '../data/cuentas';
 import { menu } from '../data/menu';
 const actual = Astro.url.pathname.replace(/\/?$/, '/');
-const enlaces = [...menu, { ruta: '/app/ajustes/', nombre: 'Ajustes', icono: '調' }];
+const enlaces = [...menu, ...(abiertas ? [{ ruta: '/app/cuenta/', nombre: 'Mi cuenta', icono: '鍵' }] : []), { ruta: '/app/ajustes/', nombre: 'Ajustes', icono: '調' }];
 ---
 <nav aria-label="Principal">
   <ul>
     {enlaces.map((e) => (
-      <li class:list={{ aparte: e.nombre === 'Ajustes' }}>
+      <li class:list={{ aparte: e === enlaces[menu.length] }}>
         <a href={e.ruta} aria-current={actual === e.ruta ? 'page' : undefined}>
           <span class="icono" lang="ja" aria-hidden="true">{e.icono}</span>{e.nombre}
         </a>
