@@ -163,3 +163,12 @@ test('con la sesión abierta, el botón pone «Mi cuenta»', async ({ page }) =>
   await simular(page);
   for (const [ruta, zona] of [['/', '.cabecera'], ['/app/perfil/', '.texto']]) { await page.goto(ruta); await expect(page.locator(`${zona} [data-entrar]`)).toHaveText('Mi cuenta'); }
 });
+
+test('en un dispositivo nuevo, Inicio enseña la lección que toca según la cuenta', async ({ page }) => {
+  const { errores } = await simular(page);
+  await page.route('https://prueba.supabase.co/rest/v1/lesson_progress**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json: ['1.1', '1.2'].map((leccion) => ({ leccion, estado: 'hecha', mejor: 90 })) }));
+  await page.goto('/app/');
+  await expect(page.locator('[data-hoy] [data-id]')).toHaveText('1.3');
+  await expect(page.locator('[data-hoy] [data-toca]')).toHaveAttribute('href', /\/app\/leccion\/1-3\/$/);
+  expect(errores).toEqual([]);
+});

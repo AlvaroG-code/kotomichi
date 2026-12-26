@@ -156,6 +156,6 @@
 | Estados | Por ahora solo «por ver» y «en curso». Los demás necesitan días distintos y llegan con el repaso (entrega 5) | Decidido |
 | Kana | La pestaña ya es real: estado de cada carácter, trazos para repasar y práctica | Hecho |
 | Grabarse | La voz se queda en el navegador y no se envía | Hecho, con micrófono simulado |
-| Guardar en la cuenta | Función `guardar_avance`: no da puntos y no sube de «en curso». Sin ella, el avance se queda en el navegador hasta poder enviarlo | Falta aplicar la migración en Supabase |
+| Guardar en la cuenta | Función `guardar_avance`: no da puntos y no sube de «en curso». Sin ella, el avance se queda en el navegador hasta poder enviarlo | Hecho. Álvaro lo ha probado con su cuenta en el ordenador y en el iPhone |
 | Revisión nativa | El japonés no lo ha revisado una persona nativa. Álvaro prefiere que la web no lo anuncie; se apunta aquí | Pendiente |
 | Acentos con una sola fuente | さかな, こんにちは, こんばんは, どういたしまして, ごめんなさい, いいえ, よろしく, まだまだ, エンジニア y los países スペイン, メキシコ, アルゼンチン, コロンビア y ペルー. El resto coincide en Kanjium y Wiktionary | Mirarlos antes de grabar |
