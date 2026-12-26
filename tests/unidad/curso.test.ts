@@ -83,3 +83,18 @@ describe('leer japonés', () => {
     expect(acierta("ten'in", 'てんいん')).toBe(true);
   });
 });
+
+describe('voces', () => {
+  it('cada frase la dice quien toca', async () => {
+    const { archivoKana, archivoVoz, quienContesta, quienDice, vozTexto } = await import('../../src/lib/voz');
+    expect(quienDice('はじめまして。 ルイス-です。')).toBe('luis');
+    expect(quienDice('わたし-は スペイン-じん-です。', 'Yo soy española.')).toBe('sara');
+    for (const ja of ['サラ-さん、 お-くに-は どこ-です-か。', 'サラ-さん-の かばん-です。']) expect(quienDice(ja)).not.toBe('sara');
+    expect(quienContesta('はい、 どうぞ。', 'sara')).not.toBe('sara');
+    // は suelto es «ha»; como partícula, «wa»
+    expect(archivoKana('は')).toBe('/voz/yui/kana-ha.mp3'); expect(archivoVoz('ken', 'わたし-は サラ-です。')).toBe('/voz/ken/watashi-wa-sara-desu.mp3');
+    // Una pregunta no suena igual que una respuesta
+    expect(archivoVoz('ken', 'だいじょうぶ？')).not.toBe(archivoVoz('ken', 'だいじょうぶ。'));
+    expect(vozTexto('日本')).toBeUndefined(); expect(vozTexto('Buenos días')).toBeUndefined();
+  });
+});

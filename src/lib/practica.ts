@@ -1,9 +1,10 @@
 /** Los ejercicios. Cada fallo explica el porqué, y lo fallado vuelve a salir al final. */
 import { NOMBRES, type Ejercicio } from '../data/curso/tipos';
 import { acierta, golpes, piezas } from './japones';
-import { pintar, pintarJa, pintarMezcla } from './pintar';
+import { botonVoz, pintar, pintarJa, pintarMezcla } from './pintar';
 import { sonar } from './sonido';
 import { quieto } from './trazo';
+import { archivoVoz, callar, decirSolo, quienContesta, vozEjercicio, vozTexto } from './voz';
 
 export interface Resultado { bien: number; de: number }
 interface Opciones {
@@ -35,6 +36,8 @@ export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
     nota.setAttribute('role', 'status'); caja.append(nota);
     nota.scrollIntoView({ block: 'nearest', behavior: quieto() ? 'auto' : 'smooth' });
     if (acierto) { sonar('nota', bien - 1); } else sonar('bajar');
+    // Después se oye la respuesta buena, entera
+    const dicho = vozEjercicio(e), sigue = cola[0]; if (dicho) setTimeout(() => { if (cerrado && cola[0] === sigue && caja.isConnected) void decirSolo(dicho); }, 420);
     o.avance?.(hechos, total); o.boton('Seguir', true);
   }
 
@@ -82,7 +85,13 @@ export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
 
   const tipos: { [K in Ejercicio['t']]: (e: Extract<Ejercicio, { t: K }>) => void } = {
     elegir(e) { caja.append(crear('p', 'pide', pintarMezcla(e.pide))); if (e.ja) caja.append(crear('div', `muestra${[...e.ja].length < 4 ? ' enorme' : ''}`, [...e.ja].length === 1 ? `<span lang="ja">${e.ja}</span>` : pintar(e.ja))); caja.append(opciones(e, () => {})); },
-    oir(e) { caja.append(opciones(e, () => {})); },
+    oir(e) {
+      const suena = vozEjercicio(e)!, zona = crear('div', 'oreja', botonVoz([suena], 'Escuchar otra vez')), leer = crear('button', 'leer', 'Ahora no puedo escuchar'); leer.type = 'button';
+      const ver = () => { leer.remove(); zona.append(crear('div', 'muestra', pintarJa(e.ja))); o.pinta?.(); };
+      leer.addEventListener('click', ver); zona.append(leer);
+      caja.append(crear('p', 'pide', 'Escucha y elige lo que significa'), zona, opciones(e, () => { if (leer.isConnected) ver(); }));
+      void decirSolo(suena);
+    },
     completar(e) {
       caja.append(crear('p', 'pide', e.es));
       const f = crear('div', 'muestra', pintarJa(e.ja).replace(/<ruby[^>]*>＿.*?<\/ruby>|＿/, '<span class="hueco">？</span>')); caja.append(f);
@@ -100,7 +109,7 @@ export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
           if (uno.dataset.i === b.dataset.i) {
             for (const x of [uno, b]) { x.classList.add('hecha'); x.setAttribute('aria-disabled', 'true'); }
             if (!medido.has(a)) medido.set(a, true);
-            sonar('nota', Number(b.dataset.i));
+            const dicho = vozTexto(a); if (dicho) void decirSolo(dicho); else sonar('nota', Number(b.dataset.i));
             if (!--faltan) cerrar([...medido.values()].every(Boolean), medido);
           } else {
             medido.set(a, false); sonar('despegar');
@@ -122,10 +131,12 @@ export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
       caja.append(crear('p', 'pide', pintarMezcla(e.pide)));
       const hilo = crear('ol', 'hilo'), zona = crear('div', 'turno'); zona.tabIndex = -1; zona.setAttribute('role', 'group'); zona.setAttribute('aria-label', 'Tu respuesta'); caja.append(hilo, zona);
       let limpia = true;
-      const turno = (n: number) => {
+      const turno = (n: number, mio?: string) => {
         const t = e.turnos[n]; zona.replaceChildren();
+        // Primero se oye lo que has contestado tú y después lo que te dicen
+        const suyo = t?.ja && archivoVoz(e.con, t.ja); void (async () => { if (mio && !await decirSolo(archivoVoz(quienContesta(mio, e.con), mio))) return; if (suyo && caja.isConnected) await decirSolo(suyo); })();
         if (!t) { zona.remove(); cerrar(limpia); return; }
-        if (t.ja) hilo.append(crear('li', 'suyo', `<img src="/actores/${e.con}-habla.webp" alt="" width="640" height="640" /><div><b>${NOMBRES[e.con]}</b>${pintarJa(t.ja)}<span class="es" hidden>${t.es}</span></div>`));
+        if (t.ja) hilo.append(crear('li', 'suyo', `<img src="/actores/${e.con}-habla.webp" alt="" width="640" height="640" /><div><b>${NOMBRES[e.con]}${botonVoz([archivoVoz(e.con, t.ja)], `Escuchar a ${NOMBRES[e.con]}`)}</b>${pintarJa(t.ja)}<span class="es" hidden>${t.es}</span></div>`));
         if (t.pasa) hilo.append(crear('li', 'pasa', t.pasa));
         const grupo = crear('div', 'opciones'), pista = crear('p', 'pista'); pista.setAttribute('role', 'status');
         for (const texto of barajar(t.opciones)) {
@@ -134,7 +145,7 @@ export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
             if (texto !== t.opciones[0]) { limpia = false; b.disabled = true; b.classList.add('mal'); pista.innerHTML = pintarMezcla(t.pista); sonar('despegar'); (grupo.querySelector('button:not(:disabled)') as HTMLElement).focus({ preventScroll: true }); o.pinta?.(); return; }
             // La traducción sale después de contestar, para que haya que entenderlo antes
             for (const x of hilo.querySelectorAll<HTMLElement>('.es')) x.hidden = false;
-            hilo.append(crear('li', 'mio', pintarJa(texto))); sonar('nota', n); turno(n + 1);
+            hilo.append(crear('li', 'mio', pintarJa(texto))); sonar('nota', n); turno(n + 1, texto);
           });
           grupo.append(b);
         }
@@ -160,7 +171,7 @@ export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
   };
 
   function poner() {
-    cerrado = false; comprobar = undefined;
+    cerrado = false; comprobar = undefined; callar();
     const { e, otra } = cola[0];
     const h = crear('h2', '', `${otra ? 'Otra vez: ' : e.antes ? 'De otro día: ' : ''}${TITULOS[e.t]}`); h.tabIndex = -1;
     caja.replaceChildren(h); caja.scrollTop = 0;

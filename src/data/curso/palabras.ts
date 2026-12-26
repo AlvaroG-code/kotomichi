@@ -42,7 +42,7 @@ export const PALABRAS: Palabra[] = [
     { ja: 'なまえ', kanji: '名前', es: 'nombre', clase: N, acento: 0 },
     { ja: 'がくせい', kanji: '学生', es: 'estudiante', clase: N, acento: 0 },
     { ja: 'せんせい', kanji: '先生', es: 'profesor, profesora', clase: N, acento: 3 },
-    { ja: 'よろしく', es: 'un placer, cuento contigo', clase: F, acento: 2, una: 'kanjium', nota: 'También se dice plano.' },
+    { ja: 'よろしく', es: 'un placer, cuento contigo', clase: F, acento: 0, nota: 'También hay quien baja la voz después de «ro».' },
     // Las que se leen con los kana recién aprendidos
     { ja: 'はな', kanji: '花', es: 'flor', clase: N, acento: 2 },
     { ja: 'かわ', kanji: '川', es: 'río', clase: N, acento: 2 },

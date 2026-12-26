@@ -112,3 +112,10 @@ rt { font-size: 0.45em; font-weight: 600; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 :root[data-animaciones='no'] *, :root[data-animaciones='no'] *::before, :root[data-animaciones='no'] *::after { animation: none !important; transition: none !important; }
+
+/* El botón de escuchar. Sin JavaScript no sirve de nada, así que no sale */
+.oye { display: none; }
+@media (scripting: enabled) { .oye { display: inline-grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; padding: 0; border: 0; border-radius: 50%; background: var(--gunjo); color: var(--blanco); cursor: pointer; vertical-align: middle; transition: scale 0.15s; } }
+.oye svg { width: 1.45rem; height: 1.45rem; pointer-events: none; } .oye:hover { scale: 1.08; } .oye:active { scale: 0.94; }
+.oye.suena { background: var(--shu); } .oye.suena path + path { animation: ondas 0.7s ease-in-out infinite alternate; } @keyframes ondas { from { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .oye.suena path + path { animation: none; } }

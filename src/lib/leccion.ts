@@ -6,6 +6,8 @@ import { anotar, avanzar, bajar, kanaSabidos, lecciones, subir } from './progres
 import { sonar } from './sonido';
 import { quieto, tablero } from './trazo';
 import { alEntrar } from './viaje';
+import { archivoKana, callar, decir as decirVoz, decirSolo } from './voz';
+import './voz-boton';
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Esconde la lectura de los kana que ya se saben. Al tocar una frase se vuelve a ver. */
@@ -33,12 +35,17 @@ alEntrar('[data-leccion]', (el, vida) => {
   let actual = -1;
 
   const boton = (texto: string, activo = true) => { seguir.textContent = texto; seguir.disabled = !activo; };
-  /** Mueve la boca una vez por golpe y, si es un saludo, inclina al personaje. */
+  /** Dice la frase, mueve la boca una vez por golpe al ritmo de la voz y, si es un saludo, inclina al personaje. */
   let voz = 0;
-  async function hablar(actor: HTMLElement | null, ja: string) {
-    const mia = ++voz, vale = () => mia === voz && !vida.aborted;
+  function hablar(actor: HTMLElement | null, ja: string, archivo: string, ritmo = 1, dura?: (segundos: number) => void) {
+    const mia = ++voz, n = piezas(ja).flatMap(golpes).length; let suena = false;
+    // Si el sonido está apagado o el navegador no lo deja sonar todavía, la boca se mueve igual
+    void decirSolo(archivo, { ritmo, empieza: (s) => { suena = true; dura?.(s); void mover(actor, ja, mia, (s * 1000 - 300) / n); } }).then(() => { if (!suena && mia === voz) void mover(actor, ja, mia, 170); });
+  }
+  async function mover(actor: HTMLElement | null, ja: string, mia: number, paso: number) {
+    const vale = () => mia === voz && !vida.aborted;
     if (!actor || quieto()) return;
-    for (let i = 0; i < piezas(ja).flatMap(golpes).length && vale(); i++) { actor.dataset.pose = 'habla'; await esperar(95); if (!vale()) break; actor.dataset.pose = 'quieto'; await esperar(75); }
+    for (let i = 0; i < piezas(ja).flatMap(golpes).length && vale(); i++) { actor.dataset.pose = 'habla'; await esperar(paso * 0.56); if (!vale()) break; actor.dataset.pose = 'quieto'; await esperar(paso * 0.44); }
     if (vale() && /はじめまして|よろしく|ございます|ごめん|すみません|おやすみ/.test(ja)) { actor.dataset.pose = 'saluda'; await esperar(900); }
     if (mia === voz) actor.dataset.pose = 'quieto';
   }
@@ -60,7 +67,7 @@ alEntrar('[data-leccion]', (el, vida) => {
         for (const a of $$<HTMLElement>('.actor', lamina)) { const s = sitios.indexOf(a.dataset.actor as Quien); a.dataset.sitio = s < 0 ? '' : s ? 'der' : 'izq'; a.classList.toggle('dice', a.dataset.actor === lineas[n].dataset.quien); }
         lineas.forEach((l, i) => l.classList.toggle('ver', i === n));
         lamina.dataset.lado = sitios.indexOf(lineas[n].dataset.quien as Quien) ? 'der' : 'izq';
-        brotar($('.fr', lineas[n])); void hablar(actor(lineas[n].dataset.quien), lineas[n].dataset.ja!);
+        brotar($('.fr', lineas[n])); hablar(actor(lineas[n].dataset.quien), lineas[n].dataset.ja!, lineas[n].dataset.suena!);
       };
       return { entra: () => { lamina.classList.add('teatro'); poner(0); }, sale: () => { voz++; }, sigue: () => van < lineas.length - 1 && (poner(van + 1), true), vuelve: () => van > 0 && (poner(van - 1), true) };
     },
@@ -73,17 +80,17 @@ alEntrar('[data-leccion]', (el, vida) => {
         else nota.textContent = `Trazo ${hecho + 1} de ${de}. Empieza en el punto.`;
       });
       const poner = (n: number) => {
-        van = n; datos.forEach((d, i) => d.classList.toggle('ver', i === n)); fichas.forEach((f, i) => f.setAttribute('aria-current', String(i === n)));
+        van = n; void decirSolo(archivoKana(fichas[n].textContent!)!); datos.forEach((d, i) => d.classList.toggle('ver', i === n)); fichas.forEach((f, i) => f.setAttribute('aria-current', String(i === n)));
         nota.textContent = 'Después, repásalo tú con el dedo o el ratón.'; t.poner(JSON.parse(datos[n].dataset.trazos!) as string[]);
       };
-      fichas.forEach((f, i) => f.addEventListener('click', () => { poner(i); sonar('nota', i % 5); }));
+      fichas.forEach((f, i) => f.addEventListener('click', () => poner(i)));
       $('[data-otra]', lamina).addEventListener('click', () => { t.ver(); sonar('pincel'); });
       return { entra: () => { poner(listo ? datos.length - 1 : 0); listo = true; }, sale: () => t.parar(), sigue: () => van < datos.length - 1 && (poner(van + 1), true), vuelve: () => van > 0 && (poner(van - 1), true) };
     },
     video(lamina) {
       const planos = $$<HTMLElement>('.planos li', lamina), barras = $$<HTMLElement>('.tiempo s', lamina), pausa = $<HTMLButtonElement>('[data-video=pausa]', lamina), ritmo = $<HTMLButtonElement>('[data-video=ritmo]', lamina), cine = $<HTMLElement>('.cine', lamina);
       let van = 0, pasado = 0, corre = false, vel = 1, antes = 0, cuadro = 0;
-      // Hasta que haya voz, el tiempo sale de lo que se tarda en leer el subtítulo
+      // La explicación aún no tiene voz: el tiempo sale de lo que se tarda en leer el subtítulo, y nunca corta lo que se dice en japonés
       const dura = planos.map((p) => Math.max(3200, Number(p.dataset.voz) * 62 + (p.querySelector('.cartel') ? 900 : 0)));
       const pintar = () => { barras.forEach((b, i) => { b.style.scale = `${i < van ? 1 : i > van ? 0 : Math.min(1, pasado / dura[van])} 1`; }); };
       const poner = (n: number) => {
@@ -94,7 +101,8 @@ alEntrar('[data-leccion]', (el, vida) => {
         lamina.classList.toggle('con-actor', !!quien);
         if (!quieto()) { const c = $<HTMLElement>('.cortina', cine); c.classList.remove('abre'); void c.offsetWidth; c.classList.add('abre'); }
         brotar($('.fr', planos[n]));
-        voz++; const f = $('.fr', planos[n]); if (quien && f && corre) void hablar($<HTMLElement>(`[data-actor=${quien}]`, cine), $$('ruby', f).map((r) => r.firstChild!.textContent).join(''));
+        voz++; callar(); const { ja, suena } = planos[n].dataset;
+        if (ja && suena && corre) hablar(quien ? $<HTMLElement>(`[data-actor=${quien}]`, cine) : null, ja, suena, vel, (s) => { dura[n] = Math.max(dura[n], s * vel * 1000 + 700); });
         pintar();
       };
       const marcar = () => { pausa.setAttribute('aria-label', corre ? 'Pausa' : van === planos.length - 1 && pasado >= dura[van] ? 'Ver otra vez' : 'Seguir viendo'); pausa.firstElementChild!.className = corre ? 'pausa' : 'marcha'; lamina.classList.toggle('parado', !corre); };
@@ -104,7 +112,7 @@ alEntrar('[data-leccion]', (el, vida) => {
         if (pasado >= dura[van]) { if (van < planos.length - 1) poner(van + 1); else { corre = false; marcar(); boton('Seguir'); return; } }
         cuadro = requestAnimationFrame(andar);
       };
-      const mover = (si: boolean) => { cancelAnimationFrame(cuadro); corre = si; antes = 0; if (si) { if (van === planos.length - 1 && pasado >= dura[van]) poner(0); cuadro = requestAnimationFrame(andar); } marcar(); };
+      const mover = (si: boolean) => { if (!si) callar(); cancelAnimationFrame(cuadro); corre = si; antes = 0; if (si) { if (van === planos.length - 1 && pasado >= dura[van]) poner(0); cuadro = requestAnimationFrame(andar); } marcar(); };
       pausa.addEventListener('click', () => mover(!corre));
       $('[data-video=antes]', lamina).addEventListener('click', () => { poner(Math.max(0, pasado > 1200 ? van : van - 1)); marcar(); });
       $('[data-video=luego]', lamina).addEventListener('click', () => { poner(Math.min(planos.length - 1, van + 1)); marcar(); });
@@ -119,7 +127,10 @@ alEntrar('[data-leccion]', (el, vida) => {
       const decir = async (b: HTMLElement) => {
         const mia = ++habla, bola = $<SVGElement>('.voz', b); for (const o of $$('[data-altura]', lamina)) o.classList.remove('habla');
         b.classList.add('habla');
-        for (const [i, m] of $$<SVGElement>('[data-m]', b).entries()) { m.classList.add('suena'); bola.style.transform = `translate(${m.dataset.x}px, ${m.dataset.y}px)`; sonar('nota', m.dataset.alta === 'si' ? 3 : 1); await esperar(i ? 330 : 360); m.classList.remove('suena'); if (mia !== habla || vida.aborted) return; }
+        // La bola va al paso de la voz. Si no puede sonar, se oye la subida y la bajada con notas
+        const seg = await new Promise<number>((r) => { void decirVoz(b.dataset.suena!, { empieza: r }).then(() => r(0)); }); if (mia !== habla || vida.aborted) return;
+        const letras = $$<SVGElement>('[data-m]', b), paso = seg ? (seg * 1000 - 300) / letras.length : 340;
+        for (const [i, m] of letras.entries()) { m.classList.add('suena'); bola.style.transform = `translate(${m.dataset.x}px, ${m.dataset.y}px)`; if (!seg) sonar('nota', m.dataset.alta === 'si' ? 3 : 1); await esperar(paso + (seg && !i ? 60 : 0)); m.classList.remove('suena'); if (mia !== habla || vida.aborted) return; }
         b.classList.remove('habla');
       };
       for (const b of $$<HTMLElement>('[data-altura]', lamina)) b.addEventListener('click', () => void decir(b));
@@ -188,7 +199,7 @@ alEntrar('[data-leccion]', (el, vida) => {
   function ir(n: number, atrasado = false) {
     if (n < 0 || n >= laminas.length || n === actual) return;
     const antes = laminas[actual], nueva = laminas[n];
-    listos[actual]?.sale?.();
+    listos[actual]?.sale?.(); callar();
     if (antes) {
       antes.classList.remove('ver');
       if (!quieto()) { const mueve = atrasado ? nueva : antes; mueve.classList.add(atrasado ? 'vuelve' : 'sale'); setTimeout(() => mueve.classList.remove('sale', 'vuelve'), 520); }

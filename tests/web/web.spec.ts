@@ -249,8 +249,8 @@ test('la meta de Inicio se completa y se deshace', async ({ page }) => {
   await expect(meta).toContainText('6 de 10 min');
 });
 
-// Cuenta los sonidos que arrancan, sin tener que oírlos
-const contarSonidos = () => { const w = window as unknown as { sonidos: number }, f = AudioBufferSourceNode.prototype.start; w.sonidos = 0; AudioBufferSourceNode.prototype.start = function (...a) { w.sonidos++; return f.apply(this, a as []); }; };
+// Cuenta los sonidos y las voces que arrancan, sin tener que oírlos
+const contarSonidos = () => { const w = window as unknown as { sonidos: number }, f = AudioBufferSourceNode.prototype.start; w.sonidos = 0; AudioBufferSourceNode.prototype.start = function (...a) { w.sonidos++; return f.apply(this, a as []); }; const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (!this.src.startsWith('blob:')) w.sonidos++; return p.call(this); }; };
 const sonidos = () => (window as unknown as { sonidos: number }).sonidos;
 
 test('los sonidos solo responden a la persona y se pueden apagar', async ({ page }) => {

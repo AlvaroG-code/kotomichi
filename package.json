@@ -16,6 +16,7 @@
     "fuji": "node scripts/fuji.mjs",
     "fotos": "node scripts/fotos.mjs",
     "guiones": "node scripts/guiones.mjs",
+    "voces": "node scripts/voces.mjs",
     "actores": "node scripts/actores.mjs",
     "dibujos": "node scripts/dibujos.mjs"
   },

@@ -1,0 +1,9 @@
+Voces japonesas de Kotomichi, hechas con VOICEVOX (https://voicevox.hiroshiba.jp/).
+
+sara: VOICEVOX:九州そら
+yui: VOICEVOX:冥鳴ひまり
+mori: VOICEVOX:東北イタコ
+ken: VOICEVOX:青山龍星
+luis: VOICEVOX:麒ヶ島宗麟
+
+Estos audios no son de libre uso. Quien quiera usarlos tiene que cumplir las condiciones de VOICEVOX y las de cada voz, que piden mantener el crédito.

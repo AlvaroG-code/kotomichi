@@ -15,7 +15,8 @@ import { idDe, nombreDe, rutaDe } from '../../../data/curso/repartir';
 import { SECCION1 } from '../../../data/curso/seccion1';
 import { NOMBRES } from '../../../data/curso/validar';
 import { altura, limpio } from '../../../lib/japones';
-import { pintarJa, pintarMezcla } from '../../../lib/pintar';
+import { botonVoz, pintarJa, pintarMezcla } from '../../../lib/pintar';
+import { archivoVoz, VOCES_PALABRA, quienDice, vozTexto } from '../../../lib/voz';
 import type { Leccion, Quien } from '../../../data/curso/tipos';
 
 export const getStaticPaths = () => [
@@ -25,9 +26,10 @@ export const getStaticPaths = () => [
 ];
 interface Props { l: Leccion; previa?: Leccion; siguiente?: Leccion; bonus?: Leccion }
 const { l, previa, siguiente, bonus } = Astro.props;
-const titulo = limpio(l.titulo), palabras = l.palabras.map((p) => palabraDe(p)!), marca = nombreDe(l), hayVoz = false;
+const titulo = limpio(l.titulo), palabras = l.palabras.map((p) => palabraDe(p)!), marca = nombreDe(l);
 const elenco = [...new Set(l.escena?.lineas.map((x) => x.quien))], enVideo = [...new Set(l.video?.planos.flatMap((p) => p.quien ?? []))];
-const practica = l.practica.filter((e) => hayVoz || e.t !== 'oir');
+const practica = l.practica;
+const oye = (f: { ja: string; es: string }) => botonVoz([vozTexto(f.ja, f.es)], `Escuchar ${limpio(f.ja)}`), oyeDos = (ja: string) => botonVoz(VOCES_PALABRA.map((q) => archivoVoz(q, ja)), `Escuchar ${ja}`);
 const POSES = ['quieto', 'habla', 'saluda'];
 const cuantas = Object.entries(l).filter(([k, v]) => ['escena', 'fichas', 'gramatica', 'video', 'ejemplos', 'compara', 'errores', 'oido', 'hablar', 'cultura'].includes(k) && v).length + Number(!!l.kana.length) + Number(!!palabras.length) + 2;
 const cosas = (n: number, una: string, varias: string) => (n ? [`${n} ${n === 1 ? una : varias}`] : []), mochila = [...cosas(palabras.length, 'palabra', 'palabras'), ...cosas(l.kana.length, 'kana', 'kana')];
@@ -54,7 +56,7 @@ const cosas = (n: number, una: string, varias: string) => (n ? [`${n} ${n === 1 
           <div class="fuera">
             <h2 id="p0" tabindex="-1" class="oculto">La escena</h2>
             <p class="cuenta">{l.escena.cuenta}</p>
-            <ol class="lineas">{l.escena.lineas.map((x) => <li data-quien={x.quien} data-ja={x.ja}><b>{NOMBRES[x.quien]}</b><Fragment set:html={pintarJa(x.ja)} /><span class="es">{x.es}</span></li>)}</ol>
+            <ol class="lineas">{l.escena.lineas.map((x) => <li data-quien={x.quien} data-ja={x.ja} data-suena={archivoVoz(x.quien, x.ja)}><b>{NOMBRES[x.quien]}<Fragment set:html={botonVoz([archivoVoz(x.quien, x.ja)], `Escuchar a ${NOMBRES[x.quien]}`)} /></b><Fragment set:html={pintarJa(x.ja)} /><span class="es">{x.es}</span></li>)}</ol>
           </div>
           <div class="suelo" aria-hidden="true">{elenco.map((q: Quien) => <div class="actor" data-actor={q} data-pose="quieto">{POSES.map((p) => <img class={p} src={`/actores/${q}-${p}.webp`} alt="" width="640" height="640" loading="lazy" />)}</div>)}</div>
         </section>}
@@ -66,7 +68,7 @@ const cosas = (n: number, una: string, varias: string) => (n ? [`${n} ${n === 1 
             <div class="papel"><svg viewBox="0 0 109 109" data-tablero aria-label="Tablero para repasar los trazos" role="img"></svg></div>
             {l.kana.map((k) => { const d = kanaDe(k)!; return (
               <div class="dato" data-trazos={JSON.stringify((trazos as Record<string, string[]>)[k])}>
-                <p class="suena"><span lang="ja">{k}</span> se lee <strong>{d.lee}</strong></p>
+                <p class="suena"><span lang="ja">{k}</span> se lee <strong>{d.lee}</strong> <Fragment set:html={botonVoz([vozTexto(k)], `Escuchar ${k}`)} /></p>
                 <p>{d.truco}</p>
                 {d.ojo && <p class="ojo" set:html={pintarMezcla(d.ojo)} />}
               </div>
@@ -77,12 +79,12 @@ const cosas = (n: number, una: string, varias: string) => (n ? [`${n} ${n === 1 
 
         {palabras.length > 0 && <section class="lamina palabras" data-tipo="palabras" aria-labelledby="p2">
           <h2 id="p2" tabindex="-1">{l.kana.length ? 'Ya puedes leer estas palabras' : palabras.length === 1 ? 'Una palabra nueva' : `${palabras.length} palabras nuevas`}</h2>
-          <ul>{palabras.map((p) => <li><Fragment set:html={pintarJa(p.ja)} /><strong>{p.es}</strong>{p.nota && <small set:html={pintarMezcla(p.nota)} />}</li>)}</ul>
+          <ul>{palabras.map((p) => <li><Fragment set:html={pintarJa(p.ja)} /><strong>{p.es}</strong><Fragment set:html={oyeDos(p.ja)} />{p.nota && <small set:html={pintarMezcla(p.nota)} />}</li>)}</ul>
         </section>}
 
         {l.fichas && <section class="lamina palabras" data-tipo="palabras" aria-labelledby="pf">
           <h2 id="pf" tabindex="-1">{l.fichas.titulo}</h2>
-          <ul>{l.fichas.lista.map((p) => <li><Fragment set:html={pintarJa(p.ja)} /><strong>{p.es}</strong>{p.nota && <small set:html={pintarMezcla(p.nota)} />}</li>)}</ul>
+          <ul>{l.fichas.lista.map((p) => <li><Fragment set:html={pintarJa(p.ja)} /><strong>{p.es}</strong><Fragment set:html={oye(p)} />{p.nota && <small set:html={pintarMezcla(p.nota)} />}</li>)}</ul>
         </section>}
 
         {l.gramatica && <section class="lamina gramatica" data-tipo="gramatica" aria-labelledby="pg"><Gramatica p={l.gramatica} idTitulo="pg" /></section>}
@@ -94,7 +96,7 @@ const cosas = (n: number, una: string, varias: string) => (n ? [`${n} ${n === 1 
             {enVideo.map((q) => <div class="actor" data-actor={q} data-pose="quieto">{POSES.map((p) => <img class={p} src={`/actores/${q}-${p}.webp`} alt="" width="640" height="640" loading="lazy" />)}</div>)}
           </div>
           <ol class="planos">{l.video.planos.map((p) => (
-            <li data-quien={p.quien} data-voz={p.voz.length}>
+            <li data-quien={p.quien} data-voz={p.voz.length} data-ja={p.ja} data-suena={p.ja && archivoVoz(p.quien ?? quienDice(p.ja, p.es), p.ja)}>
               {p.ja ? <div class="cartel"><Fragment set:html={pintarJa(p.ja, p.marca)} /><span class="es">{p.es}</span></div> : <p class="grande">{l.video!.titulo}</p>}
               <p class="subtitulo">{p.voz}</p>
             </li>
@@ -110,13 +112,13 @@ const cosas = (n: number, una: string, varias: string) => (n ? [`${n} ${n === 1 
 
         {l.ejemplos && <section class="lamina ejemplos" data-tipo="ejemplos" aria-labelledby="p4">
           <h2 id="p4" tabindex="-1">Míralo en más frases</h2>
-          <ul>{l.ejemplos.map((f) => <li><Fragment set:html={pintarJa(f.ja)} /><span class="es">{f.es}</span></li>)}</ul>
+          <ul>{l.ejemplos.map((f) => <li><Fragment set:html={oye(f)} /><Fragment set:html={pintarJa(f.ja)} /><span class="es">{f.es}</span></li>)}</ul>
         </section>}
 
         {l.compara && <section class="lamina compara" data-tipo="compara" aria-labelledby="p5">
           <h2 id="p5" tabindex="-1" class="oculto">Comparado con el español</h2>
           <div class="lado es-lado"><small>En español</small><p>{l.compara.es}</p></div>
-          <div class="lado ja-lado"><small>En japonés</small><p set:html={pintarJa(l.compara.ja)} /></div>
+          <div class="lado ja-lado"><small>En japonés</small><p set:html={pintarJa(l.compara.ja)} /><Fragment set:html={oye(l.compara)} /></div>
           <p class="explica" set:html={pintarMezcla(l.compara.texto)} />
         </section>}
 
@@ -128,8 +130,8 @@ const cosas = (n: number, una: string, varias: string) => (n ? [`${n} ${n === 1 
         {l.oido && <section class="lamina oido" data-tipo="oido" aria-labelledby="p7">
           <h2 id="p7" tabindex="-1">La altura de la voz</h2>
           <p set:html={pintarMezcla(l.oido.texto)} />
-          <div class="alturas">{l.oido.palabras.map((p) => { const d = palabraDe(p)!; return <button type="button" data-altura><Altura kanji={d.ja} {...altura(d.ja, d.acento!)} significado={d.es} /></button>; })}</div>
-          <p class="pista">Toca una palabra y sigue la bola. El último punto es la partícula que vendría detrás.</p>
+          <div class="alturas">{l.oido.palabras.map((p) => { const d = palabraDe(p)!; return <button type="button" data-altura data-suena={archivoVoz(VOCES_PALABRA[0], p)}><Altura kanji={d.ja} {...altura(d.ja, d.acento!)} significado={d.es} /></button>; })}</div>
+          <p class="pista">Toca una palabra, escúchala y sigue la bola. El último punto es la partícula que vendría detrás.</p>
         </section>}
 
         <section class="lamina practica" data-tipo="practica" aria-labelledby="p8">
@@ -140,7 +142,7 @@ const cosas = (n: number, una: string, varias: string) => (n ? [`${n} ${n === 1 
         {l.hablar && <section class="lamina hablar" data-tipo="hablar" aria-labelledby="p9">
           <h2 id="p9" tabindex="-1">Ahora, en voz alta</h2>
           <p>{l.hablar.pide}</p>
-          <ul>{l.hablar.modelo.map((f) => <li><Fragment set:html={pintarJa(f.ja)} /><span class="es">{f.es}</span></li>)}</ul>
+          <ul>{l.hablar.modelo.map((f) => <li><Fragment set:html={oye(f)} /><Fragment set:html={pintarJa(f.ja)} /><span class="es">{f.es}</span></li>)}</ul>
           <div class="graba" data-graba hidden>
             <button type="button" data-micro aria-pressed="false"><i aria-hidden="true"></i><span>Grabarme</span></button>
             <audio controls hidden aria-label="Tu grabación"></audio>

@@ -3,7 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { golpes } from '../../src/lib/japones';
 import { EXTRAS1 } from '../../src/data/curso/extras1';
 import { idDe } from '../../src/data/curso/repartir';
+import { KANA } from '../../src/data/curso/kana';
 import { SECCION1 } from '../../src/data/curso/seccion1';
+import { archivoKana, archivoVoz, quienContesta, vozEjercicio, vozTexto } from '../../src/lib/voz';
 
 const TODAS = [...SECCION1, ...EXTRAS1];
 interface Dato { t: string; pide?: string; es?: string; ja?: string; opciones?: string[]; pares?: [string, string][]; turnos?: { opciones: string[] }[] }
@@ -17,10 +19,10 @@ const irA = async (page: Page, id: string, tipo: string) => { await page.goto(`/
 /** Responde como lo haría una persona, leyendo la pantalla. */
 async function responder(page: Page, datos: Dato[], mal = false) {
   const caja = page.locator('.practica.ver'), sinLectura = (m: Element[]) => m.map((x) => { const c = x.cloneNode(true) as HTMLElement; c.querySelectorAll('rt').forEach((r) => r.remove()); return c.textContent!; }).join(''), que = await caja.locator('.pide').evaluateAll(sinLectura), titulo = (await caja.locator('h2').textContent())!;
-  const tipo = { Elige: 'elegir', Une: 'parejas', Ordena: 'ordenar', Completa: 'completar', Escríbelo: 'escribir', Forma: 'armar', Conversación: 'charla' }[titulo.replace(/^(Otra vez|De otro día): /, '').split(' ')[0]];
+  const tipo = { Elige: 'elegir', Une: 'parejas', Ordena: 'ordenar', Completa: 'completar', Escríbelo: 'escribir', Forma: 'armar', Conversación: 'charla', '¿Qué': 'oir' }[titulo.replace(/^(Otra vez|De otro día): /, '').split(' ')[0]];
   // Hay varias preguntas «¿Cómo se lee?»: se distinguen por lo que enseñan
   const ve = (await caja.locator('.muestra').evaluateAll(sinLectura)).replace(/\s/g, '');
-  const e = datos.find((x) => x.t === tipo && (x.pide ?? x.es)!.replace(/\s/g, '') === que.replace(/\s/g, '') && (tipo !== 'elegir' || (x.ja ?? '').replace(/[ -]/g, '') === ve))!;
+  const e = tipo === 'oir' ? datos.find((x) => x.t === 'oir')! : datos.find((x) => x.t === tipo && x.t !== 'oir' && (x.pide ?? x.es)!.replace(/\s/g, '') === que.replace(/\s/g, '') && (tipo !== 'elegir' || (x.ja ?? '').replace(/[ -]/g, '') === ve))!;
   const seguir = page.locator('[data-seguir]');
   if (e.t === 'parejas') for (let i = 0; i < e.pares!.length; i++) { await caja.locator(`.a[data-i="${i}"]`).click(); await caja.locator(`.b[data-i="${i}"]`).click(); }
   else if (e.t === 'ordenar') { for (const p of e.ja!.replace(/[。、？]/g, '').split(/[ -]/)) await caja.locator(`.opciones .tecla[data-valor="${p}"]`).first().click(); await seguir.click(); }
@@ -245,4 +247,54 @@ test('las tarjetas flotan, el torii se levanta y su cuerda se mece; con menos mo
   expect(await recorre('.puerta .cuerda', 'giro')).toBeGreaterThan(3);
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload();
   await expect(page.locator('[data-meta]')).not.toHaveClass(/espera/); expect(await recorre('[data-id="1.31"] a', 'top', 6)).toBe(0); expect(await recorre('.puerta .cuerda', 'giro', 6)).toBe(0);
+});
+
+/** Sustituye el reproductor para saber qué suena sin oírlo. */
+const conOido = (page: Page) => page.addInitScript(() => {
+  const w = window as unknown as { dichos: string[] }; w.dichos = [];
+  HTMLMediaElement.prototype.play = function () { if (!this.src.startsWith('blob:')) w.dichos.push(new URL(this.src).pathname); setTimeout(() => { this.dispatchEvent(new Event('playing')); setTimeout(() => this.dispatchEvent(new Event('ended')), 60); }, 5); return Promise.resolve(); };
+});
+const dichos = (page: Page) => page.evaluate(() => (window as unknown as { dichos: string[] }).dichos);
+
+test('todo lo que se puede escuchar tiene su audio', async ({ page, request }) => {
+  const faltan: string[] = [], vistos = new Set<string>();
+  for (const ruta of [...TODAS.map((l) => `/app/leccion/${idDe(l)}/`), '/app/gramatica/', '/app/kana/']) {
+    const html = await (await request.get(ruta)).text();
+    for (const m of html.matchAll(/data-(?:oye|suena)="([^"]*)"/g)) for (const a of m[1].split(' ')) vistos.add(a);
+  }
+  for (const l of TODAS) for (const e of l.practica) {
+    const de = vozEjercicio(e); if (de) vistos.add(de);
+    if (e.t === 'oir') expect(de, e.ja).toBeTruthy();
+    if (e.t === 'parejas') for (const [a] of e.pares) { const v = vozTexto(a); if (v) vistos.add(v); }
+    if (e.t === 'charla') for (const x of e.turnos) { if (x.ja) vistos.add(archivoVoz(e.con, x.ja)); vistos.add(archivoVoz(quienContesta(x.opciones[0], e.con), x.opciones[0])); }
+  }
+  for (const k of KANA) vistos.add(archivoKana(k.kata)!);
+  expect(vistos.size).toBeGreaterThan(400);
+  for (const a of vistos) { const x = await request.get(a); if (!a || x.status() !== 200 || (await x.body()).length < 3000) faltan.push(a); }
+  expect(faltan).toEqual([]);
+  await page.goto('/creditos/'); for (const v of ['九州そら', '冥鳴ひまり', '東北イタコ', '青山龍星', '麒ヶ島宗麟']) await expect(page.locator('main')).toContainText(`VOICEVOX:${v}`);
+});
+
+test('el ejercicio de oído suena solo, se repite y se puede leer si no puedes escuchar', async ({ page }) => {
+  await conOido(page); await irA(page, '1-1', 'practica');
+  const datos = JSON.parse((await page.locator('.lec').getAttribute('data-practica'))!) as Dato[];
+  while (!(await page.locator('.practica h2').textContent())!.includes('oyes')) { await responder(page, datos); await page.locator('[data-seguir]').click(); }
+  await expect.poll(async () => (await dichos(page)).at(-1)).toMatch(/^\/voz\/\w+\/ohayou\.mp3$/);
+  await expect(page.locator('.practica .fr')).toHaveCount(0);
+  const antes = (await dichos(page)).length; await page.getByRole('button', { name: 'Escuchar otra vez' }).click(); expect((await dichos(page)).length).toBe(antes + 1);
+  await page.getByRole('button', { name: 'Ahora no puedo escuchar' }).click(); await expect(page.locator('.practica .muestra')).toContainText('お');
+  await responder(page, datos);
+});
+
+test('con el sonido apagado nada habla solo, pero el botón de escuchar sí', async ({ page }) => {
+  await conOido(page); await page.addInitScript(() => localStorage.setItem('kotomichi:sonido', 'no'));
+  await page.goto('/app/leccion/1-1/'); await expect(page.locator('.lec')).toHaveClass(/activa/); await page.locator('[data-seguir]').click(); await page.waitForTimeout(400);
+  expect(await dichos(page)).toEqual([]);
+  await page.locator('.lineas .ver .oye').click(); expect(await dichos(page)).toEqual(['/voz/sara/ohayougozaimasu.mp3']);
+});
+
+test('las palabras se oyen en dos voces y las frases, en la de su personaje', async ({ page }) => {
+  await conOido(page); await irA(page, '1-1', 'palabras'); const b = page.locator('.palabras .oye').first();
+  await b.click(); await b.click(); expect((await dichos(page)).slice(-2)).toEqual(['/voz/yui/ohayou.mp3', '/voz/ken/ohayou.mp3']);
+  await ir(page, '1-1', 1); await page.reload(); await expect.poll(async () => (await dichos(page)).at(-1)).toBe('/voz/mori/ohayougozaimasu.mp3');
 });

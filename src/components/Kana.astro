@@ -3,7 +3,8 @@
 import trazos from '../data/trazos.json';
 import { TABLA } from '../data/curso/kana';
 import { SECCION1 } from '../data/curso/seccion1';
-import { pintarMezcla } from '../lib/pintar';
+import { botonVoz, pintarMezcla } from '../lib/pintar';
+import { archivoKana } from '../lib/voz';
 const deLeccion = (k: string) => SECCION1.find((l) => l.kana.includes(k))!.id;
 ---
 <div class="kana-real" data-kana-real data-trazos={JSON.stringify(trazos)}>
@@ -26,7 +27,7 @@ const deLeccion = (k: string) => SECCION1.find((l) => l.kana.includes(k))!.id;
     <div class="detalle">
       <div class="papel"><svg viewBox="0 0 109 109" data-tablero role="img" aria-label="Tablero para repasar los trazos"></svg></div>
       <div class="dato">
-        <p class="suena"><span lang="ja" data-letra>あ</span> se lee <strong data-lee>a</strong></p>
+        <p class="suena"><span lang="ja" data-letra>あ</span> se lee <strong data-lee>a</strong> <Fragment set:html={botonVoz([archivoKana('あ')], 'Escuchar este kana')} /></p>
         <p data-truco></p><p class="ojo" data-ojo hidden></p>
         <p class="estado" data-dice role="status"></p>
         <div class="mandos"><button type="button" class="menor" data-otra>Ver el trazo</button><button type="button" class="boton" data-practicar>Practicar</button></div>

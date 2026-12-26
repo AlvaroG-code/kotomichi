@@ -6,6 +6,8 @@ import { anotar, bajar, estadoDe, lecciones, subir } from './progreso';
 import { sonar } from './sonido';
 import { quieto, tablero } from './trazo';
 import { alEntrar } from './viaje';
+import { archivoKana, callar, decirSolo } from './voz';
+import './voz-boton';
 
 const barajar = <T>(l: readonly T[]): T[] => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /** Diez preguntas: primero lo que está en curso. Las opciones salen de caracteres parecidos o de la misma fila. */
@@ -37,14 +39,14 @@ alEntrar('[data-kana-real]', (el, vida) => {
     elegida = f;
     for (const x of fichas) { x.classList.toggle('elegida', x === f); x.setAttribute('aria-pressed', String(x === f)); }
     const n = Number(f.dataset.nivel), ojo = $('.detalle [data-ojo]');
-    $('[data-letra]').textContent = cara(f); $('.detalle [data-lee]').textContent = f.dataset.lee!;
+    $('.detalle [data-oye]').dataset.oye = archivoKana(cara(f)); $('[data-letra]').textContent = cara(f); $('.detalle [data-lee]').textContent = f.dataset.lee!;
     $('.detalle [data-truco]').textContent = kata ? `La pareja en katakana de ${f.dataset.hira}. Suena igual.` : f.dataset.truco!;
     ojo.hidden = kata || !f.dataset.ojo; ojo.innerHTML = f.dataset.ojo ?? '';
     $('[data-dice]').textContent = n || kata ? DICE[n] : `Lo verás en la lección ${f.dataset.leccion}.`;
     tab.poner(trazos[cara(f)], animado);
   };
   const ver = (vista: string) => { for (const v of el.querySelectorAll<HTMLElement>('[data-vista]')) v.hidden = v.dataset.vista !== vista; el.scrollIntoView({ block: 'nearest', behavior: quieto() ? 'auto' : 'smooth' }); };
-  const volver = () => { ejercicio = undefined; ver('tabla'); colorear(); elegir(elegida, false); };
+  const volver = () => { callar(); ejercicio = undefined; ver('tabla'); colorear(); elegir(elegida, false); };
   const practica = () => {
     const vistos = fichas.filter((f) => f.dataset.nivel !== '0').map((f) => f.dataset.hira!), hechas = lecciones(), dadas = fichas.filter((f) => hechas.get(f.dataset.leccion!)?.estado === 'hecha').map((f) => f.dataset.hira!);
     // Sin nada empezado, se prueba con la fila de la letra elegida
@@ -62,7 +64,7 @@ alEntrar('[data-kana-real]', (el, vida) => {
     });
   };
 
-  fichas.forEach((f, i) => f.addEventListener('click', () => { elegir(f); sonar('nota', i % 5); if (matchMedia('(max-width: 52rem)').matches) $('.detalle').scrollIntoView({ block: 'end', behavior: quieto() ? 'auto' : 'smooth' }); }));
+  fichas.forEach((f) => f.addEventListener('click', () => { elegir(f); void decirSolo(archivoKana(cara(f))!); if (matchMedia('(max-width: 52rem)').matches) $('.detalle').scrollIntoView({ block: 'end', behavior: quieto() ? 'auto' : 'smooth' }); }));
   const isla = document.querySelector<HTMLElement>('[data-isla=tab-kana]')!, foto = isla.querySelector('img')!;
   el.addEventListener('change', (e) => {
     if ((e.target as HTMLInputElement).name !== 'silabario') return;

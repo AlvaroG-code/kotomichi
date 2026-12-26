@@ -18,3 +18,5 @@ export function pintarJa(ja: string, marca?: string): string {
 export const pintar = (t: string) => (/[ぁ-ヶ]/.test(t) ? pintarJa(t) : /[一-龠]/.test(t) ? `<span lang="ja">${seguro(t)}</span>` : seguro(t));
 /** Textos en español con palabras japonesas dentro: solo lo japonés lleva lectura. */
 export const pintarMezcla = (t: string) => t.split(/([ぁ-ヶー一-龠]+)/).map((p, i) => (i % 2 ? `<span class="mz">${pintar(/^こん(にち|ばん)は$/.test(p) ? p : p.replace(/(.)は$/, '$1-は'))}</span>` : p.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`))).join('');
+/** El botón de escuchar. Con varios archivos, cada toque pasa a la siguiente voz. */
+export const botonVoz = (archivos: (string | undefined)[], que: string, clase = '') => `<button type="button" class="oye${clase && ` ${clase}`}" data-oye="${archivos.filter(Boolean).join(' ')}" aria-label="${seguro(que)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.7 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>`;
