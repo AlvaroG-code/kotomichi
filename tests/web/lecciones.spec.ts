@@ -160,7 +160,9 @@ test('la práctica de kana no chiva la respuesta, puntúa y colorea la tabla', a
   await seguir.click();
   for (let i = 0; i < 5; i++) {
     const sinLectura = (m: Element[]) => m.map((x) => { const c = x.cloneNode(true) as HTMLElement; c.querySelectorAll('rt').forEach((r) => r.remove()); return c.textContent!; }).join(''), que = await caja.locator('.pide').evaluateAll(sinLectura), lee = que.match(/«(.+)»/)?.[1];
-    if (lee) { await expect(caja.locator('.tecla rt')).toHaveCount(0); await caja.locator(`.tecla[data-valor="${Object.keys(LEE).find((k) => LEE[k] === lee)}"]`).click(); }
+    // De oído: el nombre del audio dice cuál es, y las opciones no llevan lectura
+    if (que === 'Escucha y elige el kana') { await expect(caja.locator('.tecla rt')).toHaveCount(0); const son = (await caja.locator('.oreja .oye').getAttribute('data-oye'))!.match(/kana-(\w+)\.mp3/)![1]; await caja.locator(`.tecla[data-valor="${Object.keys(LEE).find((k) => LEE[k] === son)}"]`).click(); }
+    else if (lee) { await expect(caja.locator('.tecla rt')).toHaveCount(0); await caja.locator(`.tecla[data-valor="${Object.keys(LEE).find((k) => LEE[k] === lee)}"]`).click(); }
     else await caja.locator(`.tecla[data-valor="${LEE[(await caja.locator('.enorme').textContent())!]}"]`).click();
     await seguir.click();
   }

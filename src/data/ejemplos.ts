@@ -9,17 +9,6 @@ export const KANJI: { ja: string; significado: string; kun: string; on: string; 
   { ja: '川', significado: 'Río', kun: 'かわ', on: 'セン', palabra: '小川', lectura: 'おがわ', quiere: 'arroyo', trazos: ['M24 17C25 50 23 70 12 88', 'M50 22V74', 'M78 14V90'], numeros: [[-9, 2], [-9, 0], [-9, 2]] },
 ];
 
-export const NIVELES = ['No aprendida', 'En curso', 'Casi aprendida', 'Aprendida'];
-/** Acento: cabeza 1 en 猫 y 本, 2 en 犬, 3 en 先生, y plano en 水 y 学生. */
-export const PALABRAS = [
-  { ja: '猫', moras: ['ね', 'こ'], altas: [true, false], despues: false, significado: 'gato', nivel: 3, frase: '<ruby>猫<rt>ねこ</rt></ruby>が います。', traduccion: 'Hay un gato.' },
-  { ja: '水', moras: ['み', 'ず'], altas: [false, true], despues: true, significado: 'agua', nivel: 3, frase: '<ruby>水<rt>みず</rt></ruby>を ください。', traduccion: 'Agua, por favor.' },
-  { ja: '学生', moras: ['が', 'く', 'せ', 'い'], altas: [false, true, true, true], despues: true, significado: 'estudiante', nivel: 2, frase: 'わたしは <ruby>学生<rt>がくせい</rt></ruby>です。', traduccion: 'Soy estudiante.' },
-  { ja: '犬', moras: ['い', 'ぬ'], altas: [false, true], despues: false, significado: 'perro', nivel: 2, frase: '<ruby>犬<rt>いぬ</rt></ruby>が すきです。', traduccion: 'Me gustan los perros.' },
-  { ja: '本', moras: ['ほ', 'ん'], altas: [true, false], despues: false, significado: 'libro', nivel: 1, frase: '<ruby>本<rt>ほん</rt></ruby>を よみます。', traduccion: 'Leo un libro.' },
-  { ja: '先生', moras: ['せ', 'ん', 'せ', 'い'], altas: [false, true, true, false], despues: false, significado: 'docente', nivel: 0, frase: '<ruby>先生<rt>せんせい</rt></ruby>は にほんじんです。', traduccion: 'La profesora es japonesa.' },
-];
-
 export const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 /** Puntos acumulados cada día. */
 export const CARRERA = [

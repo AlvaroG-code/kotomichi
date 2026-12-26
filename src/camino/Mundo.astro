@@ -8,17 +8,19 @@ import { SECCION1 } from '../data/curso/seccion1';
 import { secciones } from '../data/secciones';
 interface Props { detalle?: boolean }
 const { detalle = false } = Astro.props;
-const conPortada = Astro.slots.has('portada');
+const conPortada = Astro.slots.has('portada'), conDentro = Astro.slots.has('dentro');
 /** Lecciones de la primera parada, la única abierta por ahora. */
 const hay = SECCION1.length;
 const Titulo = detalle ? 'h2' : 'h3';
 ---
-<div class:list={['mundo', { detalle }]} data-mundo data-paradas={secciones.length}>
+<div class:list={['mundo', { detalle, partido: conDentro }]} data-mundo data-paradas={secciones.length}>
   <div class="cielo" aria-hidden="true">
     {['dia', 'rosa', 'azul', 'noche', 'alba'].map((z) => <i class={z} data-zona={z}><s /><b class="lejos" /><b class="cerca"><u /></b></i>)}
+    {conDentro && <i class="dia otra"><s /><b class="lejos" /><b class="cerca"><u /></b></i>}
   </div>
   <canvas aria-hidden="true"></canvas>
   {conPortada && <div class="portada"><slot name="portada" /></div>}
+  {conDentro && <slot name="dentro" />}
   <section id="camino" aria-labelledby="t-camino">
     <div class="rotulo"><slot name="titulo" /></div>
     <ol>
@@ -98,6 +100,12 @@ const Titulo = detalle ? 'h2' : 'h3';
     @keyframes capa { from { translate: 0 var(--viaje); } to { translate: 0 calc(var(--viaje) * -1); } }
   }
 
+  /* Con el bento en medio, el cielo del camino empieza después de él: cada franja se coloca en la fila que le toca */
+  .partido { display: grid; grid-template: auto auto auto / minmax(0, 1fr); padding-bottom: 0 !important; } .partido #camino { position: relative; padding-bottom: 10rem; } .partido:has(.portada) { --alto-titulo: 21rem; } .partido .rotulo { padding-top: 2rem; }
+  .partido #camino::before { content: ''; position: absolute; z-index: 2; inset: auto 0 calc(100% - 2px); height: 132px; background: var(--dia); mask: url('/fondos/nubes.svg') 900px 0 / 1600px 132px repeat-x; pointer-events: none; }
+  .partido .cielo { position: relative; grid-area: 1 / 1 / 4 / 2; display: grid; grid-template-rows: subgrid; } .partido .portada { grid-area: 1 / 1; } .partido > :global(.dentro) { grid-area: 2 / 1; } .partido #camino { grid-area: 3 / 1; min-width: 0; }
+  .partido .cielo i { grid-row: 3 / 4; --inicio: var(--alto-titulo); } .partido .cielo .dia:not(.otra) { grid-row: 1 / 2; height: 100%; } .partido .cielo .otra { --y2: 48%; --y3: 66%; --s2: url('/fondos/montes-lejos.svg'); --a2: 340px; z-index: -1; }
+
   #camino { scroll-margin-top: 2.6rem; }
   .portada { height: var(--alto-portada); }
   .rotulo { height: var(--alto-titulo); padding-inline: var(--margen); }
@@ -140,7 +148,7 @@ const Titulo = detalle ? 'h2' : 'h3';
   @media (max-width: 52rem) {
     .siguiente { gap: 1rem; padding: 1.1rem; } .nivel { width: 4rem; height: 4rem; font-size: 1.6rem; }
     .mundo { --fila: 34.5rem; } .mundo.detalle { --fila: 39rem; padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
-    .mundo:has(.portada) { --alto-portada: 52rem; }
+    .mundo:has(.portada) { --alto-portada: 52rem; } .partido:has(.portada) { --alto-portada: 63rem; }
     li { grid-template-columns: minmax(0, 1fr); align-content: center; }
     .isla { width: min(100%, 20rem); justify-self: start; } .detalle .isla { margin-top: 3.2rem; }
     .derecha .isla { grid-column: 1; justify-self: end; }

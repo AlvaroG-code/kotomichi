@@ -1,0 +1,138 @@
+---
+/**
+ * Lo que ofrece Kotomichi, servido en un bento: una caja lacada con un hueco para cada cosa, y cada hueco se puede probar ahí mismo.
+ * Todo lo que hay dentro funciona ya; lo que falta se dice debajo.
+ */
+import Altura from './Altura.astro';
+import trazos from '../data/trazos.json';
+import { SECCION1 } from '../data/curso/seccion1';
+import { limpio } from '../lib/japones';
+import { botonVoz } from '../lib/pintar';
+import { archivoVoz, VOCES_PALABRA } from '../lib/voz';
+const DIALOGO = [{ quien: 'yui', ja: 'はじめまして。 ユイ-です。', es: 'Encantada. Soy Yui.' }, { quien: 'sara', ja: 'はじめまして。 サラ-です。', es: 'Encantada. Soy Sara.' }] as const;
+const PIEZAS = [
+  { ja: 'ルイス', tipo: 'dato', que: 'El nombre: Luis.' }, { ja: 'さん', tipo: 'marca', que: 'Respeto. Va con el nombre de los demás, nunca con el tuyo.' },
+  { ja: 'は', tipo: 'tema', que: 'Señala de quién hablas. Se escribe «ha» y se dice «wa».' }, { ja: 'せんせい', tipo: 'dato', que: 'Lo que cuentas de él: es profesor.' }, { ja: 'です', tipo: 'cierre', que: 'Cierra la frase, como «es». No cambia con la persona.' },
+];
+const NOTA = 'Toca una pieza para ver qué hace.';
+---
+<section id="dentro" class="dentro" aria-labelledby="t-dentro" data-bento>
+  <header>
+    <h2 id="t-dentro">Todo lo que hay dentro</h2>
+    <p>Aprende, practica y repasa en el mismo sitio. Prueba cada cosa aquí mismo, sin registrarte.</p>
+  </header>
+  <div class="mesa">
+    <div class="caja">
+      <article class="lecciones">
+        <div class="cuenta"><h3>Lecciones con voz</h3><p>Escuchas una escena, la entiendes por partes y la dices tú. Son {SECCION1.length} lecciones cortas en la primera parada.</p><a href="/app/parada/encuentros/">Ver las lecciones</a></div>
+        <div class="escena" data-dialogo>
+          {DIALOGO.map((d) => (
+            <figure class={d.quien} data-dice={archivoVoz(d.quien, d.ja)}>
+              <figcaption><span lang="ja">{limpio(d.ja).split(' ').map((x) => <b>{x}</b>)}</span><small>{d.es}</small></figcaption>
+              <span class="actor" aria-hidden="true"><img src={`/actores/${d.quien}-quieto.webp`} width="720" height="720" alt="" loading="lazy" /><img class="boca" src={`/actores/${d.quien}-habla.webp`} width="720" height="720" alt="" loading="lazy" /></span>
+            </figure>
+          ))}
+          <button type="button" class="tecla" data-escuchar>Escuchar la escena</button>
+        </div>
+      </article>
+      <article class="kana">
+        <div class="cuenta"><h3>Kana con el dedo</h3><p>Traza <span lang="ja">あ</span>. Empieza en el punto y sigue la forma gris.</p><a href="/app/kana/">Ver todos los kana</a></div>
+        <div class="hoja"><svg viewBox="0 0 109 109" data-tablero data-lineas={JSON.stringify(trazos['あ'])} role="img" aria-label="La letra あ, para trazarla encima">{trazos['あ'].map((d) => <path d={d} />)}</svg></div>
+        <p class="nota" data-nota-kana role="status"></p>
+        <button type="button" class="tecla" data-ver>Ver el trazo</button>
+      </article>
+      <article class="palabra" data-ficha>
+        <div class="cuenta"><h3>Vocabulario con acento</h3><p>Cada palabra, en dos voces y con la subida y la bajada dibujadas.</p></div>
+        <div class="naipe"><div class="giro">
+          <div class="cara"><span class="grande" lang="ja">猫</span><Altura kanji="猫" moras={['ね', 'こ']} altas={[true, false]} despues={false} significado="gato" /></div>
+          <div class="cara dorso" data-dorso aria-hidden="true"><strong>gato</strong><span lang="ja">ねこです。</span><small>Es un gato.</small></div>
+        </div></div>
+        <div class="mandos"><Fragment set:html={botonVoz(VOCES_PALABRA.map((q) => archivoVoz(q, 'ねこ')), 'Escuchar ねこ')} /><button type="button" class="tecla" data-voltear aria-pressed="false">Ver el significado</button></div>
+        <a href="/app/vocabulario/">Ver el vocabulario</a>
+      </article>
+      <article class="gramatica">
+        <div class="cuenta"><h3>Gramática por piezas</h3><p>Cada frase se desmonta y se explica en español.</p></div>
+        <div class="frase" role="group" aria-label="ルイスさんはせんせいです" lang="ja">{PIEZAS.map((p) => <button type="button" class={`p-${p.tipo}`} data-que={p.que} aria-pressed="false">{p.ja}</button>)}</div>
+        <p class="traduce"><Fragment set:html={botonVoz([archivoVoz('sara', 'ルイス-さん-は せんせい-です')], 'Escuchar ルイスさんはせんせいです')} />Luis es profesor.</p>
+        <p class="nota" data-nota-pieza role="status">{NOTA}</p>
+        <a href="/app/gramatica/">Ver la gramática</a>
+      </article>
+      <article class="memoria" data-memoria>
+        <div class="cuenta"><h3>Repaso a tu ritmo</h3><p>Lo que sabes tarda en volver. Lo que fallas vuelve mañana.</p></div>
+        <div class="linea" aria-hidden="true"><i data-ficha-repaso lang="ja">ねこ</i><ol><li>mañana</li><li>3 días</li><li>3 semanas</li><li>6 meses</li></ol></div>
+        <p class="nota" data-nota-repaso role="status">¿Te acuerdas de <span lang="ja">ねこ</span>? Contesta y mira cuándo vuelve.</p>
+        <div class="mandos"><button type="button" class="tecla" data-responde="si">La sé</button><button type="button" class="tecla" data-responde="no">No la sé</button></div>
+        <a href="/app/repaso/">Ver tu repaso</a>
+      </article>
+    </div>
+    <div class="tapa" aria-hidden="true"><span lang="ja">言道</span></div>
+  </div>
+  <p class="falta">Hoy está abierta la primera parada del camino. Las otras siete, los exámenes y la clasificación irán llegando.</p>
+</section>
+<script>import '../lib/bento';</script>
+<style>
+  .dentro { position: relative; z-index: 1; isolation: isolate; background: var(--c); --c: var(--gunjo); color: var(--blanco); padding: clamp(4rem, 10vh, 6.5rem) var(--margen) calc(clamp(3rem, 6vh, 4rem) + 132px); scroll-margin-top: 0; }
+  :global([data-tema='oscuro']) .dentro { --c: #0d4a52; }
+  /* El paño donde se apoya la caja, con las olas de un furoshiki */
+  .dentro::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--blanco); opacity: 0.08; mask: url('/fondos/olas.svg'); }
+  .dentro::after { content: ''; position: absolute; inset: auto 0 calc(100% - 2px); height: 132px; background: var(--c); mask: url('/fondos/nubes.svg') 300px 0 / 1600px 132px repeat-x; pointer-events: none; }
+  header { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem 3rem; align-items: end; margin-bottom: 2.4rem; }
+  h2 { font-size: clamp(2.1rem, 4vw, 4.1rem); } header p { max-width: 32rem; font-size: 1.15rem; font-weight: 700; }
+
+  /* La caja: laca negra por fuera, bermellón por dentro */
+  .mesa { position: relative; perspective: 110rem; perspective-origin: 50% 20%; }
+  .caja { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.85rem; padding: 0.85rem; border-radius: 1.4rem; background: var(--shu); border: 0.95rem solid var(--tinta); box-shadow: inset 0 0 0 0.18rem #8f1d0d, inset 0 0.7rem 0.6rem rgb(60 5 0 / 0.55), 0 -0.16rem 0 #4c4398, 0 0.55rem 0 #0b0724, 0 1.1rem 0 #0b0724, 0 1.3rem 0 #3a3180, 0 3rem 2.6rem -0.4rem rgb(11 7 36 / 0.7); }
+  article { --texto: var(--tinta); --texto-suave: #514c78; --marca: var(--gunjo); --realce: #fffdf6; position: relative; display: flex; flex-direction: column; gap: 1rem; min-width: 0; padding: 1.4rem 1.5rem 1.5rem; border-radius: 0.75rem; background: var(--fondo-hueco); color: var(--tinta); box-shadow: inset 0 0.75rem 0.7rem -0.35rem rgb(23 18 61 / 0.42), inset 0.35rem 0 0.5rem -0.25rem rgb(23 18 61 / 0.25), 0 0.2rem 0 #ff8a73; }
+  .lecciones { grid-column: span 7; --fondo-hueco: var(--asagi); } .kana { grid-column: span 5; --fondo-hueco: #fffdf6; } .palabra { grid-column: span 4; --fondo-hueco: var(--yamabuki); } .gramatica { grid-column: span 4; --fondo-hueco: #cfcaff; } .memoria { grid-column: span 4; --fondo-hueco: #ff9cc3; }
+  h3 { font: 400 clamp(1.25rem, 1.6vw, 1.6rem)/1.2 var(--moderna); } .cuenta p { margin-top: 0.4rem; line-height: 1.5; }
+  article a { align-self: start; margin-top: auto; color: inherit; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 0.25em; } article a:hover { text-decoration-thickness: 4px; }
+  .tecla { padding: 0.65rem 1.1rem 0.75rem; border: 0; border-radius: 0.65rem; background: var(--tinta); color: var(--blanco); font: 700 1rem/1.3 var(--cuerpo); box-shadow: 0 0.28rem 0 rgb(23 18 61 / 0.45); cursor: pointer; transition: translate 0.12s, box-shadow 0.12s; }
+  .tecla:hover { translate: 0 0.1rem; box-shadow: 0 0.18rem 0 rgb(23 18 61 / 0.45); } .tecla:active { translate: 0 0.24rem; box-shadow: none; }
+  .mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; } .nota { min-height: 3em; line-height: 1.5; font-weight: 700; }
+  @media (scripting: none) { .tecla, .memoria .nota, .gramatica .nota { display: none; } }
+
+  /* Lecciones: la escena ocupa el fondo del hueco y los actores se apoyan en su borde */
+  .lecciones { overflow: hidden; padding-bottom: 0; } .lecciones .cuenta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 1.5rem; } .lecciones h3 { grid-column: 1 / -1; } .lecciones .cuenta p { max-width: 34rem; margin: 0; } .lecciones .cuenta a { align-self: end; margin: 0; }
+  .escena { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 0 1rem; position: relative; } .escena figure { margin: 0; display: grid; justify-items: center; }
+  .escena figcaption { position: relative; z-index: 1; display: grid; justify-items: center; padding: 0.6rem 1.1rem 0.7rem; border-radius: 1.1rem; background: var(--blanco); box-shadow: 0 0.3rem 0 rgb(23 18 61 / 0.35); transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .escena figcaption::after { content: ''; position: absolute; top: calc(100% - 1px); left: calc(50% - 0.7rem); width: 1.4rem; height: 1rem; background: var(--blanco); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: none; }
+  .escena figcaption span { font-size: clamp(1.1rem, 1.5vw, 1.45rem); line-height: 1.4; } .escena b { display: inline-block; font-weight: inherit; } .escena small { font-size: 0.95rem; }
+  .actor { position: relative; width: min(100%, 15rem); aspect-ratio: 1; margin-bottom: -2.2rem; } .actor img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; } .actor .boca { opacity: 0; }
+  .sara .actor { scale: -1 1; }
+  .escena :global(.dice) figcaption { scale: 1.1; background: var(--yamabuki); } .escena :global(.dice) figcaption::after { background: var(--yamabuki); } .escena :global(.dice .boca) { animation: hablar 0.3s steps(1) infinite; } @keyframes hablar { 50% { opacity: 1; } }
+  .escena .tecla { position: absolute; z-index: 2; bottom: 1.3rem; left: 50%; translate: -50% 0; white-space: nowrap; } .escena .tecla:hover { translate: -50% 0.1rem; }
+
+  .kana { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15.5rem); grid-template-rows: auto 1fr auto; gap: 0.8rem 1.4rem; } .kana .cuenta { display: contents; } .kana h3, .kana .cuenta p, .kana .nota { grid-column: 1; } .kana h3 { grid-row: 1; } .kana .cuenta p { grid-row: 2; margin: 0; } .kana .nota { grid-row: 3; } .kana .tecla { grid-row: 4; grid-column: 1; justify-self: start; } .kana a { grid-row: 5; }
+  .hoja { grid-column: 2; grid-row: 1 / 6; align-self: center; aspect-ratio: 1; border-radius: 0.35rem; background: linear-gradient(#f3b3a8 0 0) center / 2px 100% no-repeat, linear-gradient(#f3b3a8 0 0) center / 100% 2px no-repeat, var(--blanco); box-shadow: 0 0 0 0.28rem var(--shu), 0 0.8rem 1.2rem rgb(23 18 61 / 0.35); }
+  .hoja svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; } .hoja :global(path) { fill: none; stroke: var(--tinta); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .hoja :global(.guia path) { stroke: #dcd8f3; } .hoja :global(.tinta .bien) { stroke: var(--gunjo); } .hoja :global(.dedo path) { stroke: var(--tsutsuji); } .hoja :global(.dedo .mal) { opacity: 0.35; } .hoja :global(.dedo .muestra) { stroke: var(--shu); }
+  .hoja :global(circle) { fill: var(--shu); animation: late 0.9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; } @keyframes late { to { scale: 1.5; } }
+
+  .naipe { flex: 1; min-height: 13rem; perspective: 50rem; cursor: pointer; } .giro { display: grid; height: 100%; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 1.3, 0.5, 1); } .naipe:global(.vuelta) .giro { transform: rotateY(180deg); }
+  .cara { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 1.6rem; padding: 1rem; border-radius: 0.8rem; background: #fffdf6; box-shadow: 0 0 0 0.18rem var(--tinta), 0 0.4rem 0 0.1rem var(--tinta); backface-visibility: hidden; } .cara :global(figure) { margin: 0; } .cara :global(figcaption) { display: none; }
+  .grande { font-size: clamp(4.5rem, 7vw, 6.5rem); line-height: 1.1; } .dorso { flex-direction: column; gap: 0.2rem; background: var(--gunjo); color: var(--blanco); transform: rotateY(180deg); } .dorso strong { font: 400 2.4rem/1.2 var(--moderna); } .dorso span { font-size: 1.5rem; }
+
+  .frase { display: flex; flex-wrap: wrap; gap: 0.3rem; } .frase button { flex: 0 0 auto; padding: 0.7rem 0.4rem 0.6rem; border: 0; border-bottom: 0.38rem solid var(--canto); border-radius: 0.5rem; background: var(--cara); color: var(--tinta); font: 600 clamp(1.2rem, 1.42vw, 1.55rem)/1.4 var(--estudio); cursor: pointer; transition: translate 0.25s cubic-bezier(0.3, 1.8, 0.5, 1); } .frase button:hover { translate: 0 -0.2rem; } .frase [aria-pressed='true'] { translate: 0 -0.6rem; box-shadow: 0 0.6rem 0.6rem rgb(23 18 61 / 0.3); outline: 3px solid var(--tinta); }
+  .p-tema { --cara: #d3f3ee; --canto: #0c8276; } .p-marca { --cara: #ffe9a8; --canto: #b98700; } .p-dato { --cara: #ffffff; --canto: #3b2fe0; } .p-cierre { --cara: #ffd9e7; --canto: #b32562; }
+  .traduce { display: flex; align-items: center; gap: 0.7rem; font-size: 1.1rem; font-weight: 700; } .gramatica .nota { min-height: 4.5em; }
+
+  /* Cuanto mejor la sabes, más a la derecha cae */
+  .linea { position: relative; margin-top: auto; padding-top: 4.4rem; } .linea ol { display: flex; justify-content: space-between; padding-top: 0.55rem; border-top: 0.4rem solid var(--tinta); font-size: 0.95rem; font-weight: 700; line-height: 1.3; } .linea li:nth-child(1) { width: 3.6rem; }
+  .linea i { position: absolute; left: calc((100% - 4.2rem) * var(--v, 0)); top: 0.6rem; width: 4.2rem; padding: 0.55rem 0; border-radius: 0.45rem; background: #fffdf6; box-shadow: 0 0 0 0.16rem var(--tinta), 0 0.35rem 0 0.1rem var(--tinta); text-align: center; font: 600 1.4rem/1.4 var(--estudio); transition: left 0.6s cubic-bezier(0.4, 1.3, 0.5, 1); }
+  .linea i::after { content: ''; position: absolute; top: calc(100% + 0.4rem); left: calc(50% - 0.5rem); border: 0.5rem solid transparent; border-bottom: 0; border-top-color: var(--tinta); }
+
+  .falta { margin-top: 4rem; max-width: 46rem; font-weight: 700; }
+
+  /* La tapa se levanta una vez, al llegar */
+  .tapa { display: none; position: absolute; inset: 0; z-index: 3; place-items: center; border-radius: 1.4rem; background: var(--tinta); box-shadow: inset 0 0.3rem 0 #4c4398, inset 0 0 0 1.2rem var(--tinta), inset 0 0 0 1.45rem #b98700, 0 0.9rem 0 #0b0724, 0 3rem 2.6rem rgb(11 7 36 / 0.6); color: var(--yamabuki); transform-origin: 50% 0; }
+  .tapa span { font: 400 clamp(6rem, 15vw, 14rem)/1 var(--moderna); }
+  @media (min-width: 52.01rem) { .mesa:global(.tapada) .tapa { display: grid; } .mesa:global(.abre) .tapa { display: grid; animation: destapar 1.15s cubic-bezier(0.55, 0, 0.3, 1) both; pointer-events: none; } }
+  @keyframes destapar { 25% { transform: translateY(-1.5rem) translateZ(5rem) rotateX(7deg); opacity: 1; } 80% { opacity: 1; } to { transform: translateY(-75%) translateZ(26rem) rotateX(62deg); opacity: 0; } }
+
+  @media (max-width: 80rem) and (min-width: 52.01rem) { .palabra, .gramatica { grid-column: span 6; } .memoria { grid-column: 1 / -1; } .lecciones, .kana { grid-column: 1 / -1; } }
+  @media (max-width: 52rem) {
+    header { grid-template-columns: minmax(0, 1fr); } .caja { grid-template-columns: minmax(0, 1fr); border-width: 0.55rem; padding: 0.55rem; gap: 0.55rem; margin-inline: -0.5rem; } article { grid-column: 1 / -1 !important; padding: 1.2rem 1rem 1.3rem; }
+    .lecciones { padding-bottom: 0; } .lecciones .cuenta { grid-template-columns: minmax(0, 1fr); } .escena { gap: 0.9rem 0.4rem; } .escena .tecla, .escena .tecla:hover { position: static; order: -1; grid-column: 1 / -1; justify-self: start; translate: none; } .escena figcaption { padding: 0.5rem 0.6rem 0.6rem; text-align: center; }
+    .kana { display: flex; } .kana .cuenta { display: block; } .kana .cuenta p { margin: 0.4rem 0 0.6rem; } .hoja { align-self: center; width: min(100% - 1rem, 17rem); margin-block: 0.3rem; } .kana .nota { min-height: 1.5em; } .kana .nota:empty { display: none; } .naipe { min-height: 11.5rem; }
+  }
+</style>

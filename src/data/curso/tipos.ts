@@ -10,7 +10,7 @@ export interface Linea extends Frase { quien: Quien }
 /** Cada momento del vídeo: lo que se ve y lo que dice la voz. `marca` es la pieza que salta. */
 export interface Plano { voz: string; ja?: string; es?: string; marca?: string; quien?: Quien; tacha?: boolean }
 /** `antes` marca lo que se repasa de lecciones anteriores. */
-interface Comun { porque: string; mide?: string[]; antes?: true }
+interface Comun { porque: string; mide?: string[]; antes?: true; /** Qué se demuestra al acertarlo. Sin esto, sale del tipo de ejercicio. */ modo?: 'ja' | 'es' }
 /** Un turno de una conversación: qué pasa, qué te dicen y qué puedes contestar. */
 export interface Turno { pasa?: string; ja?: string; es?: string; opciones: string[]; pista: string }
 export type Ejercicio =
@@ -21,7 +21,7 @@ export type Ejercicio =
   | ({ t: 'escribir'; es: string; ja: string } & Comun)
   | ({ t: 'armar'; es: string; ja: string; sobran: string[] } & Comun)
   | ({ t: 'charla'; pide: string; con: Quien; turnos: Turno[] } & Comun)
-  | ({ t: 'oir'; ja: string; opciones: string[] } & Comun);
+  | ({ t: 'oir'; ja: string; opciones: string[]; /** Quién lo dice. Sin esto, la voz de siempre. */ quien?: Quien } & Comun);
 /** Un punto de gramática: una idea, una frase desmontada, dos ejemplos, el error típico y una pregunta para la práctica. */
 export interface Punto {
   ancla: string; nombre: string; explica: string[]; ja: string; es: string;

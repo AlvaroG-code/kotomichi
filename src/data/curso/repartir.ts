@@ -31,7 +31,7 @@ function armar(ja: string, otras: string[]): Ejercicio {
   return { t: 'armar', es: may(cortoDe(ja)), ja, sobran, porque: `${ja} es «${palabraDe(ja)!.es}».`, mide: [ja] };
 }
 // Se parecen tanto que las dos podrían valer: nunca salen juntas en una pregunta de repaso
-const PARECIDAS = [['すみません', 'ごめんなさい'], ['ありがとう', 'ありがとうございます', 'どうも'], ['はじめまして', 'よろしく'], ['おはよう', 'おはようございます'], ['いいえ', 'ちがいます'], ['またね', 'さようなら'], ['かれ', 'ともだち'], ['がくせい', 'だいがくせい', 'こうこうせい'], ['はい', 'そう']];
+export const PARECIDAS = [['すみません', 'ごめんなさい'], ['ありがとう', 'ありがとうございます', 'どうも'], ['はじめまして', 'よろしく'], ['おはよう', 'おはようございます'], ['いいえ', 'ちがいます'], ['またね', 'さようなら'], ['かれ', 'ともだち'], ['がくせい', 'だいがくせい', 'こうこうせい'], ['はい', 'そう']];
 function distintas(ja: string, vistas: string[]): string[] {
   const p = palabraDe(ja)!, vale = vistas.filter((v) => v !== ja && !PARECIDAS.some((g) => g.includes(v) && g.includes(ja)));
   return [...vale.filter((v) => palabraDe(v)!.clase === p.clase), ...vale.filter((v) => palabraDe(v)!.clase !== p.clase)].slice(0, 2);

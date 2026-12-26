@@ -109,7 +109,7 @@ test('descargar los datos, salir y borrar la cuenta', async ({ page }) => {
   await page.getByLabel('Escribe BORRAR').fill('borrar');
   await page.getByRole('button', { name: 'Borrar mi cuenta' }).click();
   await expect(page.getByRole('status')).toContainText('se han borrado');
-  await expect(page.getByRole('heading', { name: 'Entrar o crear una cuenta' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Iniciar sesión o crear una cuenta' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('kotomichi:sesion'))).toBeNull();
   expect(errores).toEqual([]);
 });
@@ -120,7 +120,7 @@ for (const dentro of [false, true]) for (const colorScheme of ['light', 'dark'] 
     const { errores } = await simular(page, { dentro });
     for (const ruta of ['/app/cuenta/', '/privacidad/']) {
       await page.goto(ruta);
-      if (ruta === '/app/cuenta/') await expect(page.getByRole('heading', { name: dentro ? 'Tu perfil' : 'Entrar o crear una cuenta' })).toBeVisible();
+      if (ruta === '/app/cuenta/') await expect(page.getByRole('heading', { name: dentro ? 'Tu perfil' : 'Iniciar sesión o crear una cuenta' })).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
       for (const width of [1920, 1024, 390, 320]) {
@@ -140,28 +140,28 @@ test('llegar desde otra pestaña, sin recargar, también funciona', async ({ pag
 });
 
 for (const [ruta, zona] of [['/', ''], ['/app/perfil/', '.texto']] as const) {
-  test(`el botón Entrar de ${ruta} se ve, cabe y lleva a la cuenta`, async ({ page }) => {
+  test(`el botón Iniciar sesión de ${ruta} se ve, cabe y lleva a la cuenta`, async ({ page }) => {
     const { errores } = await simular(page, { dentro: false });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(ruta);
-    const boton = page.locator(`${zona} [data-entrar]`).filter({ visible: true });
+    const boton = page.locator(`${zona || '.lema'} [data-entrar]`);
     for (const width of [1920, 1060, 1024, 840, 390, 320]) {
       await page.setViewportSize({ width, height: 800 });
-      await expect(boton).toHaveText('Entrar');
+      await expect(boton).toHaveText('Iniciar sesión');
       await expect(boton).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `a ${width}`).toBe(0);
     }
     const { violations } = await new AxeBuilder({ page }).include(`${zona || '.lema'} [data-entrar]`).analyze();
     expect(violations.map((v) => v.id)).toEqual([]);
     await boton.click();
-    await expect(page.getByRole('heading', { name: 'Entrar o crear una cuenta' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Iniciar sesión o crear una cuenta' })).toBeVisible();
     expect(errores).toEqual([]);
   });
 }
 
 test('con la sesión abierta, el botón pone «Mi cuenta»', async ({ page }) => {
   await simular(page);
-  for (const [ruta, zona] of [['/', '.cabecera'], ['/app/perfil/', '.texto']]) { await page.goto(ruta); await expect(page.locator(`${zona} [data-entrar]`)).toHaveText('Mi cuenta'); }
+  for (const [ruta, zona] of [['/', '.cabecera'], ['/', '.lema'], ['/', '.salida'], ['/app/perfil/', '.texto']]) { await page.goto(ruta); await expect(page.locator(`${zona} [data-entrar]`)).toHaveText('Mi cuenta'); }
 });
 
 test('en un dispositivo nuevo, Inicio enseña la lección que toca según la cuenta', async ({ page }) => {
@@ -171,4 +171,20 @@ test('en un dispositivo nuevo, Inicio enseña la lección que toca según la cue
   await expect(page.locator('[data-hoy] [data-id]')).toHaveText('1.3');
   await expect(page.locator('[data-hoy] [data-toca]')).toHaveAttribute('href', /\/app\/leccion\/1-3\/$/);
   expect(errores).toEqual([]);
+});
+
+test('el repaso se envía respuesta a respuesta, y luego manda lo que diga la cuenta', async ({ page }) => {
+  const { pedido } = await simular(page), fila = { user_id: ID, tipo: 'kana', item: 'あ', estado: 1, dias_acierto: 1, fallos: 0, memoria: 2.31, proxima: '2027-01-10', actualizado: 'x' };
+  await page.clock.install({ time: new Date('2027-01-10T10:00:00') });
+  // Primero, una base de datos sin las columnas nuevas; al guardar, ya las tiene
+  let guardada = false;
+  await page.route('https://prueba.supabase.co/rest/v1/item_state**', (r) => (r.request().method() === 'OPTIONS' ? r.fallback() : r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: [guardada ? { ...fila, estado: 1, dias_acierto: 2, memoria: 7.77, proxima: '2027-01-13', ultimo: '2027-01-10', fallado: null, dificultad: 2.1, de_oido: true, del_espanol: false } : fila] })));
+  await page.goto('/app/repaso/');
+  await expect(page.locator('[data-cuantas]').first()).toHaveText('1');
+  await page.getByRole('button', { name: 'Empezar' }).click();
+  guardada = true;
+  await page.locator('[data-ejercicios] .tecla[data-valor="あ"]').click(); await page.getByRole('button', { name: 'Seguir' }).click();
+  await expect.poll(() => pedido.find((p) => p.que.endsWith('/guardar_avance'))?.datos).toEqual({ datos: { lecciones: [], items: [{ tipo: 'kana', item: 'あ', aciertos: 1, fallos: 0, dia: '2027-01-10', modo: 'oido' }] } });
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('kotomichi:progreso')!).items[0].memoria)).toBe(7.77);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kotomichi:pendiente')!).items)).toEqual([]);
 });

@@ -2,10 +2,10 @@
 /** Botón para entrar. Con la sesión abierta pone «Mi cuenta». Mientras las cuentas estén cerradas, no sale. */
 import { abiertas } from '../data/cuentas';
 ---
-{abiertas && <a class="boton entrar" href="/app/cuenta/" data-entrar>Entrar</a>}
+{abiertas && <a class="boton entrar" href="/app/cuenta/" data-entrar>Iniciar sesión</a>}
 <script>
   import { alEntrar } from '../lib/viaje';
-  alEntrar('[data-entrar]', (boton) => { try { if (localStorage.getItem('kotomichi:sesion')) boton.textContent = 'Mi cuenta'; } catch { /* sin almacén, se queda en Entrar */ } });
+  alEntrar('body:has([data-entrar])', (el) => { try { if (localStorage.getItem('kotomichi:sesion')) for (const b of el.querySelectorAll('[data-entrar]')) b.textContent = 'Mi cuenta'; } catch { /* sin almacén, se queda en Iniciar sesión */ } });
 </script>
 <style>
   .entrar { --marca: var(--yamabuki); --sobre-marca: var(--tinta); flex: none; white-space: nowrap; }

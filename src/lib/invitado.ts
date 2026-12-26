@@ -1,6 +1,7 @@
 /** Progreso de quien estudia sin cuenta. Vive solo en este navegador. Lo llenan las lecciones y la pestaña de kana. */
+import type { Medida } from './memoria';
 export interface Leccion { leccion: string; estado: 'empezada' | 'hecha'; mejor: number }
-export interface Repaso { tipo: 'kana' | 'kanji' | 'palabra' | 'gramatica'; item: string; estado: number; dias_acierto: number; fallos: number; memoria: number; proxima: string | null }
+export interface Repaso extends Medida { tipo: 'kana' | 'kanji' | 'palabra' | 'gramatica'; item: string }
 export interface Progreso { lecciones: Leccion[]; items: Repaso[] }
 const CLAVE = 'kotomichi:progreso', DE_CUENTA = 'kotomichi:de-cuenta';
 /** Este navegador empezó vacío con la cuenta abierta: todo lo que hay es de la cuenta y no hay nada que importar. */

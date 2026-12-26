@@ -2,6 +2,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { responder, sumar, type Medida, type Modo } from '../../src/lib/memoria';
 
 const SARA = '00000000-0000-4000-8000-00000000000a', KEN = '00000000-0000-4000-8000-00000000000b';
 let db: PGlite;
@@ -97,7 +98,7 @@ describe('progreso de invitado', () => {
 describe('avance de las lecciones', () => {
   const avance = (quien: string | null, datos: unknown) => como(quien, 'select public.guardar_avance($1)', [JSON.stringify(datos)]);
   const UNO = { lecciones: [{ leccion: '1.1', estado: 'hecha', mejor: 900 }], items: [{ tipo: 'kana', item: 'あ', aciertos: 3, fallos: 1 }, { tipo: 'kana', item: 'い', aciertos: 0, fallos: 2 }] };
-  it('guarda lo mío, sin pasar de «en curso», y nadie más lo ve', async () => {
+  it('lo que envía la web anterior vale, sin pasar de «en curso», y nadie más lo ve', async () => {
     await avance(SARA, UNO);
     await avance(SARA, { lecciones: [{ leccion: '1.1', estado: 'empezada', mejor: 10 }], items: [{ tipo: 'kana', item: 'あ', aciertos: 0, fallos: 1 }] });
     expect(await como(SARA, 'select leccion, estado, mejor from lesson_progress')).toEqual([{ leccion: '1.1', estado: 'hecha', mejor: 100 }]);
@@ -109,6 +110,41 @@ describe('avance de las lecciones', () => {
     await expect(avance(SARA, { lecciones: 'x', items: [] })).rejects.toThrow(/no válido/);
     await expect(avance(SARA, { lecciones: [{ leccion: '9.1', estado: 'hecha' }], items: [] })).rejects.toThrow(/check constraint/);
     await expect(avance(SARA, { lecciones: [], items: [{ tipo: 'puntos', item: 'x', aciertos: 1 }] })).rejects.toThrow(/check constraint/);
+  });
+});
+
+describe('repaso', () => {
+  const HOY = new Date().toISOString().slice(0, 10), DIA = (n: number) => sumar(HOY, n);
+  const enviar = (quien: string, items: unknown[]) => como(quien, 'select public.guardar_avance($1)', [JSON.stringify({ lecciones: [], items })]);
+  const COLUMNAS = 'estado, dias_acierto, fallos, memoria, dificultad, de_oido, del_espanol, proxima::text, ultimo::text, fallado::text';
+  it('la base de datos y el navegador hacen la misma cuenta', async () => {
+    // Azar repetible: cien historias distintas, con fallos, días saltados y varias respuestas en un día
+    let azar = 7; const suerte = () => (azar = (azar * 16807) % 2147483647) / 2147483647, items: unknown[] = [], espero = new Map<string, Medida>();
+    for (let n = 0; n < 60; n++) {
+      let m: Medida = { estado: 0, dias_acierto: 0, fallos: 0, memoria: 0, proxima: null, dificultad: 0, ultimo: null, fallado: null, de_oido: false, del_espanol: false }, dia = DIA(-58);
+      for (let i = 0; i < 8 && dia <= HOY; i++) {
+        const bien = suerte() > 0.25, modo = (['ja', 'oido', 'es'] as Modo[])[Math.floor(suerte() * 3)];
+        m = responder(m, { dia, bien, modo }); items.push({ tipo: 'palabra', item: `p${n}`, dia, modo, aciertos: bien ? 1 : 0, fallos: bien ? 0 : 1 });
+        dia = sumar(dia, Math.floor(suerte() * 14));
+      }
+      espero.set(`p${n}`, m);
+    }
+    for (let i = 0; i < items.length; i += 200) await enviar(SARA, items.slice(i, i + 200));
+    const filas = await como(SARA, `select item, ${COLUMNAS} from item_state`);
+    expect(filas).toHaveLength(60);
+    for (const { item, memoria, dificultad, ...resto } of filas) {
+      const { memoria: m, dificultad: d, ...e } = espero.get(item as string)!;
+      expect(resto, item as string).toEqual(e); expect(memoria as number).toBeCloseTo(m, 1); expect(dificultad as number).toBeCloseTo(d!, 1);
+    }
+    expect(new Set(filas.map((f) => f.estado)).size).toBeGreaterThan(2);
+  });
+  it('no se puede adelantar el calendario ni saltarse días en una sola vez', async () => {
+    await enviar(SARA, ['2099-01-01', '2099-02-01', '2099-03-01', '2099-04-01', '2099-05-01'].map((dia, i) => ({ tipo: 'palabra', item: 'ねこ', aciertos: 1, fallos: 0, dia, modo: i % 2 ? 'es' : 'oido' })));
+    const [f] = await como(SARA, `select ${COLUMNAS} from item_state`);
+    expect(f).toMatchObject({ estado: 1, dias_acierto: 1 }); expect((f.ultimo as string) <= DIA(1)).toBe(true);
+  });
+  it('nadie llama a la cuenta por su lado', async () => {
+    await expect(como(SARA, `select private.responder(null, current_date, true, 'es')`)).rejects.toThrow(/permission denied/);
   });
 });
 

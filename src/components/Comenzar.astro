@@ -1,0 +1,24 @@
+---
+/** Las dos entradas de la portada: empezar sin cuenta o iniciar sesión. Quien ya tiene lecciones hechas ve la que le toca. */
+import { idDe } from '../data/curso/repartir';
+import { SECCION1 } from '../data/curso/seccion1';
+import Entrar from './Entrar.astro';
+const orden = SECCION1.filter((l) => !l.extra).map((l) => [l.id, idDe(l)]);
+---
+<div class="comenzar"><a class="boton" href="/app/leccion/1-1/" data-comenzar={JSON.stringify(orden)}>Empezar por la parada 1</a><Entrar /></div>
+<script>
+  import { lecciones } from '../lib/progreso';
+  import { alEntrar } from '../lib/viaje';
+  alEntrar('main:has([data-comenzar])', (main) => {
+    const hechas = lecciones(); if (!hechas.size) return;
+    for (const a of main.querySelectorAll<HTMLAnchorElement>('[data-comenzar]')) {
+      const toca = (JSON.parse(a.dataset.comenzar!) as [string, string][]).find(([id]) => hechas.get(id)?.estado !== 'hecha');
+      a.textContent = toca ? `Seguir por la lección ${toca[0]}` : 'Repasar la parada 1';
+      a.href = toca ? a.href.replace(/[^/]+\/$/, `${toca[1]}/`) : a.href.replace(/leccion\/[^/]+\/$/, 'repaso/');
+    }
+  });
+</script>
+<style>
+  .comenzar { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .comenzar :global(.entrar) { --marca: var(--blanco); --sobre-marca: var(--tinta); }
+</style>

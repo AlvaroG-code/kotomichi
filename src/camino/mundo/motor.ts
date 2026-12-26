@@ -16,7 +16,7 @@ export interface Inicial {
   zonas: string[];
 }
 /** Cambia al redimensionar. Las cajas se miden desde la esquina del marco. */
-export interface Medidas { ancho: number; alto: number; alzada: number; largo: number; puntos: number; piezas: Caja[]; zonas: { y: number; h: number }[] }
+export interface Medidas { ancho: number; alto: number; alzada: number; largo: number; puntos: number; piezas: Caja[]; zonas: { y: number; h: number }[]; /** Una sección que tapa el cielo a media altura, como el bento de la portada: lo que va por debajo baja lo que mide. */ corte?: { y: number; h: number } }
 /** Cambia en cada cuadro. */
 export interface Cuadro {
   paso: number; quieto: boolean;

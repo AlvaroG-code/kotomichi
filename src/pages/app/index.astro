@@ -4,7 +4,7 @@ import App from '../../layouts/App.astro';
 import Fondo from '../../components/Fondo.astro';
 import { HOY, SALUDOS } from '../../data/hoy';
 import { secciones } from '../../data/secciones';
-const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra } = HOY, faltan = HOY.parada.total - HOY.parada.hechas;
+const [parada, siguiente] = secciones, { leccion, meta, racha, palabra } = HOY, faltan = HOY.parada.total - HOY.parada.hechas;
 ---
 <App titulo="Inicio" descripcion="Tu habitación en Kotomichi: qué toca hoy y cómo vas." lleno>
   <div class="hoy" data-hoy data-mundo data-momento="tarde" data-horas={JSON.stringify(SALUDOS.map((s) => [s.desde, s.momento]))}>
@@ -29,10 +29,10 @@ const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra }
       </header>
 
       <section class="plan tablilla flota" aria-labelledby="plan">
-        <p class="aviso"><b>Ejemplo</b> El repaso, la meta y la racha son inventados. La lección ya es la tuya.</p>
-        <h2 id="plan" data-repaso={repaso.minutos}>Hoy, {repaso.minutos + leccion.minutos} minutos</h2>
+        <p class="aviso"><b>Ejemplo</b> La meta y la racha son inventadas. El repaso, la lección y la palabra ya son de verdad.</p>
+        <h2 id="plan">Hoy, {leccion.minutos} minutos</h2>
         <ol>
-          <li><a href="/app/vocabulario/" data-gesto="repaso"><i>1</i><span><b>Repasar {repaso.tarjetas} tarjetas</b><small>Lo que hoy estás a punto de olvidar</small></span><em>{repaso.minutos} min</em></a></li>
+          <li><a href="/app/repaso/" data-gesto="repaso"><i>1</i><span><b data-repasar>El repaso del día</b><small data-repasar-dice>Lo que estás a punto de olvidar</small></span><em data-repasar-min></em></a></li>
           <li><a href="/app/leccion/1-1/" data-gesto="leccion" data-toca><i>2</i><span><b>Lección <span data-id>{leccion.numero}</span>, <span lang="ja" data-titulo>{leccion.titulo}</span></b><small data-logro>{leccion.logro}</small></span><em data-min>{leccion.minutos} min</em></a></li>
         </ol>
         <div class="tramo">
@@ -56,7 +56,7 @@ const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra }
           <g data-hilo="meta"><path d="M11 45C11 51 16 53.500 23 53.500" /><circle cx="23" cy="53.500" r="1" /></g>
         </svg>
         <ul>
-          <li class="palabra"><a class="nota tablilla" href="/app/vocabulario/" data-gesto="palabra"><small>Palabra del día</small><b><span lang="ja">{palabra.lectura}</span> {palabra.significado}</b></a></li>
+          <li class="palabra"><a class="nota tablilla" href="/app/vocabulario/" data-gesto="palabra"><small>Palabra del día</small><b><span lang="ja" data-palabra>{palabra.lectura}</span> <span data-significa>{palabra.significado}</span></b></a></li>
           <li class="racha"><a class="nota tablilla" href="/app/perfil/" data-gesto="racha"><small>Racha</small><b>{racha} días<span class="largo"> seguidos</span></b><small>El bonsái crece contigo</small></a></li>
           <li class="meta"><button class="nota tablilla" type="button" data-gesto="meta" data-llevas={meta.llevas} data-total={meta.total} aria-pressed="false"><small>Meta de hoy</small><b><span data-min>{meta.llevas}</span> de {meta.total} min</b><u style={`--v:${meta.llevas / meta.total}`}></u><small data-pista>Toca para completarla</small></button></li>
         </ul>
@@ -69,7 +69,11 @@ const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra }
   import '../../camino/inicio';
   import { SECCION1, TEMAS1 } from '../../data/curso/seccion1';
   import { limpio } from '../../lib/japones';
-  import { bajar, lecciones } from '../../lib/progreso';
+  import { cortoDe } from '../../data/curso/palabras';
+  import { leerInvitado } from '../../lib/invitado';
+  import { distancia } from '../../lib/memoria';
+  import { bajar, hoy, lecciones } from '../../lib/progreso';
+  import { empezado, minutosDe, TANDA, tocan } from '../../lib/repaso';
   import { alEntrar } from '../../lib/viaje';
   // La lección que toca, según lo guardado en este navegador y, si hay cuenta, también en ella
   alEntrar('[data-hoy]', (el, vida) => {
@@ -78,7 +82,15 @@ const [parada, siguiente] = secciones, { repaso, leccion, meta, racha, palabra }
       const hechas = lecciones(), van = SECCION1.filter((l) => hechas.get(l.id)?.estado === 'hecha').length, l = SECCION1.find((x) => hechas.get(x.id)?.estado !== 'hecha') ?? SECCION1[0];
       $('[data-toca]').setAttribute('href', $('[data-toca]').getAttribute('href')!.replace(/1-\d+/, l.id.replace('.', '-')));
       $('[data-id]').textContent = l.id; $('[data-titulo]').textContent = limpio(l.titulo); $('[data-logro]').textContent = l.nombre; $('[data-toca] [data-min]').textContent = `${l.minutos} min`;
-      $('#plan').textContent = `Hoy, ${Number($('#plan').dataset.repaso) + l.minutos} minutos`;
+      // El repaso de verdad: lo que toca hoy o, si no hay nada, cuándo vuelve
+      const dia = hoy(), { items } = leerInvitado(), tarjetas = tocan(items, dia).length, ahora = Math.min(TANDA, tarjetas), mias = items.filter(empezado), vuelve = mias.map((r) => r.proxima ?? dia).filter((d) => d > dia).sort()[0], faltan = vuelve ? distancia(dia, vuelve) : 0;
+      $('[data-repasar]').textContent = tarjetas ? `Repasar ${tarjetas === 1 ? '1 tarjeta' : `${ahora} tarjetas`}` : mias.length ? 'Hoy no toca repasar' : 'El repaso empieza mañana';
+      $('[data-repasar-dice]').textContent = tarjetas > ahora ? `Hay ${tarjetas}. Van de ${TANDA} en ${TANDA}` : tarjetas ? 'Lo que estás a punto de olvidar' : mias.length ? `${mias.filter((r) => r.proxima === vuelve).length} para ${faltan === 1 ? 'mañana' : `dentro de ${faltan} días`}` : 'Volverá lo que aprendas hoy';
+      $('[data-repasar-min]').textContent = tarjetas ? `${minutosDe(ahora)} min` : '';
+      const minutos = (tarjetas ? minutosDe(ahora) : 0) + l.minutos; $('#plan').textContent = `Hoy, ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}`;
+      // Cada día, una palabra de las que ya se han visto
+      const vistas = SECCION1.filter((x) => hechas.get(x.id)?.estado === 'hecha').flatMap((x) => x.palabras), palabra = vistas[distancia('2026-01-01', dia) % (vistas.length || 1)];
+      if (palabra) { $('[data-palabra]').textContent = palabra; $('[data-significa]').textContent = cortoDe(palabra); const a = $('.palabra a'); a.setAttribute('href', `${a.getAttribute('href')!.split('#')[0]}#${palabra}`); }
       // Las losas son los temas de la parada, no las lecciones: son menos y se entiende mejor cuánto falta
       const temas = TEMAS1.map((x) => SECCION1.filter((y) => y.tema === x.id)), listo = (x: typeof SECCION1) => x.every((y) => hechas.get(y.id)?.estado === 'hecha'), estos = temas.filter(listo).length;
       const quedan = temas[l.tema - 1].filter((y) => hechas.get(y.id)?.estado !== 'hecha').length;

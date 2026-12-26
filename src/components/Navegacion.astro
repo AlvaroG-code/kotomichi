@@ -2,8 +2,8 @@
 /** Lista de pestañas. La usan el lateral de la aplicación y el cajón de la portada. */
 import { abiertas } from '../data/cuentas';
 import { menu } from '../data/menu';
-// Las paradas son parte del camino
-const actual = Astro.url.pathname.replace(/\/?$/, '/').replace(/\/app\/parada\/.*/, '/app/camino/');
+// Las paradas son parte del camino, y el repaso va con el vocabulario
+const actual = Astro.url.pathname.replace(/\/?$/, '/').replace(/\/app\/parada\/.*/, '/app/camino/').replace(/\/app\/repaso\/$/, '/app/vocabulario/');
 const enlaces = [...menu, ...(abiertas ? [{ ruta: '/app/cuenta/', nombre: 'Mi cuenta', icono: '鍵' }] : []), { ruta: '/app/ajustes/', nombre: 'Ajustes', icono: '調' }];
 ---
 <nav aria-label="Principal">

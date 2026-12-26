@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator } from '@playwright/test';
 
-const paginas = ['/', '/creditos/', '/no-existe/', '/app/', '/app/camino/', '/app/kana/', '/app/kanji/', '/app/vocabulario/', '/app/clasificacion/', '/app/perfil/', '/app/ajustes/', '/app/cuenta/', '/privacidad/', '/app/parada/encuentros/', '/app/gramatica/', '/app/leccion/1-1/', '/app/leccion/1-10/', '/app/leccion/1-extra-1/'];
+const paginas = ['/', '/creditos/', '/no-existe/', '/app/', '/app/camino/', '/app/kana/', '/app/kanji/', '/app/vocabulario/', '/app/repaso/', '/app/clasificacion/', '/app/perfil/', '/app/ajustes/', '/app/cuenta/', '/privacidad/', '/app/parada/encuentros/', '/app/gramatica/', '/app/leccion/1-1/', '/app/leccion/1-10/', '/app/leccion/1-extra-1/'];
 
 for (const ruta of paginas) {
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -193,12 +193,6 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     await expect(page.locator('.telon')).toBeHidden({ timeout: 12000 });
     await page.getByRole('radio', { name: /^山/ }).check({ force: true });
     await expect(page.getByRole('heading', { name: 'Montaña' })).toBeVisible();
-    await page.goto('/app/vocabulario/');
-    await expect(page.locator('.telon')).toBeHidden({ timeout: 12000 });
-    await page.getByRole('radio', { name: /estudiante/ }).check({ force: true });
-    await pulsar(page.getByRole('button', { name: 'Ver el significado' }));
-    await expect(page.locator('.naipe[data-pos="0"]')).toHaveClass(/vuelta/);
-    await expect(page.locator('.naipe[data-pos="0"] h2')).toHaveText('estudiante');
     await page.goto('/app/clasificacion/');
     await expect(page.locator('.telon')).toBeHidden({ timeout: 12000 });
     await pulsar(page.getByText('En total', { exact: true }));
@@ -215,13 +209,12 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
 }
 
 test('las pestañas se mueven solas y paran al tocarlas', async ({ page }) => {
-  await page.goto('/app/vocabulario/');
-  const lado = page.locator('.girar');
-  await expect(lado).toHaveAttribute('aria-pressed', 'true', { timeout: 12000 });
-  await pulsar(page.getByText('estudiante', { exact: true }).last());
-  // «habla» va y viene con la voz: no dice qué carta está delante
-  const cual = async () => (await page.locator('.naipe[data-pos="0"]').getAttribute('class'))!.replace(/ ?\bhabla\b/, ''), quedo = await cual();
-  await page.waitForTimeout(3200);
+  await page.goto('/app/kanji/');
+  const cual = () => page.locator('[name=kanji]:checked').getAttribute('value'), primero = await cual();
+  await expect.poll(cual, { timeout: 15000 }).not.toBe(primero);
+  await page.getByRole('radio', { name: /^山/ }).check({ force: true });
+  const quedo = await cual();
+  await page.waitForTimeout(5500);
   expect(await cual()).toBe(quedo);
 });
 
@@ -395,7 +388,7 @@ for (const [nombre, width, height] of [['ordenador', 1440, 900], ['móvil', 428,
     await page.setViewportSize({ width, height });
     await page.goto('/');
     const barra = page.locator('.cabecera');
-    for (const id of ['camino', 'palabras', 'espanol']) {
+    for (const id of ['dentro', 'camino', 'palabras', 'espanol']) {
       await page.evaluate((id) => { document.documentElement.style.scrollBehavior = 'auto'; location.hash = id; }, id);
       await expect.poll(() => barra.evaluate((b) => Math.round(b.getBoundingClientRect().top))).toBe(0);
       if (width > 832) await expect(barra.locator(`a[href$="#${id}"]`)).toHaveAttribute('aria-current', 'location');

@@ -1,6 +1,7 @@
 /** El teatrillo de la lección: pasa las láminas, mueve a los personajes, lleva el vídeo y guarda el progreso. */
 import type { Ejercicio, Quien } from '../data/curso/tipos';
 import { golpes, piezas } from './japones';
+import { sabidos } from './pintar';
 import { practicar } from './practica';
 import { anotar, avanzar, bajar, kanaSabidos, lecciones, subir } from './progreso';
 import { sonar } from './sonido';
@@ -10,8 +11,6 @@ import { archivoKana, callar, decir as decirVoz, decirSolo } from './voz';
 import './voz-boton';
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
-/** Esconde la lectura de los kana que ya se saben. Al tocar una frase se vuelve a ver. */
-export function sabidos(el: HTMLElement, cuales: Set<string>) { for (const r of el.querySelectorAll<HTMLElement>('ruby[data-k]')) r.classList.toggle('sabida', cuales.has(r.dataset.k!)); }
 
 interface Paso { entra?: () => void; sale?: () => void; /** Devuelve `true` si aún quedaba algo por ver en esta lámina. */ sigue?: () => boolean; vuelve?: () => boolean; boton?: string }
 
@@ -143,7 +142,7 @@ alEntrar('[data-leccion]', (el, vida) => {
         entra() {
           acabada = false;
           p = practicar(lamina, lista, {
-            medir: (item, bien) => anotar([...item].length === 1 && el.dataset.kana!.includes(item) || /^[ぁ-ん]$/.test(item) ? 'kana' : 'palabra', item, bien),
+            medir: (item, bien, modo) => anotar([...item].length === 1 && el.dataset.kana!.includes(item) || /^[ぁ-ん]$/.test(item) ? 'kana' : 'palabra', item, bien, modo),
             boton: (t, si) => boton(t, si),
             pinta: () => sabidos(lamina, saben),
             avance: (n, de) => { (losas[actual] as HTMLElement).style.setProperty('--parte', String(n / de)); },

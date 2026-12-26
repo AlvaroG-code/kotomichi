@@ -108,10 +108,10 @@ export async function montar(cual: Cual, marco: HTMLElement, vida: AbortSignal) 
   const medir = () => {
     const base = marco.getBoundingClientRect(), ancho = marco.clientWidth, alto = regla.offsetHeight;
     if (!ancho || !alto || terminado) return;
-    const cajas = piezas.map((p) => { const r = p.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; }), bordes = zonas.map((z) => z.getBoundingClientRect().top - base.top);
+    const cajas = piezas.map((p) => { const r = p.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; }), bordes = zonas.map((z) => z.getBoundingClientRect().top - base.top), medio = marco.querySelector<HTMLElement>(':scope > .dentro'), corte = medio ? { y: medio.offsetTop, h: medio.offsetHeight } : undefined;
     medidas = {
       ancho, alto, largo: base.height, puntos: devicePixelRatio, alzada: Math.min(Math.max(1, Math.round(base.height)), Math.round(alto * (1 + 2 * SOBRA))),
-      piezas: cajas, zonas: bordes.map((y, i) => ({ y, h: (bordes[i + 1] ?? base.height) - y })),
+      piezas: cajas, zonas: bordes.map((y, i) => ({ y, h: (bordes[i + 1] ?? base.height) - y - (i ? 0 : corte?.h ?? 0) })), corte,
     };
     const nueva = JSON.stringify(medidas);
     if (nueva === huella) return;

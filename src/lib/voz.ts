@@ -39,6 +39,7 @@ export function vozEjercicio(e: Ejercicio) {
   if (e.t === 'completar') return vozTexto(e.ja.replace('＿', e.opciones[0]), e.es);
   if (e.t === 'elegir') return vozTexto(e.ja ?? e.opciones[0]);
   if (e.t === 'parejas' || e.t === 'charla') return undefined;
+  if (e.t === 'oir' && e.quien) return archivoVoz(e.quien, e.ja);
   return vozTexto(e.ja, 'es' in e ? e.es : undefined);
 }
 

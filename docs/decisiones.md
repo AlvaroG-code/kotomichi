@@ -167,3 +167,19 @@
 | Guardar en la cuenta | Función `guardar_avance`: no da puntos y no sube de «en curso». Sin ella, el avance se queda en el navegador hasta poder enviarlo | Hecho. Álvaro lo ha probado con su cuenta en el ordenador y en el iPhone |
 | Revisión nativa | El japonés no lo ha revisado una persona nativa. Álvaro prefiere que la web no lo anuncie; se apunta aquí | Pendiente |
 | Acentos con una sola fuente | さかな, こんにちは, こんばんは, どういたしまして, ごめんなさい, いいえ, よろしく, まだまだ, エンジニア y los países スペイン, メキシコ, アルゼンチン, コロンビア y ペルー. El resto coincide en Kanjium y Wiktionary | Mirarlos antes de grabar |
+
+## Entrega 5: vocabulario, repaso y portada (26 de diciembre de 2026)
+
+Primero se dejó en local y después Álvaro pidió publicarlo el mismo día.
+
+| Tema | Decisión | Estado |
+|---|---|---|
+| Cuentas del repaso | Fórmulas de FSRS 6 escritas en `src/lib/memoria.ts`, sin añadir ninguna dependencia. La misma cuenta está en el servidor y se comprueba que coinciden | Hecho |
+| Plazos | Como mucho 1 día la primera vez, 3 la segunda, 7 hasta «casi aprendida», 21 hasta «aprendida» y 180 después | Hecho |
+| Estados | «Casi aprendida» pide 3 días y oído. «Aprendida» pide 5 días, oído y recordarla desde el español. Al fallar baja uno como mucho | Hecho |
+| Repaso | Página `/app/repaso/`, en tandas de 15. Un tansu (cómoda) guarda cada tarjeta en el cajón del día en que vuelve | Hecho |
+| Vocabulario e Inicio | Ya usan el avance de verdad. En Inicio, la meta y la racha siguen siendo un ejemplo | Hecho |
+| Base de datos | `supabase/migrations/20261228000000_repaso.sql`. Sin aplicarla, la web funciona, pero los plazos del repaso se quedan en cada navegador. Al aplicarla no se pierde nada de lo guardado | Falta que Álvaro la aplique |
+| Portada | Enseña lo que ofrece la web en un bento con cinco muestras que se usan ahí mismo, y dice qué falta. Idea de Álvaro | Hecho |
+| Entradas | Dos botones, al principio y al final: «Empezar por la parada 1», sin cuenta, e «Iniciar sesión». Quien ya ha empezado ve «Seguir por la lección…» | Hecho |
+| Ver mañana hoy | Solo en local: `?dias=1` en la dirección enseña la web como si fuera mañana y `?dias=0` vuelve a hoy | Hecho |

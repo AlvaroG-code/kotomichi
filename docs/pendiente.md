@@ -24,3 +24,7 @@ La web ya avisa de que llegará próximamente. Se hará cuando el de N5 esté co
 ## Estética de las lecciones
 
 Los personajes ilustrados se quedan de momento. Ideas para cuando toque: combinar escenas con personas (saludar, presentarse) con otras contadas solo con el escenario en 3D (la calle, el té, el mapa), y siluetas de tinta sin cara. Hay un borrador de las siluetas en `borradores/`, que no se sube.
+
+## Vocabulario
+
+La nota personal en cada ficha y el contador de cada palabra estaban en el plan y no se han hecho en la entrega 5.

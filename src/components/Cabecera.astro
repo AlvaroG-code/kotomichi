@@ -5,7 +5,7 @@ import Entrar from './Entrar.astro';
 import Logo from './Logo.astro';
 interface Props { /** En la portada los enlaces bajan por la propia página. */ portada?: boolean }
 const { portada = false } = Astro.props;
-const enlaces = [['camino', '道', 'El camino'], ['palabras', '学', 'Cómo se aprende'], ['espanol', '西', 'Desde el español']];
+const enlaces = [['dentro', '中', 'Qué ofrece'], ['camino', '道', 'El camino'], ['palabras', '学', 'Cómo se aprende'], ['espanol', '西', 'Desde el español']];
 ---
 <header class="cabecera">
   <div class="principio"><Cajon /><a class="marca" href="/" aria-label="Kotomichi, portada"><Logo /></a></div>
@@ -42,7 +42,7 @@ const enlaces = [['camino', '道', 'El camino'], ['palabras', '学', 'Cómo se a
   nav [aria-current] { background: var(--yamabuki); color: var(--tinta); box-shadow: 0 0.22rem 0 #a87c00; } nav [aria-current]:hover { background: var(--yamabuki); } nav [aria-current] span { color: inherit; }
   .cabecera :global(.entrar) { padding: 0.5rem 1.1rem 0.55rem; font-size: 0.95rem; box-shadow: 0 0.22rem 0 #a87c00; }
   .cabecera :focus-visible { outline-color: var(--blanco); }
-  /* Con menos ancho no cabe todo: en la portada, el botón pasa junto a «Empezar el camino» */
+  /* Con menos ancho no cabe todo: en la portada ya está junto a «Empezar por la parada 1» */
   @media (max-width: 66rem) { .cabecera :global(.entrar) { display: none; } }
   @media (max-width: 52rem) { nav { display: none; } }
   @media (max-width: 22rem) { .principio { gap: 0.8rem; } }

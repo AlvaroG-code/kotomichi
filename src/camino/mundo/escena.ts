@@ -140,10 +140,10 @@ export const crearMundo: Crear = async (canvas, avisar) => {
     }
     const altos = new Map(zonas.map((z, i) => [z, m.zonas[i]]));
     for (const a of adornos) {
-      const { y: arriba, h: mide } = altos.get(a.zona)!, lejania = (DISTANCIA - a.z) / DISTANCIA;
+      const { y: arriba, h: mide } = altos.get(a.zona)!, lejania = (DISTANCIA - a.z) / DISTANCIA, sinCorte = arriba + mide * a.y, y = m.corte && sinCorte > m.corte.y ? sinCorte + m.corte.h : sinCorte;
       // En ventanas estrechas los adornos encogen para no tapar las islas
       const talla = a.tam * Math.min(1, Math.max(0.55, ancho / 1440));
-      a.base.set(a.x * (ancho / 2) * k * lejania, -(arriba + mide * a.y) * k, a.z);
+      a.base.set(a.x * (ancho / 2) * k * lejania, -y * k, a.z);
       a.raiz.scale.setScalar((a.talla = talla * k * lejania));
     }
     trazarCamino();
@@ -158,7 +158,7 @@ export const crearMundo: Crear = async (canvas, avisar) => {
     (portada ? [portada, ...paradas] : paradas).forEach((a, i, todas) => {
       const b = todas[i + 1];
       // En pantallas estrechas el primer tramo pisaría el título
-      if (!b || (a.id === 'portada' && ancho < 832)) return;
+      if (!b || (a.id === 'portada' && (ancho < 832 || medidas?.corte))) return;
       const ra = (a.ancho * k) / 2, rb = (b.ancho * k) / 2, y0 = a.y - ra * 0.35, y1 = b.y + rb * (b.id === 'el-paso' ? 1.4 : 0.7), ym = a.id === 'portada' ? y1 + (y0 - y1) * 0.2 : (y0 + y1) / 2 - (y0 - y1) * 0.08, dx = b.x - a.x;
       const curva = new THREE.CatmullRomCurve3([
         new THREE.Vector3(a.x, y0, -1.5), new THREE.Vector3(a.x + dx * 0.05, ym + (y0 - ym) * 0.4, -1), new THREE.Vector3(a.x + dx * 0.24, ym, -0.4),

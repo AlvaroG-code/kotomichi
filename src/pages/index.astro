@@ -4,7 +4,9 @@ import Logo from '../components/Logo.astro';
 import Mundo from '../camino/Mundo.astro';
 import Altura from '../components/Altura.astro';
 import Cabecera from '../components/Cabecera.astro';
-import Entrar from '../components/Entrar.astro';
+import Bento from '../components/Bento.astro';
+import Comenzar from '../components/Comenzar.astro';
+import { SECCION1 } from '../data/curso/seccion1';
 ---
 <Base
   titulo="Kotomichi: aprende japonés desde cero hasta el N5, en español"
@@ -18,7 +20,7 @@ import Entrar from '../components/Entrar.astro';
           <div class="lema">
             <h1>Aprende japonés desde cero, un paso detrás de otro</h1>
             <p>Este camino es el curso de japonés de nivel N5, el primero de los cinco niveles, con cada cosa explicada en español. El de N4 llegará próximamente.</p>
-            <div class="acciones"><a class="boton" href="#camino">Empezar el camino</a><Entrar /></div>
+            <Comenzar />
           </div>
           <div class="escenario">
             <div class="sol" aria-hidden="true"></div>
@@ -28,6 +30,7 @@ import Entrar from '../components/Entrar.astro';
           </div>
         </div>
       </Fragment>
+      <Bento slot="dentro" />
       <Fragment slot="titulo">
         <h2 id="t-camino">Ocho paradas hasta el N5</h2>
         <p>Cada una acaba con una misión y un examen. Si ya te la sabes, puedes examinarte directamente.</p>
@@ -79,6 +82,14 @@ import Entrar from '../components/Entrar.astro';
     </section>
     </div>
 
+    <section class="salida" aria-labelledby="t-salida">
+      <div>
+        <h2 id="t-salida">Tu primer saludo, en {SECCION1[0].minutos} minutos</h2>
+        <p>Es lo que dura la primera lección, y no necesitas cuenta. Si inicias sesión, tu avance se guarda y puedes seguir desde el móvil o el ordenador.</p>
+        <Comenzar />
+      </div>
+      <img src="/actores/sara-saluda.webp" width="720" height="720" alt="" loading="lazy" />
+    </section>
   </main>
 
   <footer class="trama">
@@ -94,10 +105,8 @@ import Entrar from '../components/Entrar.astro';
 <style>
   .inicio { height: 100%; padding: calc(var(--alto-barra) + 0.8rem) var(--margen) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); gap: 0; align-items: center; }
   .lema { padding-bottom: 3rem; --marca: var(--texto-cielo); --sobre-marca: var(--dia); }
+  :global([data-tema='oscuro']) .lema { --marca: var(--yamabuki); --sobre-marca: var(--tinta); }
   h1 { font-size: clamp(2.5rem, 4.7vw, 5.3rem); line-height: 1.06; letter-spacing: -0.02em; text-wrap: wrap; }
-  .acciones { display: flex; flex-wrap: wrap; gap: 0.9rem; }
-  .acciones :global(.entrar) { --marca: var(--blanco); --sobre-marca: var(--tinta); }
-  @media (min-width: 66.01rem) { .acciones :global(.entrar) { display: none; } }
   .lema p { font-size: clamp(1.1rem, 1.4vw, 1.4rem); font-weight: 700; margin: 1.6rem 0 2rem; max-width: 30rem; }
   .escenario { position: relative; justify-self: center; width: min(100%, calc(max(46rem, 100svh) - 6.5rem)); }
   .sol { position: absolute; z-index: -2; inset: 6% 12% 18%; aspect-ratio: 1; border-radius: 50%; background: var(--shu); }
@@ -152,7 +161,7 @@ import Entrar from '../components/Entrar.astro';
 
   :global([data-tema='oscuro']) .espanol > h2 { color: var(--blanco); }
   :global([data-tema='oscuro']) .espanol { background: var(--tinta); }
-  .espanol { background: var(--blanco); color: var(--tinta); --texto: var(--tinta); --marca: var(--gunjo); --realce: var(--asagi); padding: clamp(4rem, 11vh, 7rem) var(--margen); }
+  .espanol { background: var(--blanco); color: var(--tinta); --texto: var(--tinta); --marca: var(--gunjo); --realce: var(--asagi); padding: clamp(4rem, 11vh, 7rem) var(--margen) calc(clamp(4rem, 11vh, 7rem) + 7rem); }
   /* Viñetas de manga: el hueco entre ellas va en diagonal */
   /* El borde recortado no admite sombra propia: el grosor sale del contenedor */
   .vinetas { filter: drop-shadow(0 0.55rem 0 var(--tinta)) drop-shadow(0 1.3rem 1.1rem rgb(23 18 61 / 0.3)); }
@@ -196,12 +205,19 @@ import Entrar from '../components/Entrar.astro';
   .texto { position: relative; background: var(--blanco); padding: 1.2rem 1.4rem 1.3rem; border-radius: 0.8rem; box-shadow: 0 0.12rem 0 #aaa2e0, 0 0.24rem 0 #aaa2e0, 0 0.36rem 0 #aaa2e0, 0 0.48rem 0 #aaa2e0, 0 1.2rem 1.4rem -0.2rem rgb(23 18 61 / 0.42); }
   h3 { font-size: clamp(1.25rem, 1.7vw, 1.7rem); margin-bottom: 0.4rem; }
 
+  /* Despedida: la misma pareja de botones del principio */
+  .salida { position: relative; background: var(--c); --c: var(--yamabuki); color: var(--tinta); --marca: var(--tinta); --sobre-marca: var(--blanco); padding: clamp(3rem, 8vh, 5rem) var(--margen) 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem 4rem; align-items: center; }
+  .salida::before { content: ''; position: absolute; inset: auto 0 calc(100% - 2px); height: 132px; background: var(--c); mask: url('/fondos/nubes.svg') 1100px 0 / 1600px 132px repeat-x; pointer-events: none; }
+  :global([data-tema='oscuro']) .salida { --c: #a1273f; color: var(--blanco); --marca: var(--yamabuki); --sobre-marca: var(--tinta); }
+  .salida > div { padding-bottom: clamp(3rem, 8vh, 5rem); } .salida h2 + p { max-width: 34rem; margin-bottom: 1.8rem; } .salida img { align-self: end; justify-self: center; display: block; width: min(100%, 27rem); height: auto; }
+
   footer { background: var(--tinta); color: var(--blanco); --marca: var(--blanco); --logo-claro: var(--tinta); display: flex; flex-wrap: wrap; gap: 1rem 3rem; align-items: center; justify-content: space-between; padding: 2.4rem var(--margen); }
   footer a { color: var(--yamabuki); }
 
   @media (max-width: 52rem) {
     .inicio { grid-template-columns: minmax(0, 1fr); align-content: start; }
     .lema { padding-block: 1.5rem 0; }
+    .salida { grid-template-columns: minmax(0, 1fr); } .salida > div { padding-bottom: 0; } .salida img { width: min(80%, 19rem); }
     .palabras, .vinetas, .ancha { grid-template-columns: minmax(0, 1fr); }
     .muestra { grid-template-columns: repeat(3, minmax(0, 1fr)); } .muestra label { padding: 0.6rem; font-size: 0.95rem; line-height: 1.3; }
     article, .ancha, .amarilla, .turquesa { clip-path: none; margin: 0; padding: 1.5rem 1rem; }

@@ -49,39 +49,6 @@ alEntrar('[data-ejemplo]', (panel, vida) => {
       let i = 0, primera = true;
       pasear(() => { if (primera) { primera = false; return 2600; } i = (i + 1) % fichas.length; ver(i); return 3000 + fichas[i].querySelectorAll('.trazo').length * 680; });
     },
-    vocabulario() {
-      const naipes = $$('.naipe'), radios = $$<HTMLInputElement>('[name=palabra]'), girar = $<HTMLButtonElement>('.girar');
-      let actual = 0, habla = 0;
-      const lado = (dorso: boolean) => { naipes[actual].classList.toggle('vuelta', dorso); girar.setAttribute('aria-pressed', String(dorso)); girar.textContent = dorso ? 'Ver la palabra' : 'Ver el significado'; };
-      const decir = async () => {
-        if (quieto()) return;
-        const mio = ++habla, n = naipes[actual], bola = n.querySelector<SVGElement>('.voz')!;
-        n.classList.add('habla');
-        for (const m of n.querySelectorAll<SVGElement>('[data-m]')) {
-          m.classList.add('suena'); bola.style.transform = `translate(${m.dataset.x}px, ${m.dataset.y}px)`;
-          await new Promise((r) => setTimeout(r, 330));
-          m.classList.remove('suena');
-          if (mio !== habla) break;
-        }
-        n.classList.remove('habla');
-      };
-      const poner = (i: number) => {
-        if (i === actual) return;
-        const sale = naipes[actual];
-        sale.classList.remove('vuelta');
-        if (!quieto()) { sale.classList.add('sale'); sale.addEventListener('animationend', () => sale.classList.remove('sale'), { once: true }); }
-        actual = i; radios[i].checked = true; lado(false);
-        naipes.forEach((n, j) => { const p = (j - i + naipes.length) % naipes.length; n.dataset.pos = String(p); n.style.setProperty('--p', String(p)); n.inert = p > 0; });
-        setTimeout(decir, 420);
-      };
-      entrar($('.lista'), () => setTimeout(decir, 500));
-      radios.forEach((r, i) => r.addEventListener('change', () => { poner(i); sonar('papel'); }));
-      const voltear = () => { const v = !naipes[actual].classList.contains('vuelta'); lado(v); sonar('papel'); if (!v) void decir(); };
-      girar.addEventListener('click', voltear);
-      $('.mazo').addEventListener('click', voltear);
-      let f = 0;
-      pasear(() => { f = (f + 1) % 2; if (f) { lado(true); return 2600; } poner((actual + 1) % naipes.length); return 2700; });
-    },
     clasificacion() {
       const filas = $$('.corre'), dias = $$('.dias li');
       let turno = 0;

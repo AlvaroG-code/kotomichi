@@ -1,12 +1,11 @@
-/** Día inventado para enseñar cómo será Inicio. */
+/** Lo primero que se ve en Inicio, hasta que se lee lo guardado. La meta y la racha son inventadas: llegan con la entrega 6. */
 export const HOY = {
-  repaso: { tarjetas: 12, minutos: 4 },
   leccion: { numero: '1.1', titulo: 'おはよう', logro: 'Saludar a tus vecinos', minutos: 3 },
   /** Temas de la parada: los hechos y el total. */
   parada: { hechas: 0, total: 8 },
   meta: { llevas: 6, total: 10 },
   racha: 12,
-  palabra: { lectura: 'ねこ', significado: 'gato' },
+  palabra: { lectura: 'おはよう', significado: 'buenos días' },
 };
 /** Saludos por la hora a la que empiezan. */
 export const SALUDOS = [

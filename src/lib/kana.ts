@@ -13,10 +13,12 @@ const barajar = <T>(l: readonly T[]): T[] => { const a = [...l]; for (let i = a.
 /** Diez preguntas: primero lo que está en curso. Las opciones salen de caracteres parecidos o de la misma fila. */
 export function preguntas(entran: string[], kata: boolean): Ejercicio[] {
   const cara = (k: (typeof KANA)[number]) => (kata ? k.kata : k.hira), elegidos = barajar(entran).slice(0, 8).map((h) => KANA.find((k) => k.hira === h)!);
+  // Leerlo, buscarlo y reconocerlo de oído: hacen falta los tres para dominarlo
   const unas = elegidos.map((k, i): Ejercicio => {
     // を y お suenan igual: no pueden competir en la misma pregunta
     const otros = barajar(KANA.filter((o) => o.lee !== k.lee && o.hira !== 'を')).slice(0, 3), mide = [`${cara(k)}`], porque = kata ? `${cara(k)} es «${k.lee}», igual que ${k.hira}.` : k.truco;
-    return i % 2 ? { t: 'elegir', pide: `¿Cuál es «${k.lee}»?`, opciones: [k, ...otros].map(cara), porque, mide } : { t: 'elegir', pide: '¿Cómo se lee?', ja: cara(k), opciones: [k, ...otros].map((o) => o.lee), porque, mide };
+    if (i % 3 === 2) return { t: 'oir', ja: cara(k), opciones: [k, ...otros].map(cara), porque, mide };
+    return i % 3 ? { t: 'elegir', pide: `¿Cuál es «${k.lee}»?`, opciones: [k, ...otros].map(cara), porque, mide, modo: 'es' } : { t: 'elegir', pide: '¿Cómo se lee?', ja: cara(k), opciones: [k, ...otros].map((o) => o.lee), porque, mide };
   });
   const cinco = elegidos.filter((k, i) => elegidos.findIndex((o) => o.lee === k.lee) === i).slice(0, 5);
   return cinco.length > 2 ? [{ t: 'parejas', pide: 'Une cada kana con su sonido', pares: cinco.map((k): [string, string] => [cara(k), k.lee]), porque: 'Todos repasados.', mide: cinco.map(cara) }, ...unas] : unas;
@@ -24,15 +26,14 @@ export function preguntas(entran: string[], kata: boolean): Ejercicio[] {
 
 alEntrar('[data-kana-real]', (el, vida) => {
   const $ = <T extends HTMLElement>(s: string) => el.querySelector<T>(s)!, fichas = [...el.querySelectorAll<HTMLButtonElement>('.ficha')], tabla = $('.tabla');
-  const trazos = JSON.parse(el.dataset.trazos!) as Record<string, string[]>, DICE = ['Todavía no lo has visto.', 'Lo estás aprendiendo.', 'Ya lo dominas.'];
+  const trazos = JSON.parse(el.dataset.trazos!) as Record<string, string[]>, DICE = ['Todavía no lo has acertado.', 'Lo estás aprendiendo.', 'Casi lo dominas.', 'Ya lo dominas.'];
   let kata = false, elegida = fichas[0], ejercicio: ReturnType<typeof practicar> | undefined;
   const tab = tablero(el.querySelector<SVGSVGElement>('[data-tablero]')!, ({ hecho, de, mal }) => { $('[data-dice]').textContent = mal ? 'Casi. Empieza en el punto y sigue la forma gris.' : hecho === de ? '¡Eso es!' : `Trazo ${hecho + 1} de ${de}. Empieza en el punto.`; if (hecho === de && !mal) sonar('sello'); });
   const cara = (f: HTMLElement) => (kata ? f.dataset.kata! : f.dataset.hira!);
-  const nivel = (n?: number) => (n === undefined ? 0 : n >= 2 ? 2 : 1);
 
   const colorear = () => {
-    const estado = estadoDe('kana'), cuenta = [0, 0, 0];
-    for (const f of fichas) { const n = nivel(estado(cara(f))); cuenta[n]++; f.classList.remove('e0', 'e1', 'e2'); f.classList.add(`e${n}`); f.dataset.nivel = String(n); }
+    const estado = estadoDe('kana'), cuenta = [0, 0, 0, 0];
+    for (const f of fichas) { const n = estado(cara(f)) ?? 0; cuenta[n]++; f.classList.remove('e0', 'e1', 'e2', 'e3'); f.classList.add(`e${n}`); f.dataset.nivel = String(n); }
     cuenta.forEach((n, i) => { $(`[data-n="${i}"]`).textContent = String(n); });
   };
   const elegir = (f: HTMLButtonElement, animado = true) => {
@@ -55,7 +56,7 @@ alEntrar('[data-kana-real]', (el, vida) => {
     tab.parar(); ver('practica');
     const caja = $('[data-ejercicios]');
     ejercicio = practicar(caja, lista, {
-      medir: (item, bien) => anotar('kana', item, bien), boton: (t, si) => { seguir.textContent = t; seguir.disabled = !si; },
+      medir: (item, bien, modo) => anotar('kana', item, bien, modo), boton: (t, si) => { seguir.textContent = t; seguir.disabled = !si; },
       fin: ({ bien, de }) => {
         void subir().catch(() => {}); ejercicio = undefined; sonar('logro');
         caja.innerHTML = `<h2 tabindex="-1">${bien === de ? 'Todo a la primera' : 'Repaso terminado'}</h2><p class="pide">Has acertado ${bien} de ${de} a la primera.</p>`; caja.querySelector('h2')!.focus();

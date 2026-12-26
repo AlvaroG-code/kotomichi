@@ -1,5 +1,6 @@
 /** Los ejercicios. Cada fallo explica el porqué, y lo fallado vuelve a salir al final. */
 import { NOMBRES, type Ejercicio } from '../data/curso/tipos';
+import type { Modo } from './memoria';
 import { acierta, golpes, piezas } from './japones';
 import { botonVoz, pintar, pintarJa, pintarMezcla } from './pintar';
 import { sonar } from './sonido';
@@ -8,7 +9,7 @@ import { archivoVoz, callar, decirSolo, quienContesta, vozEjercicio, vozTexto } 
 
 export interface Resultado { bien: number; de: number }
 interface Opciones {
-  medir: (item: string, bien: boolean) => void;
+  medir: (item: string, bien: boolean, modo: Modo) => void;
   /** Cambia el botón de abajo: su texto y si se puede pulsar. */
   boton: (texto: string, activo: boolean) => void;
   avance?: (hechos: number, de: number) => void;
@@ -22,7 +23,7 @@ const TITULOS = { elegir: 'Elige', parejas: 'Une las parejas', ordenar: 'Ordena 
 
 export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
   const cola = lista.map((e) => ({ e, otra: false })), total = lista.length;
-  let hechos = 0, bien = 0, cerrado = false, comprobar: (() => void) | undefined;
+  let hechos = 0, bien = 0, cerrado = false, leido = false, comprobar: (() => void) | undefined;
 
   function cerrar(acierto: boolean, medido?: Map<string, boolean>) {
     if (cerrado) return;
@@ -30,7 +31,9 @@ export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
     const { e, otra } = cola[0];
     if (!otra) { hechos++; if (acierto) bien++; }
     const items = medido ?? new Map((e.mide ?? []).map((m) => [m, acierto]));
-    for (const [m, si] of items) o.medir(m, si);
+    // De oído solo cuenta si no se ha leído. Recordar desde el español es escribirlo o formarlo, no reconocerlo entre varias
+    const modo: Modo = e.modo ?? (e.t === 'oir' && !leido ? 'oido' : e.t === 'escribir' || e.t === 'armar' ? 'es' : 'ja');
+    for (const [m, si] of items) o.medir(m, si, modo);
     if (!acierto) cola.push({ e, otra: true });
     const nota = crear('div', `veredicto ${acierto ? 'bien' : 'mal'}`, `<b>${acierto ? 'Bien' : 'Casi'}</b><p>${pintarMezcla(e.porque)}${acierto ? '' : ' Volverá a salir al final.'}</p>`);
     nota.setAttribute('role', 'status'); caja.append(nota);
@@ -43,7 +46,7 @@ export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
 
   function opciones(e: { t: string; opciones: string[] }, elegida: (t: string, b: HTMLButtonElement) => void) {
     // Si se pregunta por un carácter suelto, su lectura sería la respuesta
-    const grupo = crear('div', 'opciones'), chivato = e.t === 'elegir' && e.opciones.every((t) => [...t].length === 1);
+    const grupo = crear('div', 'opciones'), chivato = (e.t === 'elegir' || e.t === 'oir') && e.opciones.every((t) => [...t].length === 1);
     for (const t of barajar(e.opciones)) {
       const b = crear('button', 'tecla', chivato ? `<span lang="ja">${t}</span>` : pintar(t)); b.type = 'button'; b.dataset.valor = t;
       b.addEventListener('click', () => {
@@ -87,9 +90,10 @@ export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
     elegir(e) { caja.append(crear('p', 'pide', pintarMezcla(e.pide))); if (e.ja) caja.append(crear('div', `muestra${[...e.ja].length < 4 ? ' enorme' : ''}`, [...e.ja].length === 1 ? `<span lang="ja">${e.ja}</span>` : pintar(e.ja))); caja.append(opciones(e, () => {})); },
     oir(e) {
       const suena = vozEjercicio(e)!, zona = crear('div', 'oreja', botonVoz([suena], 'Escuchar otra vez')), leer = crear('button', 'leer', 'Ahora no puedo escuchar'); leer.type = 'button';
-      const ver = () => { leer.remove(); zona.append(crear('div', 'muestra', pintarJa(e.ja))); o.pinta?.(); };
-      leer.addEventListener('click', ver); zona.append(leer);
-      caja.append(crear('p', 'pide', 'Escucha y elige lo que significa'), zona, opciones(e, () => { if (leer.isConnected) ver(); }));
+      // De un kana suelto se enseña cómo suena, no el kana: sería la respuesta
+      const kana = [...e.ja].length === 1, ver = () => { leer.remove(); zona.append(crear('div', 'muestra', kana ? `«${golpes(e.ja)[0].ro}»` : pintarJa(e.ja))); o.pinta?.(); };
+      leer.addEventListener('click', () => { leido = true; ver(); }); zona.append(leer);
+      caja.append(crear('p', 'pide', kana ? 'Escucha y elige el kana' : 'Escucha y elige lo que significa'), zona, opciones(e, () => { if (leer.isConnected) ver(); }));
       void decirSolo(suena);
     },
     completar(e) {
@@ -171,7 +175,7 @@ export function practicar(caja: HTMLElement, lista: Ejercicio[], o: Opciones) {
   };
 
   function poner() {
-    cerrado = false; comprobar = undefined; callar();
+    cerrado = false; leido = false; comprobar = undefined; callar();
     const { e, otra } = cola[0];
     const h = crear('h2', '', `${otra ? 'Otra vez: ' : e.antes ? 'De otro día: ' : ''}${TITULOS[e.t]}`); h.tabIndex = -1;
     caja.replaceChildren(h); caja.scrollTop = 0;
