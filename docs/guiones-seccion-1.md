@@ -2,7 +2,7 @@
 
 Esto es lo que hay que leer antes de generar ninguna voz. Se saca solo de las lecciones con `npm run guiones`: los cambios se hacen en `src/data/curso/seccion1.ts`.
 
-Voz que habría que generar: 255 frases y palabras en japonés (2114 caracteres) y 62 frases en español (3503 caracteres).
+Voz que habría que generar: 262 frases y palabras en japonés (2131 caracteres) y 62 frases en español (3503 caracteres).
 
 Qué mirar:
 
@@ -88,7 +88,7 @@ Por eso un saludo de una sola palabra está completo, y no suena seco.
 | Lección | Trata de | Kana | Palabras nuevas | Minutos |
 |---|---|---|---|---|
 | 1.4 ごめんなさい | Un choque en la puerta |  | ごめんなさい (lo siento), だいじょうぶ (no pasa nada, está bien), どうぞ (adelante, toma), ありがとうございます (muchas gracias (con respeto)), いいえ (no) | 4 |
-| 1.5 かきくけこん | La fila de la «k» y la «n» | か き く け こ ん | えき (estación), あかい (rojo), ここ (aquí), いく (ir) | 6 |
+| 1.5 かきくけこ | La fila de la «k» | か き く け こ | えき (estación), あかい (rojo), ここ (aquí), いく (ir) | 6 |
 | 1.6 すみません | Una palabra que abre puertas |  | ありがとう (gracias), すみません (perdón, disculpe), どうも (gracias (corto)), はい (sí), どういたしまして (de nada) | 6 |
 | 1.7 どうも ありがとう | Responder a un gracias |  |  | 4 |
 
@@ -158,7 +158,7 @@ No cambia lo que dices. Cambia la distancia con la otra persona.
 | Lección | Trata de | Kana | Palabras nuevas | Minutos |
 |---|---|---|---|---|
 | 1.8 はじめまして | Conocer a alguien |  | はじめまして (encantado, encantada), わたし (yo), よろしく (un placer, cuento contigo) | 3 |
-| 1.9 わたしはな | Los kana de «yo» | わ た し は な | はな (flor), かわ (río), した (abajo), あした (mañana (el día siguiente)) | 6 |
+| 1.9 さしすせそ | La fila de la «s» | さ し す せ そ | あさ (mañana (parte del día)), いす (silla), かさ (paraguas), すし (sushi) | 6 |
 | 1.10 A は B です | Tu primera frase |  | がくせい (estudiante), せんせい (profesor, profesora), なまえ (nombre) | 5 |
 | 1.11 サラです | Presentarte con naturalidad |  |  | 5 |
 
@@ -245,7 +245,7 @@ En español hacemos algo parecido: decimos «soy Sara», no «yo soy Sara».
 | Lección | Trata de | Kana | Palabras nuevas | Minutos |
 |---|---|---|---|---|
 | 1.12 おくには？ | ¿De qué país eres? |  | くに (país), どこ (dónde), にほん (Japón), にほんじん (japonés, japonesa), スペイン (España) | 5 |
-| 1.13 さすせそにほ | Los kana de «Japón» | さ す せ そ に ほ | あさ (mañana (parte del día)), いす (silla), さかな (pez, pescado), ほし (estrella) | 6 |
+| 1.13 たちつてと | La fila de la «t» | た ち つ て と | くつ (zapatos), つくえ (escritorio), とけい (reloj), した (abajo), あした (mañana (el día siguiente)), ちかてつ (metro) | 6 |
 | 1.14 スペインじんです | País y persona |  | メキシコ (México), アルゼンチン (Argentina), コロンビア (Colombia), ペルー (Perú) | 5 |
 | 1.15 日本人 | Tus primeros kanji |  | ひと (persona) | 4 |
 
@@ -324,7 +324,7 @@ Por escrito basta un punto normal: か ya avisa de que es una pregunta.
 | Lección | Trata de | Kana | Palabras nuevas | Minutos |
 |---|---|---|---|---|
 | 1.16 おしごとは？ | Hablar en el descanso |  | しごと (trabajo), なん (qué), かいしゃいん (empleado, empleada de empresa), だいがくせい (universitario, universitaria), そう (así) | 5 |
-| 1.17 ちつてとの | La fila de la «t» y の | ち つ て と の | くつ (zapatos), とけい (reloj), つくえ (escritorio), ちかてつ (metro) | 6 |
+| 1.17 なにぬねの | La fila de la «n» | な に ぬ ね の | さかな (pez, pescado), おかね (dinero), にく (carne), なつ (verano) | 6 |
 | 1.18 なんですか | Preguntar y responder |  | いしゃ (médico, médica), てんいん (dependiente, dependienta) | 5 |
 | 1.19 こうこうせいです | Decir a qué te dedicas |  | こうこうせい (estudiante de instituto), エンジニア (ingeniero, ingeniera) | 5 |
 
@@ -402,7 +402,7 @@ Si no es verdad, empieza por いいえ y di lo que sí es.
 | Lección | Trata de | Kana | Palabras nuevas | Minutos |
 |---|---|---|---|---|
 | 1.20 いぬ？ ねこ？ | El dibujo de Sara |  | いぬ (perro), ねこ (gato), ほんとう (verdad), みんな (todos) | 5 |
-| 1.21 ぬねひふへ | Los kana de «perro» y «gato» | ぬ ね ひ ふ へ | ふね (barco), さいふ (cartera), おかね (dinero), ひこうき (avión) | 6 |
+| 1.21 はひふへほ | La fila de la «h» | は ひ ふ へ ほ | はな (flor), ふね (barco), ほし (estrella), さいふ (cartera), ひこうき (avión) | 6 |
 | 1.22 いぬじゃないです | No es, y también es |  | ちがいます (no, se equivoca) | 6 |
 
 **Escena (lección 1.20).** Sara dibuja a Mimi, la gata del centro. La señora Mori no acaba de verlo claro.
@@ -572,9 +572,10 @@ La palabra importante es siempre la última. Lo de delante la concreta.
 | Lección | Trata de | Kana | Palabras nuevas | Minutos |
 |---|---|---|---|---|
 | 1.28 もういちど | Cuando te pierdes |  | にほんご (idioma japonés), わかります (entiendo), もういちど (otra vez), おねがいします (por favor), すこし (un poco) | 5 |
-| 1.29 らりるれろを | La «r» suave y を | ら り る れ ろ を | さくら (cerezo en flor), とり (pájaro), くるま (coche), いろ (color) | 6 |
+| 1.29 らりるれろ | La fila de la «r» | ら り る れ ろ | さくら (cerezo en flor), とり (pájaro), くるま (coche), いろ (color) | 6 |
 | 1.30 まだまだです | Tres frases salvavidas |  | じょうず (que se le da bien), まだまだ (todavía me falta mucho), ゆっくり (despacio), えいご (idioma inglés) | 6 |
-| 1.31 よろしく おねがいします | Tu presentación completa |  |  | 6 |
+| 1.31 わをん | わ, を y ん: los tres últimos | わ を ん | かわ (río), にわ (jardín), てんき (tiempo (el del cielo)), おんせん (aguas termales) | 5 |
+| 1.32 よろしく おねがいします | Tu presentación completa |  |  | 6 |
 
 **Escena (lección 1.28).** Última hora. La señora Mori habla deprisa y Sara se pierde, pero sabe qué hacer.
 
@@ -611,19 +612,19 @@ La palabra importante es siempre la última. Lo de delante la concreta.
 
 **Comparación** (lección 1.30)**.** わかります es el primer verbo de verdad que ves. También va al final, y no hace falta decir «yo» ni «tú»: se sobreentiende.
 
-**Tropiezos** (lección 1.31)
+**Tropiezos** (lección 1.32)
 
 - No: はい、 じょうずです。 Sí: いいえ、 まだまだです。 じょうず se dice de los demás. Aplicártelo a ti suena presumido.
 - No: にほんは わかります。 Sí: にほんごは わかります。 にほん es el país. El idioma lleva ご.
 - No: はい、 はい。 Sí: もういちど おねがいします。 Decir que sí sin haber entendido sale caro. Pedir que repitan es de buena educación.
 
-**Para decir en voz alta** (lección 1.31)**.** Preséntate de principio a fin: saludo, nombre, país, a qué te dedicas y despedida.
+**Para decir en voz alta** (lección 1.32)**.** Preséntate de principio a fin: saludo, nombre, país, a qué te dedicas y despedida.
 
 - はじめまして。 サラです。 _(hajimemashite sara desu)_ Encantada. Soy Sara.
 - スペインじんです。 がくせいです。 _(supein jin desu gakusei desu)_ Soy española. Soy estudiante.
 - どうぞ よろしく おねがいします。 _(douzo yoroshiku onegaishimasu)_ Un placer.
 
-**Cultura: じょうずですね** (lección 1.31)**.** Te lo dirán con solo saludar en japonés. No es que ya hables perfecto: es una forma amable de animarte. Sonríe y contesta まだまだです.
+**Cultura: じょうずですね** (lección 1.32)**.** Te lo dirán con solo saludar en japonés. No es que ya hables perfecto: es una forma amable de animarte. Sonríe y contesta まだまだです.
 
 **Gramática (lección 1.28): わかります: tu primer verbo**
 
@@ -645,7 +646,7 @@ No es una pregunta de las que piden un dato: para eso está か.
 - じょうずですね。 _(jouzu desu ne)_ Se le da bien, ¿verdad? (lo estás viendo)
 - No: おくには どこですね。 Sí: おくには どこですか。 Si no sabes la respuesta, ね no sirve. Pregunta con か.
 
-**Gramática (lección 1.31): El mapa de la frase**
+**Gramática (lección 1.32): El mapa de la frase**
 
 Todo lo que has visto cabe en una sola plantilla: de quién hablo, qué cuento, cómo cierro y, si hace falta, un toque final.
 Cambia una pieza y tendrás una frase nueva. Las demás no se mueven.
@@ -655,7 +656,7 @@ Cambia una pieza y tendrás una frase nueva. Las demás no se mueven.
 - サラさんは わたしの ともだちじゃないです。 _(sara san wa watashi no tomodachi janaidesu)_ Sara no es mi amiga.
 - No: か サラさんは ともだちです。 Sí: サラさんは ともだちですか。 Las piezas cortas van siempre detrás de lo que marcan, nunca delante.
 
-**Conversación (lección 1.31).** Tu primera charla entera. Eres Luis, mexicano y profesor.
+**Conversación (lección 1.32).** Tu primera charla entera. Eres Luis, mexicano y profesor.
 
 - **Señora Mori:** はじめまして。 もりです。 _(hajimemashite mori desu)_ Encantada. Soy la señora Mori.
 - **Tú:** はじめまして。 ルイスです。 _(hajimemashite ruisu desu)_

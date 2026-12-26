@@ -102,9 +102,9 @@ const BASE: Tema[] = [
           { t: 'elegir', pide: 'A Ken se le cae el bolígrafo y se lo devuelves. ¿Qué dices?', opciones: ['どうぞ', 'ごめんなさい', 'いいえ'], porque: 'どうぞ acompaña a lo que das: «toma».', mide: ['どうぞ'] },
           { t: 'elegir', pide: 'Llegas tarde y Ken lleva un rato esperando.', opciones: ['ごめんなさい', 'どうぞ', 'いいえ'], porque: 'Has causado una molestia de verdad: ごめんなさい.', mide: ['ごめんなさい'] },
         ] },
-      { titulo: 'かきくけこん', nombre: 'La fila de la «k» y la «n»', dibujo: 'dibujos/letra-ka', logro: 'leer la fila de la «k» y la «n»', kana: ['か', 'き', 'く', 'け', 'こ', 'ん'], palabras: ['えき', 'あかい', 'ここ', 'いく'],
+      { titulo: 'かきくけこ', nombre: 'La fila de la «k»', dibujo: 'dibujos/letra-ka', logro: 'leer la fila de la «k»', kana: ['か', 'き', 'く', 'け', 'こ'], palabras: ['えき', 'あかい', 'ここ', 'いく'],
         practica: [
-          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['か', 'ka'], ['き', 'ki'], ['く', 'ku'], ['け', 'ke'], ['こ', 'ko'], ['ん', 'n']], porque: 'Es la fila de la «k», más la «n» suelta.', mide: ['か', 'き', 'く', 'け', 'こ', 'ん'] },
+          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['か', 'ka'], ['き', 'ki'], ['く', 'ku'], ['け', 'ke'], ['こ', 'ko']], porque: 'La fila de la «k»: las cinco vocales con una «k» delante.', mide: ['か', 'き', 'く', 'け', 'こ'] },
           { t: 'elegir', pide: '¿Cómo se lee?', ja: 'き', opciones: ['ki', 'ke', 'ku'], porque: 'き es la llave: «key».', mide: ['き'] },
         ] },
       { titulo: 'すみません', nombre: 'Una palabra que abre puertas', dibujo: 'dibujos/campana', logro: 'dar las gracias y llamar a alguien', palabras: ['ありがとう', 'すみません', 'どうも', 'はい', 'どういたしまして'], con: ['video', 'ejemplos', 'compara'],
@@ -161,10 +161,9 @@ const BASE: Tema[] = [
           { t: 'elegir', pide: 'Eres Sara y te presentas. ¿Cuál es correcta?', opciones: ['サラ-です。', 'サラ-さん-です。', 'です-サラ。'], porque: 'Sin さん para una misma, y con です al final.' },
           { t: 'elegir', pide: 'Ken te dice «よろしく». ¿Qué le contestas?', opciones: ['よろしく', 'さようなら', 'ごめんなさい'], porque: 'Se devuelve igual: aquí hace de «igualmente».', mide: ['よろしく'] },
         ] },
-      { titulo: 'わたしはな', nombre: 'Los kana de «yo»', dibujo: 'dibujos/letra-wa', logro: 'leer y escribir わたし', kana: ['わ', 'た', 'し', 'は', 'な'], palabras: ['はな', 'かわ', 'した', 'あした'],
+      { titulo: 'さしすせそ', nombre: 'La fila de la «s»', dibujo: 'dibujos/letra-sa', logro: 'leer la fila de la «s»', kana: ['さ', 'し', 'す', 'せ', 'そ'], palabras: ['あさ', 'いす', 'かさ', 'すし'],
         practica: [
-          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['わ', 'wa'], ['た', 'ta'], ['し', 'shi'], ['は', 'ha'], ['な', 'na']], porque: 'Con estos ya puedes leer わたし entero.', mide: ['わ', 'た', 'し', 'は', 'な'] },
-          { t: 'escribir', es: 'Yo', ja: 'わたし', porque: 'わ, た, し: los tres kana de hoy.', mide: ['わたし', 'わ', 'た', 'し'] },
+          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['さ', 'sa'], ['し', 'shi'], ['す', 'su'], ['せ', 'se'], ['そ', 'so']], porque: 'Ojo con し: se dice «shi», no «si».', mide: ['さ', 'し', 'す', 'せ', 'そ'] },
         ] },
       { titulo: 'A は B です', nombre: 'Tu primera frase', dibujo: 'dibujos/estudio', logro: 'decir quién es quién', palabras: ['がくせい', 'せんせい', 'なまえ'], con: ['video', 'ejemplos', 'compara'],
         practica: [
@@ -175,7 +174,7 @@ const BASE: Tema[] = [
         ] },
       { titulo: 'サラ-です', nombre: 'Presentarte con naturalidad', dibujo: 'actores/sara-habla', con: ['errores', 'oido', 'hablar'],
         practica: [
-          { t: 'elegir', pide: 'En «わたしは», ¿cómo suena は?', opciones: ['wa', 'ha', 'ba'], porque: 'Como partícula suena «wa».', mide: ['は'] },
+          { t: 'elegir', pide: 'En «わたしは», ¿cómo suena は?', opciones: ['wa', 'ha', 'ba'], porque: 'Como partícula suena «wa».', mide: ['わたし'] },
           { t: 'elegir', pide: 'Ya se sabe que hablas de ti. ¿Qué suena más natural?', opciones: ['がくせい-です。', 'わたし-は わたし-です。', 'がくせい-さん-です。'], porque: 'わたしは se puede quitar, y さん nunca va contigo.', mide: ['がくせい'] },
           { t: 'ordenar', es: 'Yo soy estudiante.', ja: 'わたし-は がくせい-です。', porque: 'Tema, は, lo que eres y です.', mide: ['わたし', 'がくせい'] },
         ] },
@@ -222,10 +221,9 @@ const BASE: Tema[] = [
           { t: 'completar', ja: 'ケン-さん-は にほんじん-です-＿。', es: '¿Eres japonés, Ken?', opciones: ['か', 'は', 'さん'], porque: 'か al final convierte la frase en pregunta.', mide: ['にほんじん'] },
           { t: 'elegir', pide: 'Ken te pregunta de qué país eres. ¿Qué le contestas?', opciones: ['スペイン-です。', 'どこ-です-か。', 'ケン-です。'], porque: 'Basta con el país y です.', mide: ['スペイン'] },
         ] },
-      { titulo: 'さすせそにほ', nombre: 'Los kana de «Japón»', dibujo: 'dibujos/letra-sa', logro: 'leer y escribir にほん', kana: ['さ', 'す', 'せ', 'そ', 'に', 'ほ'], palabras: ['あさ', 'いす', 'さかな', 'ほし'],
+      { titulo: 'たちつてと', nombre: 'La fila de la «t»', dibujo: 'dibujos/letra-ta', logro: 'leer la fila de la «t»', kana: ['た', 'ち', 'つ', 'て', 'と'], palabras: ['くつ', 'つくえ', 'とけい', 'した', 'あした', 'ちかてつ'],
         practica: [
-          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['さ', 'sa'], ['す', 'su'], ['せ', 'se'], ['そ', 'so'], ['に', 'ni'], ['ほ', 'ho']], porque: 'Con に, ほ y ん ya lees «Japón».', mide: ['さ', 'す', 'せ', 'そ', 'に', 'ほ'] },
-          { t: 'escribir', es: 'Japón', ja: 'にほん', porque: 'に, ほ, ん: tres golpes.', mide: ['にほん', 'に', 'ほ', 'ん'] },
+          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['た', 'ta'], ['ち', 'chi'], ['つ', 'tsu'], ['て', 'te'], ['と', 'to']], porque: 'Ojo con ち «chi» y つ «tsu»: no siguen la regla de la fila.', mide: ['た', 'ち', 'つ', 'て', 'と'] },
         ] },
       { titulo: 'スペイン-じん-です', nombre: 'País y persona', dibujo: 'dibujos/maleta', logro: 'decir mi nacionalidad', palabras: ['メキシコ', 'アルゼンチン', 'コロンビア', 'ペルー'], con: ['video', 'ejemplos', 'compara'],
         practica: [
@@ -280,9 +278,10 @@ const BASE: Tema[] = [
           { t: 'completar', ja: 'お-しごと-は ＿-です-か。', es: '¿A qué te dedicas?', opciones: ['なん', 'どこ', 'そう'], porque: 'なん pregunta «qué»; どこ, «dónde».', mide: ['なん'] },
           { t: 'elegir', pide: 'Te preguntan «がくせいですか» y sí lo eres.', opciones: ['はい、 そう-です。', 'はい、 です。', 'いいえ、 そう-です。'], porque: 'そうです repite la idea sin repetir la palabra.', mide: ['そう'] },
         ] },
-      { titulo: 'ちつてとの', nombre: 'La fila de la «t» y の', dibujo: 'dibujos/letra-chi', logro: 'leer la fila de la «t» y の', kana: ['ち', 'つ', 'て', 'と', 'の'], palabras: ['くつ', 'とけい', 'つくえ', 'ちかてつ'],
+      { titulo: 'なにぬねの', nombre: 'La fila de la «n»', dibujo: 'dibujos/letra-na', logro: 'leer la fila de la «n»', kana: ['な', 'に', 'ぬ', 'ね', 'の'], palabras: ['さかな', 'おかね', 'にく', 'なつ'],
         practica: [
-          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['ち', 'chi'], ['つ', 'tsu'], ['て', 'te'], ['と', 'to'], ['の', 'no']], porque: 'Ojo con ち «chi» y つ «tsu»: no siguen la regla de la fila.', mide: ['ち', 'つ', 'て', 'と', 'の'] },
+          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['な', 'na'], ['に', 'ni'], ['ぬ', 'nu'], ['ね', 'ne'], ['の', 'no']], porque: 'Las cinco vocales con una «n» delante. ぬ y ね acaban en un rizo.', mide: ['な', 'に', 'ぬ', 'ね', 'の'] },
+          { t: 'escribir', es: 'País', ja: 'くに', porque: 'く ya lo conocías, y に es de hoy.', mide: ['くに', 'く', 'に'] },
         ] },
       { titulo: 'なん-です-か', nombre: 'Preguntar y responder', dibujo: 'dibujos/maletin', logro: 'responder a una pregunta sobre el trabajo', palabras: ['いしゃ', 'てんいん'], con: ['video', 'ejemplos', 'compara'],
         practica: [
@@ -339,9 +338,9 @@ const BASE: Tema[] = [
           { t: 'elegir', pide: '¿Qué dice la señora Mori?', ja: 'ほんとう-です-か。', opciones: ['¿De verdad?', '¿Quién es?', '¿Dónde está?'], porque: 'ほんとう es «verdad».', mide: ['ほんとう'] },
           { t: 'elegir', pide: 'La señora Mori mira a Mimi. ¿Qué dice?', ja: 'ねこ-です。', opciones: ['Es un gato', 'Es un perro', 'No es un gato'], porque: 'ねこ es «gato».', mide: ['ねこ'] },
         ] },
-      { titulo: 'ぬねひふへ', nombre: 'Los kana de «perro» y «gato»', dibujo: 'dibujos/letra-nu', logro: 'leer いぬ y ねこ', kana: ['ぬ', 'ね', 'ひ', 'ふ', 'へ'], palabras: ['ふね', 'さいふ', 'おかね', 'ひこうき'],
+      { titulo: 'はひふへほ', nombre: 'La fila de la «h»', dibujo: 'dibujos/letra-ha', logro: 'leer la fila de la «h»', kana: ['は', 'ひ', 'ふ', 'へ', 'ほ'], palabras: ['はな', 'ふね', 'ほし', 'さいふ', 'ひこうき'],
         practica: [
-          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['ぬ', 'nu'], ['ね', 'ne'], ['ひ', 'hi'], ['ふ', 'fu'], ['へ', 'he']], porque: 'ふ se dice soplando, sin morderse el labio.', mide: ['ぬ', 'ね', 'ひ', 'ふ', 'へ'] },
+          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['は', 'ha'], ['ひ', 'hi'], ['ふ', 'fu'], ['へ', 'he'], ['ほ', 'ho']], porque: 'La «h» se oye, como una jota muy suave. ふ se dice soplando, sin morderse el labio.', mide: ['は', 'ひ', 'ふ', 'へ', 'ほ'] },
           { t: 'escribir', es: 'Gato', ja: 'ねこ', porque: 'ね con el rizo y こ con sus dos cojines.', mide: ['ねこ', 'ね', 'こ'] },
         ] },
       { titulo: 'いぬ-じゃないです', nombre: 'No es, y también es', dibujo: 'actores/mori-habla', palabras: ['ちがいます'], con: ['video', 'ejemplos', 'compara', 'errores', 'hablar'],
@@ -402,7 +401,7 @@ const BASE: Tema[] = [
         practica: [
           { t: 'oir', ja: 'わたし-の ほん-です。', opciones: ['Es mi libro', 'Es mi amigo', '¿Es tu libro?'], porque: 'わたしの es «mi».', mide: ['ほん'] },
           { t: 'completar', ja: '＿-の でんわ-です-か。', es: '¿De quién es el teléfono?', opciones: ['だれ', 'どこ', 'なん'], porque: 'だれ pregunta por la persona.', mide: ['だれ', 'でんわ'] },
-          { t: 'escribir', es: 'Libro', ja: 'ほん', porque: 'Es el mismo 本 de 日本.', mide: ['ほん', 'ほ', 'ん'] },
+          { t: 'escribir', es: 'Libro', ja: 'ほん', porque: 'Es el mismo 本 de 日本.', mide: ['ほん', 'ほ'] },
         ] },
       { titulo: 'やゆよ', nombre: 'La fila de la «y»', dibujo: 'dibujos/letra-ya', logro: 'leer la fila de la «y» y oír la altura de tres palabras', kana: ['や', 'ゆ', 'よ'], palabras: ['やま', 'ゆき', 'へや', 'やすみ'], con: ['oido'],
         practica: [
@@ -461,9 +460,9 @@ const BASE: Tema[] = [
           { t: 'ordenar', es: 'Sí, entiendo un poco.', ja: 'はい、 すこし わかります。', porque: 'すこし va delante de わかります.', mide: ['すこし', 'わかります'] },
           { t: 'elegir', pide: 'No has oído bien lo que te han dicho.', opciones: ['もういちど おねがいします。', 'はじめまして。', 'またね。'], porque: 'もういちど es «otra vez».', mide: ['もういちど'] },
         ] },
-      { titulo: 'らりるれろを', nombre: 'La «r» suave y を', dibujo: 'dibujos/letra-ra', logro: 'leer los últimos hiragana', kana: ['ら', 'り', 'る', 'れ', 'ろ', 'を'], palabras: ['さくら', 'とり', 'くるま', 'いろ'],
+      { titulo: 'らりるれろ', nombre: 'La fila de la «r»', dibujo: 'dibujos/letra-ra', logro: 'leer la fila de la «r»', kana: ['ら', 'り', 'る', 'れ', 'ろ'], palabras: ['さくら', 'とり', 'くるま', 'いろ'],
         practica: [
-          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['ら', 'ra'], ['り', 'ri'], ['る', 'ru'], ['れ', 're'], ['ろ', 'ro'], ['を', 'o (partícula)']], porque: 'La «r» siempre suave, como en «pera».', mide: ['ら', 'り', 'る', 'れ', 'ろ', 'を'] },
+          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['ら', 'ra'], ['り', 'ri'], ['る', 'ru'], ['れ', 're'], ['ろ', 'ro']], porque: 'La «r» siempre suave, como en «pera».', mide: ['ら', 'り', 'る', 'れ', 'ろ'] },
           { t: 'escribir', es: 'Un poco', ja: 'すこし', porque: 'す, こ, し.', mide: ['すこし', 'す', 'こ', 'し'] },
         ] },
       { titulo: 'まだまだ-です', nombre: 'Tres frases salvavidas', dibujo: 'dibujos/tortuga', logro: 'decir cuánto entiendo y pedir calma', escena: 1, palabras: ['じょうず', 'まだまだ', 'ゆっくり', 'えいご'], con: ['video', 'ejemplos', 'compara'],
@@ -472,6 +471,12 @@ const BASE: Tema[] = [
           { t: 'completar', ja: 'スペイン-＿-は わかります-か。', es: '¿Entiendes el español?', opciones: ['ご', 'じん', 'の'], porque: 'País + ご: el idioma. País + じん: la persona.', mide: ['わかります'] },
           { t: 'elegir', pide: 'Te dicen «じょうずですね». ¿Qué contestas?', opciones: ['いいえ、 まだまだ-です。', 'はい、 そう-です。', 'ごめんなさい。'], porque: 'Quitarse importancia es lo natural.', mide: ['じょうず', 'まだまだ'] },
           { t: 'elegir', pide: '¿De qué idioma hablan?', ja: 'えいご-です-か。', opciones: ['Del inglés', 'Del japonés', 'Del español'], porque: 'えいご es el idioma inglés.', mide: ['えいご', 'にほんご'] },
+        ] },
+      { titulo: 'わをん', nombre: 'わ, を y ん: los tres últimos', dibujo: 'dibujos/letra-wa', logro: 'leer todos los hiragana básicos', kana: ['わ', 'を', 'ん'], palabras: ['かわ', 'にわ', 'てんき', 'おんせん'],
+        practica: [
+          { t: 'parejas', pide: 'Une cada kana con su sonido', pares: [['わ', 'wa'], ['を', 'o (partícula)'], ['ん', 'n']], porque: 'を suena igual que お y solo se usa como partícula. ん es la única consonante suelta.', mide: ['わ', 'を', 'ん'] },
+          { t: 'escribir', es: 'Yo', ja: 'わたし', porque: 'わ, た, し: tres golpes.', mide: ['わたし', 'わ', 'た', 'し'] },
+          { t: 'escribir', es: 'Japón', ja: 'にほん', porque: 'に, ほ, ん: la ん también dura un golpe.', mide: ['にほん', 'に', 'ほ', 'ん'] },
         ] },
       { titulo: 'よろしく おねがいします', nombre: 'Tu presentación completa', dibujo: 'dibujos/torii', con: ['errores', 'oido', 'hablar', 'cultura'],
         practica: [

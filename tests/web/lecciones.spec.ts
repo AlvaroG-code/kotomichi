@@ -53,6 +53,10 @@ for (const l of TODAS) {
     }
     expect(veces).toBe(datos.length + 1);
     while (!await page.locator('.cierre.ver').count()) await seguir.click();
+    // Al acabar, la barra está llena de punta a punta
+    await expect(page.locator('.losas li:not(.hecha)')).toHaveCount(0); await expect(page.locator('.losas li').last()).toHaveClass('hecha');
+    expect(await page.locator('.losas li').count()).toBe(await page.locator('.lamina').count());
+    await expect.poll(() => page.locator('.losas li').evaluateAll((l) => l.every((x) => ['1', '1 1', 'none'].includes(getComputedStyle(x, '::after').scale)))).toBe(true);
     await expect(page.locator('.cierre')).toContainText(`${datos.length - 1} de ${datos.length} a la primera`);
     const p = await progreso(page);
     expect(p.lecciones.filter((x) => x.leccion !== previa?.id)).toEqual([{ leccion: l.id, estado: 'hecha', mejor: Math.round(((datos.length - 1) / datos.length) * 100) }]);
@@ -99,7 +103,7 @@ test('ninguna palabra de ninguna lección se sale en un móvil pequeño', async 
 
 test('la lección se lee entera sin JavaScript', async ({ browser }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false, baseURL: 'http://localhost:4322' }), page = await contexto.newPage();
-  for (const [id, t] of [['1-8', 'Encantado. Soy Ken.'], ['1-8', 'encantado, encantada'], ['1-9', 'Un poste y una panza redonda'], ['1-9', 'flor'], ['1-10', 'Watashi significa yo.'], ['1-10', 'cierra la frase'], ['1-10', 'Yo soy estudiante.'], ['1-extra-1', 'Cuatro parejas engañosas']]) await page.goto(`/app/leccion/${id}/`), await expect(page.getByText(t).first()).toBeVisible();
+  for (const [id, t] of [['1-8', 'Encantado. Soy Ken.'], ['1-8', 'encantado, encantada'], ['1-31', 'Un poste y una panza redonda'], ['1-31', 'jardín'], ['1-10', 'Watashi significa yo.'], ['1-10', 'cierra la frase'], ['1-10', 'Yo soy estudiante.'], ['1-extra-1', 'Cuatro parejas engañosas']]) await page.goto(`/app/leccion/${id}/`), await expect(page.getByText(t).first()).toBeVisible();
   await contexto.close();
 });
 
@@ -141,7 +145,7 @@ test('repasar los trazos: acepta el bueno y rechaza el malo', async ({ page }) =
   const caja = page.locator('[data-tablero]'), nota = page.locator('[data-trazo-nota]'), b = (await caja.boundingBox())!, en = (x: number, y: number): [number, number] => [b.x + (x / 109) * b.width, b.y + (y / 109) * b.height];
   await page.mouse.move(...en(90, 90)); await page.mouse.down(); await page.mouse.move(...en(20, 95), { steps: 6 }); await page.mouse.up();
   await expect(nota).toContainText('Casi');
-  const puntos = await page.evaluate(() => { const d = [...document.querySelectorAll<HTMLElement>('.dato')].at(-1)!, p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', (JSON.parse(d.dataset.trazos!) as string[])[0]); const l = p.getTotalLength(); return Array.from({ length: 12 }, (_, i) => { const q = p.getPointAtLength((l * i) / 11); return [q.x + 3, q.y - 3] as [number, number]; }); });
+  const puntos = await page.evaluate(() => { const d = document.querySelector<HTMLElement>('.dato.ver')!, p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', (JSON.parse(d.dataset.trazos!) as string[])[0]); const l = p.getTotalLength(); return Array.from({ length: 12 }, (_, i) => { const q = p.getPointAtLength((l * i) / 11); return [q.x + 3, q.y - 3] as [number, number]; }); });
   await page.mouse.move(...en(...puntos[0])); await page.mouse.down(); for (const q of puntos) await page.mouse.move(...en(...q)); await page.mouse.up();
   await expect(nota).toHaveText('¡Eso es!');
 });
@@ -180,7 +184,7 @@ test('la parada enseña los temas, los Extra no cuentan para avanzar y la cabece
   await page.goto('/app/parada/encuentros/');
   await expect(page.locator('.senda [data-tema]')).toHaveCount(8); await expect(page.locator('.senda [data-extra]')).toHaveCount(3);
   await expect(page.locator('.boton[data-toca]')).toHaveText('Empezar la lección 1.12');
-  await page.locator('[data-id="1.31"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-id="1.32"]').scrollIntoViewIfNeeded();
   await expect(page.getByRole('heading', { level: 1 })).not.toBeInViewport();
   for (const s of await page.locator('.senda img').evaluateAll((l) => l.map((i) => (i as HTMLImageElement).src))) expect((await page.request.get(s)).ok(), s).toBe(true);
 });
@@ -240,13 +244,13 @@ test('las tarjetas flotan, el torii se levanta y su cuerda se mece; con menos mo
   await page.goto('/app/parada/encuentros/'); await expect(page.locator('.telon')).toBeHidden({ timeout: 12000 });
   // Mira 5 s de un vaivén de 9,6: en el peor momento ve la mitad del recorrido, unos 4 px. Parado daría 0
   const recorre = (s: string, que: 'top' | 'giro', miradas = 26) => page.locator(s).evaluate(async (e, { que, miradas }) => { const t = new Set<number>(); let a = Infinity, b = -Infinity; for (let i = 0; i < miradas; i++) { const v = que === 'top' ? e.getBoundingClientRect().top + scrollY : new DOMMatrix(getComputedStyle(e).transform).c * 100; t.add(v); a = Math.min(a, v); b = Math.max(b, v); await new Promise((r) => setTimeout(r, 200)); } return b - a; }, { que, miradas });
-  await expect(page.locator('[data-id="1.1"]')).toHaveClass(/vista/); await expect(page.locator('[data-id="1.31"]')).not.toHaveClass(/vista/); await expect(page.locator('[data-meta]')).toHaveClass(/espera/);
+  await expect(page.locator('[data-id="1.1"]')).toHaveClass(/vista/); await expect(page.locator('[data-id="1.32"]')).not.toHaveClass(/vista/); await expect(page.locator('[data-meta]')).toHaveClass(/espera/);
   expect(await recorre('[data-id="1.1"] a', 'top')).toBeGreaterThan(2);
   await page.locator('[data-meta]').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(page.locator('[data-meta]')).not.toHaveClass(/espera/); await expect(page.locator('[data-id="1.1"]')).not.toHaveClass(/vista/);
   expect(await recorre('.puerta .cuerda', 'giro')).toBeGreaterThan(3);
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload();
-  await expect(page.locator('[data-meta]')).not.toHaveClass(/espera/); expect(await recorre('[data-id="1.31"] a', 'top', 6)).toBe(0); expect(await recorre('.puerta .cuerda', 'giro', 6)).toBe(0);
+  await expect(page.locator('[data-meta]')).not.toHaveClass(/espera/); expect(await recorre('[data-id="1.32"] a', 'top', 6)).toBe(0); expect(await recorre('.puerta .cuerda', 'giro', 6)).toBe(0);
 });
 
 /** Sustituye el reproductor para saber qué suena sin oírlo. */

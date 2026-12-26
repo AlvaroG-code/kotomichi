@@ -46,6 +46,11 @@ describe('el curso', () => {
     expect(new Set(d).size).toBe(d.length);
     for (const x of d) expect(existsSync(`public/${x}.webp`), x).toBe(true);
   });
+  it('cada columna del hiragana tiene su lección, en el orden de la tabla y sin dos seguidas', () => {
+    const suyas = SECCION1.filter((l) => l.kana.length), n = suyas.map((l) => SECCION1.indexOf(l));
+    expect(suyas.map((l) => l.kana.join(''))).toEqual(['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'やゆよ', 'らりるれろ', 'わをん']);
+    for (let i = 1; i < n.length; i++) expect(n[i] - n[i - 1], suyas[i].titulo).toBeGreaterThan(1);
+  });
   it('las lecciones van numeradas seguidas', () => { expect(SECCION1.map((l) => l.id)).toEqual(SECCION1.map((_, i) => `1.${i + 1}`)); expect(SECCION1.length).toBeLessThan(100); });
   it('enseña los 46 hiragana una sola vez', () => {
     const todos = SECCION1.flatMap((l) => l.kana);

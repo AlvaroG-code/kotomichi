@@ -117,15 +117,24 @@ const aMp3 = (x, donde) => new Promise((bien, mal) => {
   p.on('error', mal); p.on('close', (c) => (c ? mal(new Error(`FFmpeg ha fallado con ${donde}`)) : bien()));
   p.stdin.end(Buffer.from(Int16Array.from(x, (v) => Math.max(-1, Math.min(1, v)) * 32767).buffer));
 });
-async function generar(archivo, { quien, kana }) {
+/** Un kana suelto: el motor lo hace tan corto y grave que la voz se rompe. Se alarga y se sostiene en un tono más alto, igual para todos. */
+const SUELTO = { dura: 0.36, tono: 260 };
+/** Las vocales solas empiezan con un soplo que parece una «h»: se quita hasta que la voz vibra con regularidad. */
+function sinSoplo(x) {
+  const n = 720, regular = (c) => { let mejor = 0, e = 1e-9; for (let i = 0; i < n; i++) e += x[c + i] ** 2; for (let k = 60; k < 260; k++) { let s = 0; for (let i = 0; i < n - k; i++) s += x[c + i] * x[c + i + k]; mejor = Math.max(mejor, ((s / e) * n) / (n - k)); } return mejor; };
+  const max = nivel(x, 10).reduce((a, b) => Math.max(a, b), 0), niv = nivel(x, 10); let c = 0; while (c + n < x.length && (niv[c + n / 2] < max * 0.3 || regular(c) < 0.8)) c += 120;
+  const pone = Math.round(0.03 * R); return Float64Array.from({ length: x.length - c + pone }, (_, i) => (i < pone ? 0 : x[c + i - pone] * Math.min(1, (i - pone) / (0.02 * R))));
+}
+async function generar(archivo, { quien, kana, suelto }) {
   const { id, suelo, ...ajustes } = VOCES[quien];
   const frases = await (await pide(`/accent_phrases?speaker=${id}&is_kana=true&text=${encodeURIComponent(kana)}`)).json(); if (suelo) suavizar(frases, suelo);
+  if (suelto) for (const m of frases[0].moras) { m.vowel_length = SUELTO.dura; m.pitch = Math.log(SUELTO.tono); }
   const wav = Buffer.from(await (await pide(`/synthesis?speaker=${id}`, { accent_phrases: frases, pitchScale: 0, volumeScale: 1, prePhonemeLength: 0.08, postPhonemeLength: 0.2, pauseLength: null, outputSamplingRate: R, outputStereo: false, ...ajustes })).arrayBuffer());
   const en = wav.indexOf('data') + 8, x = Float64Array.from({ length: (wav.length - en) >> 1 }, (_, i) => wav.readInt16LE(en + i * 2) / 32768);
-  await aMp3(limpiar(x), `public${archivo}`);
+  await aMp3(limpiar(suelto && /^[あいうえお]$/.test(suelto) ? sinSoplo(x) : x), `public${archivo}`);
 }
 const registro = await readFile(REGISTRO, 'utf8').then(JSON.parse, () => ({})), hay = new Set((await readdir('public/voz', { recursive: true }).catch(() => [])).map((f) => `/voz/${f.replaceAll('\\', '/')}`));
-const receta = (d) => `${d.kana} ${JSON.stringify(VOCES[d.quien])}`, cola = [...dichos].filter(([f, d]) => !hay.has(f) || registro[f] !== receta(d));
+const receta = (d) => `${d.kana} ${JSON.stringify(VOCES[d.quien])}${d.suelto ? ` ${JSON.stringify(SUELTO)}${/^[あいうえお]$/.test(d.suelto) ? ' sin soplo' : ''}` : ''}`, cola = [...dichos].filter(([f, d]) => !hay.has(f) || registro[f] !== receta(d));
 for (const q of Object.keys(VOCES)) await mkdir(`public/voz/${q}`, { recursive: true });
 let hechos = 0; const de = cola.length, guardar = () => writeFile(REGISTRO, `${JSON.stringify(Object.fromEntries(Object.entries(registro).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1)}\n`);
 await Promise.all(Array.from({ length: 4 }, async () => { for (let c; (c = cola.shift());) { await generar(...c); registro[c[0]] = receta(c[1]); if (++hechos % 50 === 0) { console.log(`${hechos} de ${de}`); await guardar(); } } }));

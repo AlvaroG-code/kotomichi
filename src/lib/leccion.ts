@@ -207,8 +207,9 @@ alEntrar('[data-leccion]', (el, vida) => {
     }
     actual = n; el.dataset.paso = String(n);
     nueva.classList.add('ver'); nueva.scrollTop = 0;
-    losas.forEach((l, i) => { l.classList.toggle('hecha', i < n); l.classList.toggle('ahora', i === n); });
+    // En el cierre ya no queda nada por hacer: la barra se llena entera
     const fin = n === laminas.length - 1;
+    losas.forEach((l, i) => { l.classList.toggle('hecha', i < n || fin); l.classList.toggle('ahora', i === n && !fin); });
     $<HTMLElement>('footer').classList.toggle('fin', fin);
     atras.disabled = n === 0; boton(listos[n].boton ?? 'Seguir');
     listos[n].entra?.(); mirar();

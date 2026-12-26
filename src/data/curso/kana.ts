@@ -35,7 +35,7 @@ export const TABLA: (Kana | null)[] = [
   k('は', 'ハ', 'ha', 'Un poste y alguien que se ríe a su lado: ja, ja.', 'Como partícula se escribe は, pero suena «wa».'),
   k('ひ', 'ヒ', 'hi', 'Una sonrisa muy ancha: ji, ji.'),
   k('ふ', 'フ', 'fu', 'El monte Fuji echando humo.', 'Se sopla entre los labios, sin morderlos como en la «f» española.'),
-  k('へ', 'ヘ', 'he', 'Una colina bajita. Arriba del todo: jeee…'),
+  k('へ', 'ヘ', 'he', 'Una colina bajita. Arriba del todo: ¡jeee!'),
   k('ほ', 'ホ', 'ho', 'Como は, pero con un techo encima: jo, jo, dice alguien junto a la chimenea.'),
   k('ま', 'マ', 'ma', 'Dos travesaños y un lazo: el delantal de mamá.'),
   k('み', 'ミ', 'mi', 'Un 21 escrito con prisa: mi número de la suerte.'),
