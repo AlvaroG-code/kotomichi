@@ -1,13 +1,4 @@
-/** Datos inventados para enseñar cómo serán las pestañas. No son progreso real. Japonés pendiente de revisión nativa. */
-const COLUMNAS: [hira: string, kata: string, lee: string][] = [
-  ['あいうえお', 'アイウエオ', 'a i u e o'], ['かきくけこ', 'カキクケコ', 'ka ki ku ke ko'], ['さしすせそ', 'サシスセソ', 'sa shi su se so'], ['たちつてと', 'タチツテト', 'ta chi tsu te to'],
-  ['なにぬねの', 'ナニヌネノ', 'na ni nu ne no'], ['はひふへほ', 'ハヒフヘホ', 'ha hi fu he ho'], ['まみむめも', 'マミムメモ', 'ma mi mu me mo'], ['や ゆ よ', 'ヤ ユ ヨ', 'ya - yu - yo'],
-  ['らりるれろ', 'ラリルレロ', 'ra ri ru re ro'], ['わ   を', 'ワ   ヲ', 'wa - - - o'], ['ん    ', 'ン    ', 'n - - - -'],
-];
-const BIEN = 'あいうえおかきくけこわたし', CURSO = 'さすせそなにはもん';
-/** De arriba abajo y columna a columna; `null` es un hueco de la tabla. */
-export const KANA = COLUMNAS.flatMap(([h, k, l]) => [...h].map((hira, i) => (hira === ' ' ? null : { hira, kata: [...k][i], lee: l.split(' ')[i], estado: BIEN.includes(hira) ? 'bien' : CURSO.includes(hira) ? 'curso' : 'nada' })));
-
+/** Datos inventados para enseñar cómo serán las pestañas. No son progreso real. */
 /** `numeros`: cuánto se aparta del inicio de cada trazo su número. */
 export const KANJI: { ja: string; significado: string; kun: string; on: string; palabra: string; lectura: string; quiere: string; trazos: string[]; numeros: [number, number][] }[] = [
   { ja: '人', significado: 'Persona', kun: 'ひと', on: 'ジン、ニン', palabra: '日本人', lectura: 'にほんじん', quiere: 'persona japonesa', trazos: ['M50 14C48 46 38 68 12 86', 'M47 44C56 64 70 78 90 85'], numeros: [[-9, 0], [11, -2]] },

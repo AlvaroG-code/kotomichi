@@ -6,7 +6,7 @@
 import { enHilo, letrasListas } from './equipo';
 import * as THREE from 'three';
 import { crearRender, montarLuces } from './escena';
-import { abuela, ana, cuenco, parPalillos, peana, tia, type Personaje } from './figuras';
+import { abuela, sara, cuenco, parPalillos, peana, tia, type Personaje } from './figuras';
 import { agua } from './islas';
 import { C, caja, cerezo, fundir, grupo, letra, persona, pino, plastico, prado, puente } from './piezas';
 import { sembrar, viento } from './hierba';
@@ -192,7 +192,7 @@ function hacerPalabra(): Pieza {
 }
 
 const crear: Record<string, () => Pieza> = {
-  yo: hacerPalabra, tia: () => hacerPersonaje(tia(), C.sol, 0.15), abuela: () => hacerPersonaje(abuela(), C.menta, -0.15), ana: () => hacerPersonaje(ana(), C.rosa, 0.1), puente: hacerPuente, palillos: hacerPalillos,
+  yo: hacerPalabra, tia: () => hacerPersonaje(tia(), C.sol, 0.15), abuela: () => hacerPersonaje(abuela(), C.menta, -0.15), sara: () => hacerPersonaje(sara(), C.rosa, 0.1), puente: hacerPuente, palillos: hacerPalillos,
 };
 
 export const crearVitrina: Crear = async (canvas, avisar) => {
@@ -255,6 +255,7 @@ export const crearVitrina: Crear = async (canvas, avisar) => {
   return {
     empezar(inicial) { huecos = inicial.piezas.map((p, i) => hueco(p.id, i)); forzar = inicial.forzar; },
     medir, pintar,
+    dormir() { render.setSize(1, 1, false); },
     suceso(s) { const { pieza } = huecos[s.i]; if (s.t === 'mora') pieza?.mora?.(s.m); else if (s.t === 'toque') pieza?.toque?.(); },
     quitar() { fuera = true; render.dispose(); },
   };

@@ -14,7 +14,7 @@ const textos = await Promise.all(paginas.map(async (f) => (await readFile(f, 'ut
 // Se cambia de pantalla sin recargar, así que cada página admite los guiones de todas
 const huellas = new Set(textos.flatMap((t) => [...t.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`)));
 const politica = [
-  "default-src 'self'", `script-src 'self' ${[...huellas].sort().join(' ')}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+  "default-src 'self'", `script-src 'self' ${[...huellas].sort().join(' ')}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self' blob:",
   `connect-src 'self'${datos ? ` ${new URL(datos).origin}` : ''}`, "worker-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'self'",
 ].join('; ');
 await Promise.all(paginas.map((f, i) => {

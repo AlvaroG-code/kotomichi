@@ -1,0 +1,171 @@
+---
+/**
+ * Una lección. Es un teatrillo de papel (紙芝居, kamishibai): cada paso es una lámina que se saca por el lado y deja ver la siguiente.
+ * Sin JavaScript se leen todas las láminas seguidas.
+ */
+import '../../../styles/leccion.css';
+import Base from '../../../layouts/Base.astro';
+import Gramatica from '../../../components/Gramatica.astro';
+import Altura from '../../../components/Altura.astro';
+import trazos from '../../../data/trazos.json';
+import { kanaDe } from '../../../data/curso/kana';
+import { palabraDe } from '../../../data/curso/palabras';
+import { EXTRAS1 } from '../../../data/curso/extras1';
+import { idDe, nombreDe, rutaDe } from '../../../data/curso/repartir';
+import { SECCION1 } from '../../../data/curso/seccion1';
+import { NOMBRES } from '../../../data/curso/validar';
+import { altura, limpio } from '../../../lib/japones';
+import { pintarJa, pintarMezcla } from '../../../lib/pintar';
+import type { Leccion, Quien } from '../../../data/curso/tipos';
+
+export const getStaticPaths = () => [
+  // Al acabar el último de un tema se propone también su Extra, si lo hay
+  ...SECCION1.map((l, i) => ({ params: { id: idDe(l) }, props: { l, previa: SECCION1[i - 1], siguiente: SECCION1[i + 1], bonus: SECCION1[i + 1]?.tema === l.tema ? undefined : EXTRAS1.find((x) => x.tema === l.tema) } })),
+  ...EXTRAS1.map((l) => ({ params: { id: idDe(l) }, props: { l, previa: SECCION1.findLast((x) => x.tema === l.tema), siguiente: SECCION1.find((x) => x.tema === l.tema + 1) } })),
+];
+interface Props { l: Leccion; previa?: Leccion; siguiente?: Leccion; bonus?: Leccion }
+const { l, previa, siguiente, bonus } = Astro.props;
+const titulo = limpio(l.titulo), palabras = l.palabras.map((p) => palabraDe(p)!), marca = nombreDe(l), hayVoz = false;
+const elenco = [...new Set(l.escena?.lineas.map((x) => x.quien))], enVideo = [...new Set(l.video?.planos.flatMap((p) => p.quien ?? []))];
+const practica = l.practica.filter((e) => hayVoz || e.t !== 'oir');
+const POSES = ['quieto', 'habla', 'saluda'];
+const cuantas = Object.entries(l).filter(([k, v]) => ['escena', 'fichas', 'gramatica', 'video', 'ejemplos', 'compara', 'errores', 'oido', 'hablar', 'cultura'].includes(k) && v).length + Number(!!l.kana.length) + Number(!!palabras.length) + 2;
+const cosas = (n: number, una: string, varias: string) => (n ? [`${n} ${n === 1 ? una : varias}`] : []), mochila = [...cosas(palabras.length, 'palabra', 'palabras'), ...cosas(l.kana.length, 'kana', 'kana')];
+---
+<Base titulo={`${marca} ${titulo} | Kotomichi`} descripcion={`${l.nombre}. Lección ${marca} de japonés desde el español.`} indexar={false}>
+  <div class="lec" data-leccion={l.id} data-previa={previa?.id} data-momento={l.momento} data-paso="0" data-practica={JSON.stringify(practica)} data-kana={l.kana.join('')}>
+    <header>
+      <a class="salir" href="/app/parada/encuentros/" aria-label="Salir de la lección"><i aria-hidden="true"></i></a>
+      <h1><small>{marca}</small> <span lang="ja">{titulo}</span></h1>
+      <ol class="losas" aria-hidden="true">{Array.from({ length: cuantas }, () => <li></li>)}</ol>
+      <button class="romaji" type="button" data-romaji aria-pressed="false" hidden><span lang="ja" aria-hidden="true">あ</span>Romaji</button>
+    </header>
+
+    <main id="contenido" class="butai">
+      {previa && <div class="candado" data-candado hidden>
+        <svg viewBox="0 0 48 56" aria-hidden="true"><path d="M13 26V17a11 11 0 0 1 22 0v9" fill="none" stroke="currentColor" stroke-width="5" /><rect x="5" y="25" width="38" height="28" rx="5" fill="currentColor" /></svg>
+        <h2 tabindex="-1">Esta lección todavía está cerrada</h2>
+        <p>Las lecciones se abren en orden. Se abrirá cuando termines la {previa.id}.</p>
+        <a class="boton" data-voy href={rutaDe(previa)}>Ir a la lección {previa.id}</a>
+        <a class="otra" href="/app/parada/encuentros/">Volver a la parada</a>
+      </div>}
+      <div class="marco">
+        {l.escena && <section class="lamina escena" data-tipo="escena" aria-labelledby="p0">
+          <div class="fuera">
+            <h2 id="p0" tabindex="-1" class="oculto">La escena</h2>
+            <p class="cuenta">{l.escena.cuenta}</p>
+            <ol class="lineas">{l.escena.lineas.map((x) => <li data-quien={x.quien} data-ja={x.ja}><b>{NOMBRES[x.quien]}</b><Fragment set:html={pintarJa(x.ja)} /><span class="es">{x.es}</span></li>)}</ol>
+          </div>
+          <div class="suelo" aria-hidden="true">{elenco.map((q: Quien) => <div class="actor" data-actor={q} data-pose="quieto">{POSES.map((p) => <img class={p} src={`/actores/${q}-${p}.webp`} alt="" width="640" height="640" loading="lazy" />)}</div>)}</div>
+        </section>}
+
+        {l.kana.length > 0 && <section class="lamina kana" data-tipo="kana" aria-labelledby="p1">
+          <h2 id="p1" tabindex="-1">Los kana de hoy</h2>
+          <ul class="fichas">{l.kana.map((k, i) => <li><button type="button" lang="ja" data-ver={i} aria-label={`${k}, ${kanaDe(k)!.lee}`}>{k}</button></li>)}</ul>
+          <div class="ensena">
+            <div class="papel"><svg viewBox="0 0 109 109" data-tablero aria-label="Tablero para repasar los trazos" role="img"></svg></div>
+            {l.kana.map((k) => { const d = kanaDe(k)!; return (
+              <div class="dato" data-trazos={JSON.stringify((trazos as Record<string, string[]>)[k])}>
+                <p class="suena"><span lang="ja">{k}</span> se lee <strong>{d.lee}</strong></p>
+                <p>{d.truco}</p>
+                {d.ojo && <p class="ojo" set:html={pintarMezcla(d.ojo)} />}
+              </div>
+            ); })}
+            <div class="mandos"><button class="boton" type="button" data-otra>Ver cómo se escribe</button><p data-trazo-nota role="status">Después, repásalo tú con el dedo o el ratón.</p></div>
+          </div>
+        </section>}
+
+        {palabras.length > 0 && <section class="lamina palabras" data-tipo="palabras" aria-labelledby="p2">
+          <h2 id="p2" tabindex="-1">{l.kana.length ? 'Ya puedes leer estas palabras' : palabras.length === 1 ? 'Una palabra nueva' : `${palabras.length} palabras nuevas`}</h2>
+          <ul>{palabras.map((p) => <li><Fragment set:html={pintarJa(p.ja)} /><strong>{p.es}</strong>{p.nota && <small set:html={pintarMezcla(p.nota)} />}</li>)}</ul>
+        </section>}
+
+        {l.fichas && <section class="lamina palabras" data-tipo="palabras" aria-labelledby="pf">
+          <h2 id="pf" tabindex="-1">{l.fichas.titulo}</h2>
+          <ul>{l.fichas.lista.map((p) => <li><Fragment set:html={pintarJa(p.ja)} /><strong>{p.es}</strong>{p.nota && <small set:html={pintarMezcla(p.nota)} />}</li>)}</ul>
+        </section>}
+
+        {l.gramatica && <section class="lamina gramatica" data-tipo="gramatica" aria-labelledby="pg"><Gramatica p={l.gramatica} idTitulo="pg" /></section>}
+
+        {l.video && <section class="lamina video" data-tipo="video" aria-labelledby="p3">
+          <h2 id="p3" tabindex="-1" class="oculto">Vídeo: {l.video.titulo}</h2>
+          <div class="cine" aria-hidden="true">
+            <i class="cortina"></i>
+            {enVideo.map((q) => <div class="actor" data-actor={q} data-pose="quieto">{POSES.map((p) => <img class={p} src={`/actores/${q}-${p}.webp`} alt="" width="640" height="640" loading="lazy" />)}</div>)}
+          </div>
+          <ol class="planos">{l.video.planos.map((p) => (
+            <li data-quien={p.quien} data-voz={p.voz.length}>
+              {p.ja ? <div class="cartel"><Fragment set:html={pintarJa(p.ja, p.marca)} /><span class="es">{p.es}</span></div> : <p class="grande">{l.video!.titulo}</p>}
+              <p class="subtitulo">{p.voz}</p>
+            </li>
+          ))}</ol>
+          <div class="controles">
+            <button type="button" data-video="antes" aria-label="Volver a la escena anterior"><i class="antes"></i></button>
+            <button type="button" data-video="pausa" aria-label="Pausa"><i class="pausa"></i></button>
+            <button type="button" data-video="luego" aria-label="Pasar a la escena siguiente"><i class="luego"></i></button>
+            <span class="tiempo" aria-hidden="true">{l.video.planos.map(() => <u><s></s></u>)}</span>
+            <button type="button" data-video="ritmo" aria-pressed="false">0,75×</button>
+          </div>
+        </section>}
+
+        {l.ejemplos && <section class="lamina ejemplos" data-tipo="ejemplos" aria-labelledby="p4">
+          <h2 id="p4" tabindex="-1">Míralo en más frases</h2>
+          <ul>{l.ejemplos.map((f) => <li><Fragment set:html={pintarJa(f.ja)} /><span class="es">{f.es}</span></li>)}</ul>
+        </section>}
+
+        {l.compara && <section class="lamina compara" data-tipo="compara" aria-labelledby="p5">
+          <h2 id="p5" tabindex="-1" class="oculto">Comparado con el español</h2>
+          <div class="lado es-lado"><small>En español</small><p>{l.compara.es}</p></div>
+          <div class="lado ja-lado"><small>En japonés</small><p set:html={pintarJa(l.compara.ja)} /></div>
+          <p class="explica" set:html={pintarMezcla(l.compara.texto)} />
+        </section>}
+
+        {l.errores && <section class="lamina errores" data-tipo="errores" aria-labelledby="p6">
+          <h2 id="p6" tabindex="-1">Tres tropiezos típicos</h2>
+          <ul>{l.errores.map((e) => <li><p class="mal"><span class="oculto">Evita: </span><span lang="ja">{limpio(e.mal)}</span></p><p class="si"><span class="oculto">Mejor: </span><Fragment set:html={pintarJa(e.bien)} /></p><p class="porque" set:html={pintarMezcla(e.porque)} /></li>)}</ul>
+        </section>}
+
+        {l.oido && <section class="lamina oido" data-tipo="oido" aria-labelledby="p7">
+          <h2 id="p7" tabindex="-1">La altura de la voz</h2>
+          <p set:html={pintarMezcla(l.oido.texto)} />
+          <div class="alturas">{l.oido.palabras.map((p) => { const d = palabraDe(p)!; return <button type="button" data-altura><Altura kanji={d.ja} {...altura(d.ja, d.acento!)} significado={d.es} /></button>; })}</div>
+          <p class="pista">Toca una palabra y sigue la bola. El último punto es la partícula que vendría detrás.</p>
+        </section>}
+
+        <section class="lamina practica" data-tipo="practica" aria-labelledby="p8">
+          <h2 id="p8" tabindex="-1">La práctica</h2>
+          <p>Para hacer los ejercicios hace falta JavaScript.</p>
+        </section>
+
+        {l.hablar && <section class="lamina hablar" data-tipo="hablar" aria-labelledby="p9">
+          <h2 id="p9" tabindex="-1">Ahora, en voz alta</h2>
+          <p>{l.hablar.pide}</p>
+          <ul>{l.hablar.modelo.map((f) => <li><Fragment set:html={pintarJa(f.ja)} /><span class="es">{f.es}</span></li>)}</ul>
+          <div class="graba" data-graba hidden>
+            <button type="button" data-micro aria-pressed="false"><i aria-hidden="true"></i><span>Grabarme</span></button>
+            <audio controls hidden aria-label="Tu grabación"></audio>
+            <p role="status">La grabación no sale de tu dispositivo y se borra al irte. Esto no puntúa.</p>
+          </div>
+        </section>}
+
+        {l.cultura && <section class="lamina cultura" data-tipo="cultura" aria-labelledby="p10">
+          <div><h2 id="p10" tabindex="-1">{l.cultura.titulo}</h2><p set:html={pintarMezcla(l.cultura.texto)} /></div>
+          <img src="/actores/mori-habla.webp" alt="" width="640" height="640" loading="lazy" />
+        </section>}
+
+        <section class="lamina cierre" data-tipo="cierre" aria-labelledby="p11">
+          <div class="sello" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 14c8-12 27-8 28 8 15-5 28 9 21 23 14 7 13 27-1 32 5 15-10 28-24 21-6 15-28 16-34 1-14 8-30-5-25-21C10 73 9 53 24 46 17 31 31 17 46 23 46 17 54 8 60 14Z" /><circle cx="60" cy="61" r="33" /></svg><b lang="ja">よく<br />でき<br />ました</b></div>
+          <h2 id="p11" tabindex="-1">Ya puedo {l.logro}</h2>
+          <p data-nota>{mochila.length ? `${mochila.join(' y ')} más en tu mochila.` : l.extra ? 'Un Extra que te llevas puesto.' : 'Has usado todo lo de este tema.'}</p>
+          <div class="acciones">{siguiente && <a class="boton" href={rutaDe(siguiente)}>Lección {siguiente.id}</a>}{bonus && <a class="otra" href={rutaDe(bonus)}>Extra: {bonus.nombre}</a>}<a class={siguiente ? 'otra' : 'boton'} href="/app/parada/encuentros/">Volver a la parada</a></div>
+        </section>
+      </div>
+    </main>
+
+    <footer hidden>
+      <button type="button" class="atras" data-atras>Atrás</button>
+      <button type="button" class="boton" data-seguir>Seguir</button>
+    </footer>
+  </div>
+</Base>
+<script>import '../../../lib/leccion';</script>

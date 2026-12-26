@@ -1,13 +1,11 @@
 /** La pantalla «Mi cuenta»: entrar, cambiar el perfil, guardar el progreso de invitado, descargar los datos y borrar la cuenta. */
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { CLAVE_PUBLICA, URL_DATOS } from '../data/cuentas';
-import { borrarInvitado, leerInvitado } from './invitado';
+import { conectar } from './base';
+import { borrarInvitado, esDeCuenta, leerInvitado } from './invitado';
+import { bajar } from './progreso';
 import { alEntrar } from './viaje';
 
 interface Perfil { alias: string | null; avatar: string; visible: boolean; invitado_importado: string | null }
-let cliente: Promise<SupabaseClient> | undefined;
-/** Se descarga solo al abrir esta pantalla y se crea una vez por visita. */
-const conectar = () => (cliente ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(URL_DATOS, CLAVE_PUBLICA, { auth: { flowType: 'pkce', storageKey: 'kotomichi:sesion' } })).catch((e) => { cliente = undefined; throw e; }));
 
 const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -17,6 +15,8 @@ alEntrar('[data-cuenta]', (el, vida) => {
   const ver = (cual: 'cargando' | 'fuera' | 'dentro') => { for (const p of el.querySelectorAll<HTMLElement>('[data-parte]')) p.hidden = p.dataset.parte !== cual; };
   const escuchar = { signal: vida };
   let db: SupabaseClient, quien: User | null = null;
+  /** Lo de este navegador ya está en la cuenta: al salir se quita, para que no lo vea quien entre después. */
+  let guardado = false;
 
   /** Evita pulsar dos veces y cuenta lo que ha fallado con palabras normales. */
   const hacer = async (boton: HTMLButtonElement, f: () => Promise<void>) => {
@@ -37,8 +37,9 @@ alEntrar('[data-cuenta]', (el, vida) => {
     (f.elements.namedItem('alias') as HTMLInputElement).value = p.alias ?? '';
     (f.elements.namedItem('avatar') as RadioNodeList).value = p.avatar;
     (f.elements.namedItem('visible') as HTMLInputElement).checked = p.visible;
+    guardado = !!p.invitado_importado || esDeCuenta();
     const { lecciones, items } = leerInvitado(), caja = $('[data-invitado]');
-    caja.hidden = !!p.invitado_importado || !(lecciones.length + items.length);
+    caja.hidden = guardado || !(lecciones.length + items.length);
     $('[data-hay]').textContent = `${cuantos(lecciones.length, 'lección', 'lecciones')} y ${cuantos(items.length, 'repaso', 'repasos')}`;
   };
 
@@ -74,7 +75,7 @@ alEntrar('[data-cuenta]', (el, vida) => {
 
   $('[data-importar]').addEventListener('click', (e) => void hacer(e.currentTarget as HTMLButtonElement, async () => {
     const r = bien(await db.rpc('importar_invitado', { datos: leerInvitado() })) as { importado: boolean };
-    if (r.importado) borrarInvitado();
+    if (r.importado) { borrarInvitado(); await bajar(); }
     $('[data-invitado]').hidden = true;
     decir(r.importado ? 'Tu progreso ya está en tu cuenta.' : 'Esta cuenta ya guardó antes un progreso sin registrar, y solo se puede hacer una vez.', !r.importado);
   }), escuchar);
@@ -86,13 +87,13 @@ alEntrar('[data-cuenta]', (el, vida) => {
     decir('Descarga lista.');
   }), escuchar);
 
-  $('[data-salir]').addEventListener('click', (e) => void hacer(e.currentTarget as HTMLButtonElement, async () => { await db.auth.signOut({ scope: 'local' }); await entrar(null); decir('Has salido de tu cuenta.'); }), escuchar);
+  $('[data-salir]').addEventListener('click', (e) => void hacer(e.currentTarget as HTMLButtonElement, async () => { await db.auth.signOut({ scope: 'local' }); if (guardado) borrarInvitado(); await entrar(null); decir('Has salido de tu cuenta.'); }), escuchar);
 
   $('[data-borrar]').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.currentTarget as HTMLFormElement, campo = f.elements.namedItem('confirmar') as HTMLInputElement;
     if (campo.value.trim().toUpperCase() !== 'BORRAR') { decir('Escribe BORRAR para confirmarlo.', true); campo.focus(); return; }
-    void hacer(f.querySelector('button')!, async () => { bien(await db.rpc('borrar_cuenta')); await db.auth.signOut({ scope: 'local' }).catch(() => {}); f.reset(); await entrar(null); decir('Tu cuenta y tu progreso se han borrado.'); });
+    void hacer(f.querySelector('button')!, async () => { bien(await db.rpc('borrar_cuenta')); await db.auth.signOut({ scope: 'local' }).catch(() => {}); f.reset(); if (guardado) borrarInvitado(); await entrar(null); decir('Tu cuenta y tu progreso se han borrado.'); });
   }, escuchar);
 
   const falla = new URLSearchParams(location.search).get('error');

@@ -39,35 +39,6 @@ alEntrar('[data-ejemplo]', (panel, vida) => {
   };
 
   const ejemplos: Record<string, () => void> = {
-    kana() {
-      const tabla = $('.tabla'), fichas = $$<HTMLButtonElement>('.ficha'), DICE: Record<string, string> = { bien: 'Ya lo dominas.', curso: 'Lo estás aprendiendo.', nada: 'Todavía no lo has visto.' };
-      const onda = (ms: number) => { tabla.style.setProperty('--onda', '38ms'); setTimeout(() => tabla.style.setProperty('--onda', '0ms'), ms); };
-      const elegir = (b: HTMLButtonElement) => {
-        for (const f of fichas) { f.classList.toggle('elegida', f === b); f.setAttribute('aria-pressed', String(f === b)); }
-        const { hira, kata, lee, estado } = b.dataset;
-        $('[data-par]').textContent = `${hira} ${kata}`; $('.detalle [data-lee]').textContent = lee!; $('[data-dice]').textContent = DICE[estado!];
-        if (!quieto()) $('[data-par]').animate([{ scale: 0.6, rotate: '-8deg' }, { scale: 1.15, rotate: '4deg' }, { scale: 1, rotate: '0deg' }], { duration: 320, easing: 'ease-out' });
-      };
-      if (!quieto()) tabla.classList.add('saluda');
-      fichas.forEach((f, i) => f.addEventListener('click', () => { elegir(f); sonar('nota', i % 5); }));
-      // La isla de al lado cambia con la tabla, en 3D o en la fotografía
-      const isla = document.querySelector<HTMLElement>('[data-isla=tab-kana]')!, foto = isla.querySelector('img')!;
-      const silabario = (kata: boolean) => {
-        onda(1300); tabla.classList.toggle('kata', kata);
-        isla.dataset.gesto = kata ? 'kata' : 'hira';
-        isla.dispatchEvent(new CustomEvent('gesto', { detail: isla.dataset.gesto }));
-        foto.src = foto.src.replace(/tab-kana(-kata)?\./, `tab-kana${kata ? '-kata' : ''}.`);
-        foto.alt = `Carácter ${kata ? 'ア' : 'あ'} en volumen`;
-      };
-      panel.addEventListener('change', (e) => { silabario((e.target as HTMLInputElement).value === 'kata'); sonar('papel'); });
-      let n = 0;
-      pasear(() => {
-        n++;
-        if (n % 11 === 0) { const kata = !tabla.classList.contains('kata'); silabario(kata); $<HTMLInputElement>(`[value=${kata ? 'kata' : 'hira'}]`).checked = true; return 2200; }
-        elegir(fichas[(n - Math.floor(n / 11)) % fichas.length]);
-        return 1100;
-      });
-    },
     kanji() {
       const fichas = $$('.kanji'), radios = $$<HTMLInputElement>('[name=kanji]');
       const dibujar = (f: HTMLElement) => { f.classList.remove('dibuja'); void f.offsetWidth; if (!quieto()) f.classList.add('dibuja'); };

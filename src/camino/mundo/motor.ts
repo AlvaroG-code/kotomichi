@@ -39,6 +39,8 @@ export interface Motor {
   empezar(i: Inicial): void; medir(m: Medidas): void;
   /** Devuelve falso si todavía no hay nada que enseñar. */
   pintar(c: Cuadro): boolean;
+  /** Suelta el lienzo mientras no se ve: a tamaño de móvil son más de 100 MB. Con `medir` vuelve a su tamaño. */
+  dormir(): void;
   suceso(s: Suceso): void; quitar(): void;
 }
 export type Crear = (canvas: HTMLCanvasElement, avisar: (a: Aviso) => void) => Promise<Motor>;

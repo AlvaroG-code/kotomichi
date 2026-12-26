@@ -1,0 +1,31 @@
+---
+/** Un punto de gramática para leer con calma: la idea, una frase desmontada por piezas, dos ejemplos y el error típico. Lo usan la lección y la guía. */
+import type { Punto } from '../data/curso/tipos';
+import { pintarJa, pintarMezcla } from '../lib/pintar';
+interface Props { p: Punto; idTitulo?: string; nivel?: 'h2' | 'h3' }
+const { p, idTitulo, nivel: H = 'h2' } = Astro.props;
+---
+<div class="regla">
+  <H id={idTitulo} tabindex="-1" set:html={pintarMezcla(p.nombre)} />
+  <div class="idea">{p.explica.map((x) => <p set:html={pintarMezcla(x)} />)}</div>
+  <figure>
+    <ol class="desmontada">{p.piezas.map((x) => <li class={`p-${x.tipo}`}><Fragment set:html={pintarJa(x.ja)} /><span>{x.que}</span></li>)}</ol>
+    <figcaption>{p.es}</figcaption>
+  </figure>
+  <ul class="casos">{p.ejemplos.map((x) => <li><Fragment set:html={pintarJa(x.ja)} /><span>{x.es}</span></li>)}</ul>
+  <div class="ojo"><p class="no"><b>No</b><Fragment set:html={pintarJa(p.ojo.mal)} /></p><p class="si"><b>Sí</b><Fragment set:html={pintarJa(p.ojo.bien)} /></p><p class="razon" set:html={pintarMezcla(p.ojo.porque)} /></div>
+</div>
+<style>
+  /* Siempre va sobre blanco, también con el tema oscuro */
+  .regla { --texto: var(--tinta); --texto-suave: #514c78; --marca: var(--gunjo); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; width: min(100%, 52rem); margin-inline: auto; color: var(--tinta); }
+  .idea { display: grid; gap: 0.5rem; font-size: 1.12rem; line-height: 1.6; max-width: 62ch; }
+  figure { margin: 0; display: grid; gap: 0.6rem; }
+  figcaption { font-weight: 700; font-size: 1.1rem; }
+  .desmontada { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: stretch; }
+  .desmontada li { display: grid; align-content: space-between; justify-items: center; text-align: center; gap: 0.3rem; min-width: 4.2rem; max-width: 100%; padding: 0.5rem 0.7rem 0.55rem; border-radius: 0.5rem; border-bottom: 0.35rem solid var(--canto); background: var(--cara); }
+  .desmontada :global(.fr) { font-size: 1.55rem; } .desmontada li > span:last-child { max-width: 10rem; font-size: 0.95rem; line-height: 1.3; }
+  .p-tema { --cara: #d3f3ee; --canto: #0c8276; } .p-marca { --cara: #ffe9a8; --canto: #b98700; } .p-dato { --cara: #e6e3fb; --canto: #3b2fe0; } .p-cierre { --cara: #ffd9e7; --canto: #b32562; }
+  .casos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.6rem 1.6rem; } .casos li { display: grid; gap: 0.1rem; padding-left: 0.9rem; border-left: 3px solid #aaa2e0; } .casos :global(.fr) { font-size: 1.35rem; }
+  .ojo { display: grid; gap: 0.35rem; padding: 0.8rem 1rem 0.9rem; border-radius: 0.6rem; background: #f4f2fd; } .ojo :global(.fr) { font-size: 1.25rem; } .ojo b { display: inline-block; min-width: 2.2rem; } .no b { color: #a32a1a; } .si b { color: #1b6b4d; }
+  @media (max-width: 40rem) { .idea { font-size: 1.03rem; line-height: 1.5; } .desmontada li { min-width: 3.5rem; padding-inline: 0.5rem; } .desmontada :global(.fr) { font-size: 1.3rem; } .casos :global(.fr), .ojo :global(.fr) { font-size: 1.15rem; } .regla { gap: 0.85rem; } }
+</style>

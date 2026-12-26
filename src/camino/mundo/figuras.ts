@@ -16,7 +16,7 @@ export const peana = (c: string, r = 2) => torno([[0, 0], [r * 0.95, 0], [r, -0.
 
 const CINTURA = 0.32, CUELLO = 0.74;
 /** Las piezas se dan en coordenadas de pie y se cuelgan de su articulación. */
-function articular(escala: number, piernas: THREE.Object3D[], torso: THREE.Object3D[], cabeza: THREE.Object3D[], baston?: THREE.Object3D[]): Personaje {
+export function articular(escala: number, piernas: THREE.Object3D[], torso: THREE.Object3D[], cabeza: THREE.Object3D[], baston?: THREE.Object3D[]): Personaje {
   const bajar = (y: number, piezas: THREE.Object3D[]) => { const g = fundir(grupo(0, 0, 0, 0, 1, ...piezas)); g.position.y = -y; return g; };
   const ojos = new THREE.Group(); ojos.position.set(0, 0.93, 0); ojos.add(...ojo(-0.066), ...ojo(0.066));
   const boca = bola(0.025, '#9c2f45', 0, 0.85, 0.155); boca.scale.set(1, 0.35, 0.5);
@@ -31,8 +31,8 @@ function articular(escala: number, piernas: THREE.Object3D[], torso: THREE.Objec
 const joven = (ropa: string, pelo: string, ...extra: THREE.Object3D[]) =>
   articular(3.7, pantalones(), [...sudadera(ropa), ...mochila(), brazo(ropa, 1), brazo(ropa, -1)], [...rostro(pelo), ...cascos(), ...extra]);
 export const tia = () => joven(C.rosa, '#5a2b1f', ...[-1, 1].map((l) => bola(0.022, C.sol, l * 0.17, 0.865, 0.02)));
-export const ana = () => joven(C.gunjo, '#a8512d');
-/** Ana en casa, sin mochila y con las manos sobre la mesa. */
+export const sara = () => joven(C.gunjo, '#a8512d');
+/** Sara en casa, sin mochila y con las manos sobre la mesa. */
 export const enCasa = () => articular(3.7, [], [...sudadera(C.gunjo), brazo(C.gunjo, 1, [0.1, 0.47, 0.24]), brazo(C.gunjo, -1, [0.12, 0.47, 0.23])], [...rostro('#a8512d'), ...cascos()]);
 export const abuela = () => articular(3.5, [], [...kimono(C.gunjo), brazo(C.gunjo, 1, [0.3, 0.56, 0.12], 0.055), manga(C.gunjo, -1, [0.09, 0.47, 0.19])],
   [...rostro('#e9e6f7', true), bola(0.1, '#e9e6f7', 0, 1.18, -0.06), aro(0.075, 0.02, C.shu, 0, 1.115, -0.05).rotateX(Math.PI / 2), tubo([[-0.19, 1.13, -0.04], [0, 1.18, -0.05], [0.19, 1.23, -0.06]], 0.009, C.sol), bola(0.022, C.shu, 0.2, 1.235, -0.06), ...[-0.068, 0.068].map((x) => aro(0.05, 0.009, C.tinta, x, 0.93, 0.176)), caja(0.036, 0.009, 0.009, C.tinta, 0, 0.93, 0.18, 0.003)],

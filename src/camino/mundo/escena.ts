@@ -65,7 +65,7 @@ export function crearRender(canvas: HTMLCanvasElement, extra: THREE.WebGLRendere
 /** Curva de la noche según lo que se ha bajado: día, atardecer, noche y amanecer en el paso. */
 const nocheEn = (v: number) => THREE.MathUtils.smoothstep(v, 0.3, 0.6) * (1 - THREE.MathUtils.smoothstep(v, 0.86, 0.98));
 
-interface Hueco { id: string; i: number; girar: boolean; x: number; y: number; ancho: number; raiz: THREE.Group; isla?: Isla; giro: number; meta: number; vuelta: number; encima: boolean; nace: number; /** Ya estaba hecha al entrar. */ yo: boolean; pide?: Gesto }
+interface Hueco { id: string; i: number; girar: boolean; x: number; y: number; ancho: number; raiz: THREE.Group; isla?: Isla; giro: number; meta: number; vuelta: number; /** Segundos que lleva dando vueltas. */ rueda: number; encima: boolean; nace: number; /** Ya estaba hecha al entrar. */ yo: boolean; pide?: Gesto }
 type Suelto = Adorno & { /** El adorno original, que es la llave de lo ya construido. */ de: Adorno; raiz: THREE.Group; base: THREE.Vector3; medio: number; talla?: number; nace?: number; pieza?: ReturnType<Adorno['crear']> };
 
 /** Las demás pantallas, por orden de uso: se preparan cuando la actual ya está completa. */
@@ -76,6 +76,9 @@ const PANTALLAS: { islas: string[]; zonas: string[] }[] = [
 ];
 /** Con qué giro está hecha la fotografía de cada isla (scripts/fotos.mjs). */
 const giroDeFoto = (id: string) => GIRO[id] ?? (id.startsWith('tab-') ? -0.25 : 0.1);
+/** Las islas del camino dan la vuelta entera en estos segundos: despacio de frente, más deprisa por detrás. */
+const VUELTA = 26;
+const rodar = (s: number) => { const a = (s / VUELTA) * Math.PI * 2; return a - 0.5 * Math.sin(a); };
 /** Al volver a una pantalla, sus objetos empiezan como al principio. */
 const DE_CERO: Record<string, Gesto> = { 'tab-kana': 'hira', inicio: 'pendiente' };
 /** Postura normal de una isla: un poco inclinada hacia quien mira. */
@@ -112,7 +115,7 @@ export const crearMundo: Crear = async (canvas, avisar) => {
       raiz.quaternion.copy(RECTA);
       escena.add(raiz);
       if (isla) { raiz.add(isla.grupo); const g = gesto ?? DE_CERO[id]; if (g) isla.gesto?.(g); }
-      return { id, i, girar, x: 0, y: 0, ancho: 0, raiz, isla, giro: 0, meta: 0, vuelta: GIRO[id] ?? (i % 2 ? 0.22 : -0.22), encima: false, nace: -1, yo: !!isla };
+      return { id, i, girar, x: 0, y: 0, ancho: 0, raiz, isla, giro: 0, meta: 0, rueda: 0, vuelta: GIRO[id] ?? (i % 2 ? 0.22 : -0.22), encima: false, nace: -1, yo: !!isla };
     });
     adornos = adornosDe(zonas, huecos.some((h) => h.id === 'portada')).map((a) => {
       const raiz = new THREE.Group(), pieza = puestos.get(a);
@@ -332,7 +335,14 @@ export const crearMundo: Crear = async (canvas, avisar) => {
       // Empieza igual que su fotografía, y poco a poco coge su giro y su vaivén
       const suave = THREE.MathUtils.smoothstep(tiempo - h.nace, 0.4, 3.2);
       h.giro += (h.meta - h.giro) * 0.09;
-      h.isla!.grupo.rotation.y = THREE.MathUtils.lerp(giroDeFoto(h.id), h.vuelta, suave) + h.giro + Math.sin(tiempo * 0.35 + h.y) * (h.id === 'inicio' ? 0.045 : 0.13) * suave + (h.encima ? puntero.x * 0.9 : 0);
+      const foto = giroDeFoto(h.id);
+      if (h.girar) h.isla!.grupo.rotation.y = THREE.MathUtils.lerp(foto, h.vuelta, suave) + h.giro + Math.sin(tiempo * 0.35 + h.y) * (h.id === 'inicio' ? 0.045 : 0.13) * suave + (h.encima ? puntero.x * 0.9 : 0);
+      else {
+        // Las del camino ruedan solas, cada una hacia un lado
+        if (paso < 250) h.rueda += (paso / 1000) * suave;
+        h.isla!.grupo.rotation.y = foto + rodar(h.rueda) * (h.i % 2 ? -1 : 1);
+      }
+      h.isla!.mirar?.(h.isla!.grupo.rotation.y - foto);
       // La fotografía está hecha de frente: se compensa que aquí la cámara la mire desde un lado
       if (suave < 1) h.raiz.quaternion.setFromUnitVectors(deFoto.set(0, (SUELO - 0.5) * h.ancho * k, DISTANCIA).normalize(), deAqui.set(camara.position.x - h.x, camara.position.y - h.y, DISTANCIA).normalize()).slerp(NADA, suave).multiply(RECTA);
       else h.raiz.quaternion.copy(RECTA);
@@ -358,7 +368,7 @@ export const crearMundo: Crear = async (canvas, avisar) => {
     // Van antes de pintar: al calentar una pieza se usa el mismo lienzo
     calentar();
     construir(y, quieto, c.reposo);
-    if (--sombra < 0) { render.shadowMap.needsUpdate = true; sombra = ligero ? 2 : 1; }
+    if (--sombra < 0) { render.shadowMap.needsUpdate = true; sombra = ligero && c.debido < 20 ? 2 : 1; }
     render.render(escena, camara);
 
     // Si no va fluido, primero baja la nitidez, después quita sombras y al final deja las imágenes
@@ -371,6 +381,7 @@ export const crearMundo: Crear = async (canvas, avisar) => {
   canvas.addEventListener('webglcontextlost', () => { if (!fuera) avisar({ t: 'fallo' }); });
   return {
     empezar, medir, pintar,
+    dormir() { render.setSize(1, 1, false); },
     suceso(s) {
       const h = huecos[s.i];
       if (!h) return;
@@ -397,8 +408,9 @@ export async function fotografiar(id: string, lado: number, noche: number, giro 
   isla.unir();
   if (gesto) isla.gesto?.(gesto);
   isla.animar(1.2);
-  if (!/^yo-/.test(id)) await asentar(render, isla.grupo, id === 'portada' ? RADIO + 0.35 : /tia|abuela|ana/.test(id) ? 2.2 : /puente|palillos/.test(id) ? 3.7 : RADIO);
+  if (!/^yo-/.test(id)) await asentar(render, isla.grupo, id === 'portada' ? RADIO + 0.35 : /tia|abuela|sara/.test(id) ? 2.2 : /puente|palillos/.test(id) ? 3.7 : RADIO);
   isla.grupo.rotation.y = GIRO[id] ?? giro;
+  isla.mirar?.(isla.grupo.rotation.y - giroDeFoto(id));
   const raiz = new THREE.Group();
   raiz.rotation.x = INCLINACION;
   raiz.scale.setScalar(escalaDe(id, lado) * k);

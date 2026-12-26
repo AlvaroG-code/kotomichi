@@ -236,8 +236,10 @@ export function rotulo(texto: string, fondo: string, tinta: string, alto: number
   const n = [...texto].length, largo = alto * (vertical ? 1 : (n * 128 + 40) / 128), corto = vertical ? (alto * 128) / (n * 128 + 40) : alto;
   const [w, h] = vertical ? [corto, largo] : [largo, corto];
   const cara = new THREE.MeshBasicMaterial({ map: texturaRotulo(texto, fondo, tinta, vertical), toneMapped: false });
+  const plano = new THREE.PlaneGeometry(w, h), dorso = poner(plano, cara, 0, h / 2, -0.085);
+  dorso.rotation.y = Math.PI;
   return grupo(0, 0, 0, 0, 1, caja(w + 0.08, h + 0.08, 0.16, C.tinta, 0, -0.04, 0, 0.03),
-    poner(new THREE.PlaneGeometry(w, h), cara, 0, h / 2, 0.085), resplandor(fondo, h * 1.5, 0, h / 2, 0.2));
+    poner(plano, cara, 0, h / 2, 0.085), dorso, resplandor(fondo, h * 1.5, 0, h / 2, 0.2));
 }
 
 let mancha: THREE.Texture | undefined;
@@ -269,9 +271,10 @@ export function edificio(w: number, h: number, d: number, pared: string, ventana
   g.add(caja(w * 0.94, 0.03, d * 0.94, C.asfalto, 0, h, 0, 0.01), cil(0.15, 0.15, 0.28, C.blanco, w * 0.2, h + 0.16, -d * 0.1), cil(0.03, 0.16, 0.08, C.acera, w * 0.2, h + 0.44, -d * 0.1), ...[-0.1, 0.1].flatMap((a) => [-0.1, 0.1].map((b) => cil(0.015, 0.015, 0.16, C.tinta, w * 0.2 + a, h, -d * 0.1 + b, 6))),
     caja(0.28, 0.2, 0.24, C.acera, -w * 0.22, h + 0.02, 0.05, 0.02), ...[0, 1, 2].map((k) => caja(0.24, 0.015, 0.02, C.tinta, -w * 0.22, h + 0.07 + k * 0.045, 0.175, 0.005)), cil(0.012, 0.018, 0.62, C.tinta, -w * 0.36, h, -d * 0.3, 6), ...[0.36, 0.46, 0.56].map((v, k) => caja(0.26 - k * 0.06, 0.012, 0.012, C.tinta, -w * 0.36, h + v, -d * 0.3, 0.004)));
   const filas = Math.floor((h - 0.62) / 0.42);
-  for (const [largo, lado] of [[w, 0], [d, 1], [d, -1]] as const) {
+  // Ventanas por los cuatro lados: las islas dan la vuelta entera. El lado 2 es el de atrás
+  for (const [largo, lado] of [[w, 0], [d, 1], [d, -1], [w, 2]] as const) {
     const cols = Math.max(2, Math.floor(largo / 0.36)), hueco = (largo / cols) * 0.6;
-    const fachada = grupo(lado ? (lado * w) / 2 : 0, 0, lado ? 0 : d / 2, (lado * Math.PI) / 2, 1);
+    const fachada = grupo(lado === 2 ? 0 : (lado * w) / 2, 0, lado === 2 ? -d / 2 : lado ? 0 : d / 2, (lado * Math.PI) / 2, 1);
     for (let f = 0; f < filas; f++) {
       const y = 0.55 + f * 0.42;
       for (let c = 0; c < cols; c++) {
@@ -282,6 +285,7 @@ export function edificio(w: number, h: number, d: number, pared: string, ventana
       if (f % 2) fachada.add(caja(largo + 0.03, 0.03, 0.05, canto, 0, y - 0.13, 0.01, 0.008));
     }
     if (!lado) fachada.add(caja(w * 0.3, 0.36, 0.05, vidrio('#fff3c4'), -w * 0.18, 0.02, 0.01, 0.01), caja(0.015, 0.36, 0.06, C.tinta, -w * 0.18, 0.02, 0.015, 0.004), caja(w * 0.44, 0.04, 0.24, C.shu, -w * 0.18, 0.4, 0.1, 0.01), caja(w * 0.26, 0.24, 0.05, vidrio(C.cielo), w * 0.24, 0.1, 0.01, 0.01));
+    if (lado === 2) fachada.add(caja(w * 0.26, 0.38, 0.05, canto, w * 0.16, 0.02, 0.01, 0.01), caja(0.03, 0.03, 0.03, C.sol, w * 0.08, 0.2, 0.04, 0.005), caja(w * 0.3, 0.28, 0.16, C.acera, -w * 0.22, 0.02, 0.06, 0.02));
     g.add(fachada);
   }
   return g;
@@ -388,8 +392,8 @@ function contorno(d: string) {
   return s.toShapes();
 }
 /** Un carácter japonés en volumen, apoyado en su base. */
-export function letra(caracter: string, alto: number, c: Color, canto: Color) {
-  const geo = new THREE.ExtrudeGeometry(contorno(GLIFOS[caracter]), { depth: 176, bevelEnabled: true, bevelSize: 9, bevelThickness: 21, bevelSegments: 5, curveSegments: 10 });
+export function letra(caracter: string, alto: number, c: Color, canto: Color, trazado = GLIFOS[caracter]) {
+  const geo = new THREE.ExtrudeGeometry(contorno(trazado), { depth: 176, bevelEnabled: true, bevelSize: 9, bevelThickness: 21, bevelSegments: 5, curveSegments: 10 });
   geo.computeBoundingBox();
   const b = geo.boundingBox!, e = alto / 1000;
   geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -95);

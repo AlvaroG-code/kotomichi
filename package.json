@@ -14,7 +14,10 @@
     "test:web": "playwright test",
     "probar-copia": "node scripts/probar-copia.mjs",
     "fuji": "node scripts/fuji.mjs",
-    "fotos": "node scripts/fotos.mjs"
+    "fotos": "node scripts/fotos.mjs",
+    "guiones": "node scripts/guiones.mjs",
+    "actores": "node scripts/actores.mjs",
+    "dibujos": "node scripts/dibujos.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

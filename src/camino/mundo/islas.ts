@@ -4,10 +4,10 @@ import { habitacion, type Gesto } from './habitacion';
 import { cantoDe, pavimento } from './suelos';
 import { pestanas } from './utiles';
 import { cieloDelFuji, fuji } from './fuji';
-import { abuela, ana, cuenco, parPalillos, peana, tia } from './figuras';
+import { abuela, sara, cuenco, parPalillos, peana, tia } from './figuras';
 import { C, aro, bola, caja, casa, cerezo, cil, edificio, farol, fundir, gato, grupo, letra, luz, maquina, pagoda, persona, pino, puente, rotulo, semaforo, suelo, prado, taxi, tejado, torii, torno, torre, tubo, vagon, vivo, de, oscuro, shoji, vidrio } from './piezas';
 
-export interface Isla { grupo: THREE.Group; /** Junta las piezas. Va aparte para repartir el trabajo entre dos cuadros. */ unir: () => void; animar: (t: number) => void; /** Reacción de un objeto de la isla cuando se le llama desde el HTML. */ gesto?: (g: Gesto) => void }
+export interface Isla { grupo: THREE.Group; /** Junta las piezas. Va aparte para repartir el trabajo entre dos cuadros. */ unir: () => void; animar: (t: number) => void; /** Reacción de un objeto de la isla cuando se le llama desde el HTML. */ gesto?: (g: Gesto) => void; /** Avisa de cuánto ha girado la isla, para lo que tiene que quedarse detrás. */ mirar?: (giro: number) => void }
 /** Radio de cada isla en unidades del modelo. Lo usa la escena para ajustarla a su hueco en la página. */
 export const RADIO = 4;
 
@@ -78,6 +78,11 @@ function compras(): Isla {
     caja(3.4, 1.35, 0.06, vidrio('#eafcff'), 0, 0.16, 0.61, 0.02), caja(4.3, 0.1, 0.55, C.acera, 0, 0, 0.8, 0.02), ...[0, 1, 2].map((k) => caja(3.3, 0.03, 0.1, C.acera, 0, 0.35 + k * 0.33, 0.64, 0.005)), caja(4.12, 0.1, 2.5, oscuro(C.acera, 0.7), 0, 2.36, -0.6, 0.02), ...[-1.7, -0.6, 0.6, 1.7].map((x) => caja(0.08, 1.4, 0.1, C.tinta, x, 0.12, 0.62, 0.02)),
     ...[C.shu, C.sol, C.gunjo, C.rosa, C.menta, C.shu].map((c, i) => caja(0.3, 0.32 + (i % 3) * 0.14, 0.05, c, -1.42 + (i % 3) * 0.32 + (i > 2 ? 2.2 : 0), 0.2, 0.66, 0.03)),
     ...[-0.38, 0, 0.38].map((x) => caja(0.35, 0.55, 0.04, C.gunjo, x, 1.05, 0.7, 0.01)),
+    // Por detrás: almacén, aire acondicionado y cajas del reparto
+    grupo(0, 0, -1.8, Math.PI, 1, caja(0.95, 1.5, 0.06, C.gunjo, -0.9, 0.02, 0.01, 0.02), caja(0.4, 0.4, 0.05, vidrio('#fff3c4'), -0.9, 0.95, 0.04, 0.01), caja(0.06, 0.16, 0.06, C.sol, -0.55, 0.72, 0.05, 0.01), caja(1.25, 0.06, 0.45, C.shu, -0.9, 1.56, 0.2, 0.02),
+      caja(1.3, 0.5, 0.05, vidrio('#eafcff'), 0.95, 0.98, 0.01, 0.01), ...[0.52, 0.95, 1.38].map((x) => caja(0.05, 0.5, 0.07, C.tinta, x, 0.98, 0.015, 0.005)), caja(0.72, 0.52, 0.3, C.blanco, 0.5, 0.06, 0.2, 0.04), aro(0.17, 0.02, C.tinta, 0.5, 0.32, 0.36), aro(0.09, 0.02, C.tinta, 0.5, 0.32, 0.36),
+      caja(0.48, 0.34, 0.4, C.sol, 1.25, 0, 0.35, 0.03), caja(0.48, 0.34, 0.4, C.menta, 1.75, 0, 0.35, 0.03), caja(0.48, 0.34, 0.4, C.shu, 1.5, 0.35, 0.33, 0.03)),
+    ...[-1, 1].map((l) => grupo(l * 2, 0, -0.8, (l * Math.PI) / 2, 1, caja(1.1, 0.9, 0.05, C.gunjo, 0, 0.45, 0, 0.02), caja(0.96, 0.76, 0.05, [C.rosa, C.menta][(l + 1) / 2], 0, 0.52, 0.012, 0.02), bola(0.2, C.blanco, 0, 0.9, 0.03))),
     grupo(-2.65, 0, 0.95, 0.35, 1, maquina()), grupo(2.65, 0, 0.95, -0.35, 1, maquina(C.gunjo)),
     cil(0.04, 0.04, 2.9, C.tinta, -1.9, 0, 2.1), grupo(-1.6, 0.9, 2.1, 0, 1, rotulo('おにぎり', C.rosa, C.blanco, 1.9)),
     grupo(0.55, 0, 2.2, 0.3, 1.25, persona(C.shu, false)), grupo(1.75, 0, 2.1, 0, 1, farol(0.8)).translateY(0.35), grupo(2.9, 0, -1.4, 0, 0.9, pino()),
@@ -89,12 +94,19 @@ function cadaDia(): Isla {
   for (const m of [min, hora]) { m.geometry = m.geometry.clone(); m.geometry.translate(0, m === min ? 0.36 : 0.24, 0); m.position.set(0, 0, 0.24); }
   const esfera = cil(1.05, 1.05, 0.3, C.blanco); esfera.position.y = 0; esfera.rotation.x = Math.PI / 2;
   const marco = aro(1.05, 0.14, C.rosa);
-  const reloj = vivo(grupo(1.75, 1.95, 1, -0.25, 1, esfera, marco, min, hora, bola(0.3, C.sol, -0.7, 1.05, 0), bola(0.3, C.sol, 0.7, 1.05, 0),
+  // El dorso del despertador: tapa de color, tornillos y la llave de darle cuerda
+  const tapa = cil(0.98, 0.98, 0.06, C.menta, 0, 0, 0, 40), eje = cil(0.07, 0.07, 0.3, C.tinta, 0, 0, 0, 12); tapa.rotation.x = eje.rotation.x = -Math.PI / 2;
+  const dorso = grupo(0, 0, -0.02, 0, 1, tapa, eje, aro(0.17, 0.06, C.sol, -0.17, 0, -0.3), aro(0.17, 0.06, C.sol, 0.17, 0, -0.3), ...[0, 1, 2, 3].map((i) => bola(0.06, C.tinta, Math.cos(i * 1.571 + 0.785) * 0.74, Math.sin(i * 1.571 + 0.785) * 0.74, -0.06)));
+  const reloj = vivo(grupo(1.75, 1.95, 1, -0.25, 1, esfera, marco, dorso, min, hora, bola(0.3, C.sol, -0.7, 1.05, 0), bola(0.3, C.sol, 0.7, 1.05, 0),
     ...Array.from({ length: 12 }, (_, i) => bola(0.05, C.tinta, Math.sin((i * Math.PI) / 6) * 0.82, Math.cos((i * Math.PI) / 6) * 0.82, 0.15))));
   return armar([
     ...pisar('calendario', C.rosa, true), reloj, cil(0.09, 0.12, 1, C.tinta, 1.75, 0, 1),
     grupo(-1.1, 0, -0.6, 0.12, 1, caja(2.75, 0.12, 2.15, C.acera), caja(2.6, 1.3, 2, C.crema, 0, 0, 0, 0.03), caja(2.6, 1.2, 2, de('pared', C.menta), 0.12, 1.35, 0, 0.03), ...[-1.27, 0, 1.27].map((x) => caja(0.09, 1.3, 0.09, C.madera, x, 0, 0.99, 0.01)), ...[-1.15, 1.4].map((x) => caja(0.09, 1.2, 0.09, C.blanco, x, 1.35, 0.99, 0.01)), ...[-0.65, 0.5].flatMap((x) => [shoji(0.8, 0.8, x, 0.24, 1.01), caja(0.88, 0.68, 0.04, C.blanco, x + 0.1, 1.61, 1.005, 0.01), caja(0.8, 0.6, 0.05, vidrio(C.sol), x + 0.1, 1.65, 1.01, 0.01), caja(0.03, 0.6, 0.07, C.blanco, x + 0.1, 1.65, 1.015, 0.005)]),
-      caja(2.7, 0.12, 0.6, C.blanco, 0.1, 1.28, 1.2), ...Array.from({ length: 11 }, (_, i) => cil(0.025, 0.025, 0.42, C.tinta, -1.15 + i * 0.25, 1.4, 1.46, 8)), caja(2.65, 0.05, 0.05, C.tinta, 0.1, 1.82, 1.46, 0.01), tejado(3.5, 2.9, 1.15, C.gunjo, 2.6, 0.5)),
+      caja(2.7, 0.12, 0.6, C.blanco, 0.1, 1.28, 1.2), ...Array.from({ length: 11 }, (_, i) => cil(0.025, 0.025, 0.42, C.tinta, -1.15 + i * 0.25, 1.4, 1.46, 8)), caja(2.65, 0.05, 0.05, C.tinta, 0.1, 1.82, 1.46, 0.01), tejado(3.5, 2.9, 1.15, C.gunjo, 2.6, 0.5),
+      // Por detrás y por los lados: puertas de papel, ventanas y tendedero
+      grupo(0, 0, -1, Math.PI, 1, shoji(1.5, 0.95, -0.45, 0.12, 0.02), caja(0.6, 1, 0.05, C.madera, 0.85, 0.05, 0.01, 0.01), caja(1.75, 0.08, 0.4, C.madera, -0.45, 0, 0.2, 0.02), ...[-0.85, 0.35].map((x) => caja(0.78, 0.62, 0.05, vidrio('#fff3c4'), x, 1.65, 0.01, 0.01)), ...[-0.85, 0.35].flatMap((x) => [caja(0.04, 0.62, 0.07, C.blanco, x, 1.65, 0.015, 0.004), caja(0.92, 0.06, 0.14, C.blanco, x, 1.6, 0.04, 0.01)])),
+      ...[-1, 1].map((l) => grupo(l > 0 ? 1.42 : -1.18, 0, 0, (l * Math.PI) / 2, 1, caja(0.8, 0.6, 0.05, vidrio('#fff3c4'), 0, 1.65, 0.01, 0.01), caja(0.04, 0.6, 0.07, C.blanco, 0, 1.65, 0.015, 0.004), caja(0.94, 0.06, 0.14, C.blanco, 0, 1.6, 0.04, 0.01))),
+      ...[-1, 1].map((l) => grupo(l * 1.3, 0, 0.1, (l * Math.PI) / 2, 1, shoji(0.95, 0.8, 0, 0.2, 0.02)))),
     ...[C.rosa, C.sol, C.blanco].map((c, i) => caja(0.4, 0.5, 0.04, c, -1.9 + i * 0.55, 0.95, 1.85, 0.05)), tubo([[-2.5, 1.5, 1.85], [-1.4, 1.42, 1.85], [-0.2, 1.5, 1.85]], 0.02, C.tinta), cil(0.05, 0.05, 1.55, C.madera, -2.5, 0, 1.85), cil(0.05, 0.05, 1.55, C.madera, -0.2, 0, 1.85),
     grupo(2.2, 0, -1.6, 0, 1, edificio(1.3, 2.7, 1.2, C.gunjo)), grupo(-3.1, 0, 0.3, 0, 0.8, pino()), grupo(0.55, 0, 2.55, 0.2, 1.2, persona(C.shu, true)), grupo(2.95, 0, -0.2, 0, 0.7, cerezo()),
   ], (t) => { min.rotation.z = -t * 0.9; hora.rotation.z = -t * 0.075 + 1; reloj.rotation.z = Math.sin(t * 9) * 0.03 * Math.max(0, Math.sin(t * 0.8)); });
@@ -150,7 +162,11 @@ function natural(): Isla {
   const faroles = [-1.6, -0.75, 0.1, 0.95].map((x, i) => { const f = vivo(farol(0.95, i % 2 ? C.sol : C.shu)); f.position.set(x - 0.3, 1.95, 1.35); return f; });
   return armar([
     ...pisar('callejon', C.rosa), minino, ...faroles,
-    grupo(-0.6, 0, -0.5, 0, 1, caja(3.7, 2.3, 2.3, C.madera, 0, 0, 0, 0.03), ...Array.from({ length: 9 }, (_, i) => caja(0.03, 0.62, 0.03, oscuro(C.madera, 0.6), -1.7 + i * 0.425, 0.05, 1.16, 0.005)), ...[-1.8, 1.8].map((x) => caja(0.16, 2.3, 0.16, oscuro(C.madera, 0.7), x, 0, 1.12, 0.02)), caja(3, 1.2, 0.06, luz('#ffd27a'), 0, 0.55, 1.16), ...Array.from({ length: 6 }, (_, i) => cil(0.05, 0.06, 0.2, [C.gunjo, C.shu, C.blanco, C.menta, C.rosa, C.sol][i], -1.2 + i * 0.48, 1.12, 1.22, 14)), caja(2.9, 0.04, 0.12, C.madera, 0, 1.08, 1.21, 0.01), caja(3.6, 0.16, 0.65, C.crema, 0, 0.75, 1.45), ...[-1.2, -0.4, 0.4, 1.2].map((x, i) => caja(0.72, 0.55, 0.04, i % 2 ? C.gunjo : C.blanco, x, 1.42, 1.24, 0.01)), tejado(4.7, 3.7, 1.1, C.gunjo, 2.35, 0.55), caja(2.6, 0.2, 0.24, C.tinta, 0, 3.4, 0)),
+    grupo(-0.6, 0, -0.5, 0, 1, caja(3.7, 2.3, 2.3, C.madera, 0, 0, 0, 0.03), ...Array.from({ length: 9 }, (_, i) => caja(0.03, 0.62, 0.03, oscuro(C.madera, 0.6), -1.7 + i * 0.425, 0.05, 1.16, 0.005)), ...[-1.8, 1.8].map((x) => caja(0.16, 2.3, 0.16, oscuro(C.madera, 0.7), x, 0, 1.12, 0.02)), caja(3, 1.2, 0.06, luz('#ffd27a'), 0, 0.55, 1.16), ...Array.from({ length: 6 }, (_, i) => cil(0.05, 0.06, 0.2, [C.gunjo, C.shu, C.blanco, C.menta, C.rosa, C.sol][i], -1.2 + i * 0.48, 1.12, 1.22, 14)), caja(2.9, 0.04, 0.12, C.madera, 0, 1.08, 1.21, 0.01), caja(3.6, 0.16, 0.65, C.crema, 0, 0.75, 1.45), ...[-1.2, -0.4, 0.4, 1.2].map((x, i) => caja(0.72, 0.55, 0.04, i % 2 ? C.gunjo : C.blanco, x, 1.42, 1.24, 0.01)), tejado(4.7, 3.7, 1.1, C.gunjo, 2.35, 0.55), caja(2.6, 0.2, 0.24, C.tinta, 0, 3.4, 0),
+      // Por detrás: la puerta de la cocina, una ventana encendida y los barriles
+      grupo(0, 0, -1.15, Math.PI, 1, caja(0.8, 1.5, 0.06, oscuro(C.madera, 0.55), -1, 0.02, 0.01, 0.01), ...[-0.2, 0.2].map((x) => caja(0.38, 0.5, 0.04, x < 0 ? C.gunjo : C.shu, -1 + x, 1.1, 0.07, 0.01)), caja(1.4, 0.62, 0.05, luz('#ffd27a'), 0.6, 1.15, 0.01, 0.01), ...[-0.1, 0.25, 0.6, 0.95, 1.3].map((x) => caja(0.05, 0.62, 0.08, oscuro(C.madera, 0.6), x, 1.15, 0.015, 0.005)), caja(1.55, 0.07, 0.2, oscuro(C.madera, 0.6), 0.6, 1.08, 0.06, 0.01),
+        ...[[0.3, 0], [0.92, 0], [0.61, 0.5]].map(([x, y]) => grupo(x, y, 0.34, 0, 1, cil(0.27, 0.27, 0.48, C.crema, 0, 0, 0, 20), cil(0.28, 0.28, 0.05, C.shu, 0, 0.08, 0, 20), cil(0.28, 0.28, 0.05, C.shu, 0, 0.35, 0, 20)))),
+      ...[-1, 1].map((l) => grupo(l * 1.85, 0, 0, (l * Math.PI) / 2, 1, caja(0.9, 0.6, 0.05, luz('#ffd27a'), 0, 1.15, 0.01, 0.01), ...[-0.22, 0, 0.22].map((x) => caja(0.05, 0.6, 0.08, oscuro(C.madera, 0.6), x, 1.15, 0.015, 0.005))))),
     ...[-1.7, -0.8, 0.1].map((x) => grupo(x, 0, 1.75, 0, 1, cil(0.24, 0.24, 0.1, C.shu, 0, 0.45, 0), cil(0.05, 0.05, 0.45, C.tinta))), grupo(-0.8, 0.12, 2, Math.PI, 1.1, persona(C.menta, true)), grupo(-1.75, 0.12, 2, Math.PI - 0.5, 1.1, persona(C.sol, true, '#5a2b1f')),
     grupo(2.45, 0, -1.3, 0, 1, edificio(1.3, 3.6, 1.2, C.noche)), grupo(1.75, 1.6, -0.55, 0, 1, rotulo('すし', C.rosa, C.blanco, 1.6)), grupo(3, 1.1, -0.6, 0, 1, rotulo('カフェ', C.menta, C.tinta, 1.9)), grupo(-3.1, 0, 0.9, 0.3, 0.95, maquina(C.gunjo)), grupo(-3, 0, -1.2, 0, 1, pino()),
   ], (t) => { brazo.rotation.x = Math.sin(t * 3) * 0.35 - 0.1; faroles.forEach((f, i) => { f.rotation.z = Math.sin(t * 1.3 + i) * 0.09; }); });
@@ -160,12 +176,15 @@ function elPaso(): Isla {
   const ALTO = 2.9, R = 3.4, FONDO = -0.65, cielo = cieloDelFuji(R, ALTO), detras = vivo(grupo(0, 0, FONDO, 0, 1, ...cielo.piezas));
   const peregrino = vivo(fundir(persona(C.menta, true)));
   peregrino.position.set(0.3, 0.02, 3.35); peregrino.rotation.y = Math.PI - 0.35;
-  return armar([
+  const isla = armar([
     suelo(RADIO, C.hierba, C.hierba, C.shu), detras, peregrino, grupo(0, 0, FONDO, 0, 1, fuji(R, ALTO)), ...Array.from({ length: 9 }, (_, i) => caja(0.92 - i * 0.045, 0.06 * (i + 1), 0.16, C.acera, 0, 0, 2.75 - i * 0.125, 0.015)),
     caja(0.8, 0.03, 0.9, C.acera, 0, 0, 3.35, 0.01),
     grupo(0, 0, 2.92, 0, 0.56, torii()), grupo(0, 0.46, 1.85, 0, 0.32, torii()), grupo(-2.55, 0, 1.75, 0, 0.8, cerezo()), grupo(2.85, 0, 1.5, 0, 0.75, pino()), grupo(-1.55, 0, 2.85, 0, 0.5, pino()), grupo(1.95, 0, 2.6, -0.2, 0.5, casa(C.shu)),
     ...[-0.92, 0.92].map((x) => grupo(x, 0.36, 3.2, 0, 0.6, farol(0.8, C.sol))), grupo(3.35, 0, 0.35, 0, 1, edificio(0.7, 1.35, 0.7, C.menta)), grupo(-3.35, 0, 0.35, 0, 1, edificio(0.7, 1.7, 0.7, C.rosa, [C.sol, '#fff3c4'])),
   ], (t) => { cielo.animar(t); peregrino.position.y = 0.02 + Math.abs(Math.sin(t * 2.6)) * 0.08; });
+  // El sol y las nubes son cielo: la isla gira y ellos se quedan detrás del monte
+  isla.mirar = (giro) => { detras.rotation.y = -giro; };
+  return isla;
 }
 
 const inicio = (): Isla => { const h = habitacion(RADIO); return armar(h.piezas, h.animar, h.gesto); };
@@ -176,7 +195,7 @@ const figuras: Record<string, () => Isla> = {
   abuela: () => armar([peana(C.menta, 2.2), grupo(0, 0, 0, -0.15, 1, abuela().grupo)]),
   puente: () => armar([peana(C.hierba, 3.7), prado(3.7), agua(2.6, 0, 0), grupo(0, 0.05, 0, -0.3, 1.75, puente()), grupo(-2.6, 0, -1.5, 0, 1, cerezo()), grupo(2.7, 0, 1.3, 0, 0.8, pino())]),
   palillos: () => armar([peana(C.rosa, 3.7), ...cuenco(), ...parPalillos()]),
-  ana: () => armar([peana(C.rosa, 2.2), grupo(0, 0, 0, 0.1, 1, ana().grupo)]),
+  sara: () => armar([peana(C.rosa, 2.2), grupo(0, 0, 0, 0.1, 1, sara().grupo)]),
   'yo-kana': () => armar([caja(8, 0.4, 2, C.sol, 0, -0.42, 0, 0.18), ...['わ', 'た', 'し'].map((c, i) => { const l = letra(c, 2.75, C.blanco, C.gunjo); l.position.x = (i - 1) * 2.6; return l; })]),
   'yo-lectura': () => armar([caja(5.4, 0.4, 2, C.sol, 0, -0.42, 0, 0.18), (() => { const l = letra('私', 4, C.blanco, C.gunjo); return l; })(), ...['わ', 'た', 'し'].map((c, i) => { const l = letra(c, 1.05, C.sol, C.tinta); l.position.set((i - 1) * 1.25, 4.15, 0); return l; })]),
   ...Object.fromEntries(Object.entries(pestanas).map(([id, crear]) => [`tab-${id}`, () => armar(...crear())])),

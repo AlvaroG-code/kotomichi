@@ -1,0 +1,143 @@
+/**
+ * Vocabulario del curso. `acento` es la mora tras la que baja la voz (0: no baja), contrastado con Kanjium y Wiktionary.
+ * `una`: solo aparece en una de las dos fuentes. `null`: es una frase hecha o no está en ninguna, y no se enseña su línea.
+ */
+export interface Palabra { ja: string; kanji?: string; es: string; clase: string; tema: number; acento: number | null; una?: 'kanjium' | 'wiktionary'; nota?: string }
+const de = (tema: number, ...lista: Omit<Palabra, 'tema'>[]) => lista.map((p) => ({ ...p, tema }));
+const F = 'Frase hecha', N = 'Nombre', P = 'País';
+
+export const PALABRAS: Palabra[] = [
+  ...de(1,
+    { ja: 'おはよう', es: 'buenos días', clase: F, acento: 0, nota: 'Con amigos y familia, por la mañana.' },
+    { ja: 'おはようございます', es: 'buenos días (con respeto)', clase: F, acento: null },
+    { ja: 'こんにちは', es: 'hola, buenas tardes', clase: F, acento: 5, una: 'kanjium', nota: 'La última は suena «wa».' },
+    { ja: 'こんばんは', es: 'buenas noches (al llegar)', clase: F, acento: 5, una: 'kanjium', nota: 'La última は suena «wa».' },
+    { ja: 'おやすみなさい', es: 'buenas noches (al irse a dormir)', clase: F, acento: null },
+    { ja: 'さようなら', es: 'adiós', clase: F, acento: 4, nota: 'También se oye con la bajada en la quinta mora.' },
+    { ja: 'またね', es: 'hasta luego', clase: F, acento: null, nota: 'Con amigos.' },
+    // Las que se leen con los kana recién aprendidos
+    { ja: 'いえ', kanji: '家', es: 'casa', clase: N, acento: 2 },
+    { ja: 'うえ', kanji: '上', es: 'arriba', clase: N, acento: 0 },
+    { ja: 'あおい', kanji: '青い', es: 'azul', clase: 'Adjetivo い', acento: 2 },
+    { ja: 'いい', es: 'bueno, que está bien', clase: 'Adjetivo い', acento: 1 }),
+  ...de(2,
+    { ja: 'ありがとう', es: 'gracias', clase: F, acento: 2 },
+    { ja: 'ありがとうございます', es: 'muchas gracias (con respeto)', clase: F, acento: null },
+    { ja: 'どういたしまして', es: 'de nada', clase: F, acento: 1, una: 'kanjium' },
+    { ja: 'すみません', es: 'perdón, disculpe', clase: F, acento: 4 },
+    { ja: 'ごめんなさい', es: 'lo siento', clase: F, acento: 5, una: 'wiktionary' },
+    { ja: 'どうぞ', es: 'adelante, toma', clase: F, acento: 1 },
+    { ja: 'どうも', es: 'gracias (corto)', clase: F, acento: 1 },
+    { ja: 'だいじょうぶ', kanji: '大丈夫', es: 'no pasa nada, está bien', clase: F, acento: 3 },
+    { ja: 'はい', es: 'sí', clase: F, acento: 1 },
+    { ja: 'いいえ', es: 'no', clase: F, acento: 3, una: 'wiktionary' },
+    // Las que se leen con los kana recién aprendidos
+    { ja: 'えき', kanji: '駅', es: 'estación', clase: N, acento: 1 },
+    { ja: 'あかい', kanji: '赤い', es: 'rojo', clase: 'Adjetivo い', acento: 0 },
+    { ja: 'ここ', es: 'aquí', clase: N, acento: 0 },
+    { ja: 'いく', kanji: '行く', es: 'ir', clase: 'Verbo', acento: 0 }),
+  ...de(3,
+    { ja: 'はじめまして', es: 'encantado, encantada', clase: F, acento: 4, nota: 'Solo la primera vez que ves a alguien.' },
+    { ja: 'わたし', kanji: '私', es: 'yo', clase: N, acento: 0 },
+    { ja: 'なまえ', kanji: '名前', es: 'nombre', clase: N, acento: 0 },
+    { ja: 'がくせい', kanji: '学生', es: 'estudiante', clase: N, acento: 0 },
+    { ja: 'せんせい', kanji: '先生', es: 'profesor, profesora', clase: N, acento: 3 },
+    { ja: 'よろしく', es: 'un placer, cuento contigo', clase: F, acento: 2, una: 'kanjium', nota: 'También se dice plano.' },
+    // Las que se leen con los kana recién aprendidos
+    { ja: 'はな', kanji: '花', es: 'flor', clase: N, acento: 2 },
+    { ja: 'かわ', kanji: '川', es: 'río', clase: N, acento: 2 },
+    { ja: 'した', kanji: '下', es: 'abajo', clase: N, acento: 0 },
+    { ja: 'あした', kanji: '明日', es: 'mañana (el día siguiente)', clase: N, acento: 3 }),
+  ...de(4,
+    { ja: 'くに', kanji: '国', es: 'país', clase: N, acento: 0 },
+    { ja: 'どこ', es: 'dónde', clase: 'Pregunta', acento: 1 },
+    { ja: 'ひと', kanji: '人', es: 'persona', clase: N, acento: 0 },
+    { ja: 'にほん', kanji: '日本', es: 'Japón', clase: P, acento: 2 },
+    { ja: 'にほんじん', kanji: '日本人', es: 'japonés, japonesa', clase: N, acento: 4 },
+    { ja: 'スペイン', es: 'España', clase: P, acento: 2, una: 'wiktionary' },
+    { ja: 'メキシコ', es: 'México', clase: P, acento: 0, una: 'wiktionary' },
+    { ja: 'アルゼンチン', es: 'Argentina', clase: P, acento: 3, una: 'wiktionary' },
+    { ja: 'コロンビア', es: 'Colombia', clase: P, acento: 2, una: 'wiktionary' },
+    { ja: 'ペルー', es: 'Perú', clase: P, acento: 1, una: 'wiktionary' },
+    // Las que se leen con los kana recién aprendidos
+    { ja: 'あさ', kanji: '朝', es: 'mañana (parte del día)', clase: N, acento: 1 },
+    { ja: 'いす', kanji: '椅子', es: 'silla', clase: N, acento: 0 },
+    { ja: 'さかな', kanji: '魚', es: 'pez, pescado', clase: N, acento: 0, una: 'kanjium' },
+    { ja: 'ほし', kanji: '星', es: 'estrella', clase: N, acento: 0 }),
+  ...de(5,
+    { ja: 'しごと', kanji: '仕事', es: 'trabajo', clase: N, acento: 0 },
+    { ja: 'なん', kanji: '何', es: 'qué', clase: 'Pregunta', acento: 1, nota: 'Suelta es なに; delante de です se queda en なん.' },
+    { ja: 'かいしゃいん', kanji: '会社員', es: 'empleado, empleada de empresa', clase: N, acento: 3 },
+    { ja: 'いしゃ', kanji: '医者', es: 'médico, médica', clase: N, acento: 0 },
+    { ja: 'てんいん', kanji: '店員', es: 'dependiente, dependienta', clase: N, acento: 0 },
+    { ja: 'エンジニア', es: 'ingeniero, ingeniera', clase: N, acento: 3, una: 'kanjium' },
+    { ja: 'だいがくせい', kanji: '大学生', es: 'universitario, universitaria', clase: N, acento: 3 },
+    { ja: 'こうこうせい', kanji: '高校生', es: 'estudiante de instituto', clase: N, acento: 3 },
+    { ja: 'そう', es: 'así', clase: 'Adverbio', acento: 0 },
+    // Las que se leen con los kana recién aprendidos
+    { ja: 'くつ', kanji: '靴', es: 'zapatos', clase: N, acento: 2 },
+    { ja: 'とけい', kanji: '時計', es: 'reloj', clase: N, acento: 0 },
+    { ja: 'つくえ', kanji: '机', es: 'escritorio', clase: N, acento: 0 },
+    { ja: 'ちかてつ', kanji: '地下鉄', es: 'metro', clase: N, acento: 0 }),
+  ...de(6,
+    { ja: 'いぬ', kanji: '犬', es: 'perro', clase: N, acento: 2 },
+    { ja: 'ねこ', kanji: '猫', es: 'gato', clase: N, acento: 1 },
+    { ja: 'みんな', es: 'todos', clase: N, acento: 3 },
+    { ja: 'ほんとう', kanji: '本当', es: 'verdad', clase: N, acento: 0 },
+    { ja: 'ちがいます', kanji: '違います', es: 'no, se equivoca', clase: F, acento: null },
+    // Las que se leen con los kana recién aprendidos
+    { ja: 'ふね', kanji: '船', es: 'barco', clase: N, acento: 1 },
+    { ja: 'さいふ', kanji: '財布', es: 'cartera', clase: N, acento: 0 },
+    { ja: 'おかね', kanji: 'お金', es: 'dinero', clase: N, acento: 0 },
+    { ja: 'ひこうき', kanji: '飛行機', es: 'avión', clase: N, acento: 2 }),
+  ...de(7,
+    { ja: 'ともだち', kanji: '友達', es: 'amigo, amiga', clase: N, acento: 0 },
+    { ja: 'かぞく', kanji: '家族', es: 'familia', clase: N, acento: 1 },
+    { ja: 'かれ', kanji: '彼', es: 'él, novio', clase: N, acento: 1 },
+    { ja: 'かのじょ', kanji: '彼女', es: 'ella, novia', clase: N, acento: 1 },
+    { ja: 'こちら', es: 'esta persona, por aquí', clase: N, acento: 0 },
+    { ja: 'だれ', kanji: '誰', es: 'quién', clase: 'Pregunta', acento: 1 },
+    { ja: 'ほん', kanji: '本', es: 'libro', clase: N, acento: 1 },
+    { ja: 'かばん', es: 'bolso, mochila', clase: N, acento: 0 },
+    { ja: 'でんわ', kanji: '電話', es: 'teléfono', clase: N, acento: 0 },
+    { ja: 'ばんごう', kanji: '番号', es: 'número', clase: N, acento: 3 },
+    { ja: 'メール', es: 'correo electrónico', clase: N, acento: 1, nota: 'También se dice plano.' },
+    // Las que se leen con los kana recién aprendidos
+    { ja: 'うみ', kanji: '海', es: 'mar', clase: N, acento: 1 },
+    { ja: 'あめ', kanji: '雨', es: 'lluvia', clase: N, acento: 1 },
+    { ja: 'まち', kanji: '町', es: 'ciudad, barrio', clase: N, acento: 2 },
+    { ja: 'みみ', kanji: '耳', es: 'oreja, oído', clase: N, acento: 2 },
+    { ja: 'やま', kanji: '山', es: 'montaña', clase: N, acento: 2 },
+    { ja: 'ゆき', kanji: '雪', es: 'nieve', clase: N, acento: 2 },
+    { ja: 'へや', kanji: '部屋', es: 'habitación', clase: N, acento: 2 },
+    { ja: 'やすみ', kanji: '休み', es: 'descanso, día libre', clase: N, acento: 3 }),
+  ...de(8,
+    { ja: 'にほんご', kanji: '日本語', es: 'idioma japonés', clase: N, acento: 0 },
+    { ja: 'えいご', kanji: '英語', es: 'idioma inglés', clase: N, acento: 0 },
+    { ja: 'わかります', kanji: '分かります', es: 'entiendo', clase: 'Verbo', acento: null },
+    { ja: 'すこし', kanji: '少し', es: 'un poco', clase: 'Adverbio', acento: 2 },
+    { ja: 'じょうず', kanji: '上手', es: 'que se le da bien', clase: 'Adjetivo な', acento: 3, nota: 'Se dice de los demás, no de uno mismo.' },
+    { ja: 'まだまだ', es: 'todavía me falta mucho', clase: F, acento: 1, una: 'kanjium' },
+    { ja: 'もういちど', kanji: 'もう一度', es: 'otra vez', clase: 'Adverbio', acento: null },
+    { ja: 'ゆっくり', es: 'despacio', clase: 'Adverbio', acento: 3 },
+    { ja: 'おねがいします', es: 'por favor', clase: F, acento: null },
+    // Las que se leen con los kana recién aprendidos
+    { ja: 'さくら', kanji: '桜', es: 'cerezo en flor', clase: N, acento: 0 },
+    { ja: 'とり', kanji: '鳥', es: 'pájaro', clase: N, acento: 0 },
+    { ja: 'くるま', kanji: '車', es: 'coche', clase: N, acento: 0 },
+    { ja: 'いろ', kanji: '色', es: 'color', clase: N, acento: 2 }),
+];
+export const palabraDe = (ja: string) => PALABRAS.find((p) => p.ja === ja);
+
+/** Lo que no es vocabulario: partículas, terminaciones y nombres propios, con el tema en que aparece. */
+export const PIEZAS: Record<string, number> = {
+  は: 3, です: 3, さん: 1, お: 3, か: 4, じん: 4, も: 6, じゃないです: 6, の: 7, ご: 8, ね: 8,
+  サラ: 1, ケン: 1, ユイ: 1, もり: 1, ルイス: 1, ミミ: 6,
+};
+/** Cómo se pregunta por una palabra cuando su traducción completa queda rara en una pregunta. */
+const CORTO: Record<string, string> = {
+  いい: 'bueno', だいじょうぶ: 'no pasa nada', どうぞ: 'adelante', はじめまして: 'encantado (al conocer a alguien)', よろしく: 'un placer (al presentarte)', さかな: 'pez', かれ: 'él', かのじょ: 'ella',
+  こちら: 'esta persona (al presentarla)', かばん: 'bolso', まち: 'ciudad', みみ: 'oreja', やすみ: 'día libre', さくら: 'cerezo', じょうず: 'que se le da bien algo', まだまだ: 'todavía me falta mucho', いしゃ: 'médico', てんいん: 'dependiente de una tienda',
+  エンジニア: 'ingeniero', だいがくせい: 'universitario', かいしゃいん: 'empleado de una empresa', せんせい: 'profesor', にほんじん: 'japonés (la persona)', にほんご: 'japonés (el idioma)', えいご: 'inglés (el idioma)', ちがいます: 'se equivoca', ともだち: 'amigo',
+};
+export const cortoDe = (ja: string) => CORTO[ja] ?? palabraDe(ja)!.es;

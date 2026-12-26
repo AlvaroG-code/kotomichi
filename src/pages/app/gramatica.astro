@@ -1,0 +1,33 @@
+---
+/** La guía de gramática: todos los puntos de la sección 1 juntos, para volver a ellos cuando haga falta. */
+import '../../styles/leccion.css';
+import App from '../../layouts/App.astro';
+import Regla from '../../components/Gramatica.astro';
+import { nombreDe, rutaDe } from '../../data/curso/repartir';
+import { SECCION1, TEMAS1 } from '../../data/curso/seccion1';
+import { pintarMezcla } from '../../lib/pintar';
+const temas = TEMAS1.map((t) => ({ t, suyas: SECCION1.flatMap((l) => (l.tema === t.id && l.gramatica ? [{ l, g: l.gramatica }] : [])) }));
+---
+<App titulo="Gramática" descripcion="La gramática japonesa de Encuentros, explicada en español y pieza a pieza.">
+  <header class="cabeza">
+    <h1>Gramática</h1>
+    <p>Todo lo que explican las lecciones de Encuentros, junto. Cada color es un papel en la frase:</p>
+    <ul class="clave"><li class="p-tema">de quién o de qué hablo</li><li class="p-marca">piezas cortas que marcan algo</li><li class="p-dato">lo que cuento</li><li class="p-cierre">lo que cierra la frase</li></ul>
+    <nav aria-label="Puntos de gramática"><ul>{temas.flatMap((x) => x.suyas.map(({ g }) => <li><a href={`#${g.ancla}`} set:html={pintarMezcla(g.nombre)} /></li>))}</ul></nav>
+    <p><a href="/app/parada/encuentros/">Volver a Encuentros</a></p>
+  </header>
+  {temas.map(({ t, suyas }) => <section aria-labelledby={`tema-${t.id}`}>
+    <h2 id={`tema-${t.id}`}><small>Tema {t.id}</small> {t.nombre}</h2>
+    {suyas.map(({ l, g }) => <article id={g.ancla}><Regla p={g} nivel="h3" /><p class="de">Sale en la <a href={rutaDe(l)}>lección {nombreDe(l)}</a>.</p></article>)}
+  </section>)}
+</App>
+<style>
+  .cabeza, section { width: min(100%, 60rem); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; } section { margin-top: 2.6rem; }
+  .cabeza > p { font-size: 1.12rem; max-width: 60ch; }
+  .clave { display: flex; flex-wrap: wrap; gap: 0.5rem; color: var(--tinta); } .clave li { padding: 0.35rem 0.8rem; border-radius: 0.4rem; border-bottom: 0.25rem solid var(--canto); background: var(--cara); font-weight: 700; }
+  .p-tema { --cara: #d3f3ee; --canto: #0c8276; } .p-marca { --cara: #ffe9a8; --canto: #b98700; } .p-dato { --cara: #e6e3fb; --canto: #3b2fe0; } .p-cierre { --cara: #ffd9e7; --canto: #b32562; }
+  nav ul { columns: 18rem; } nav li { break-inside: avoid; } nav a { display: block; padding-block: 0.35rem; }
+  h2 small { display: block; font: 400 1rem/1.4 var(--moderna); }
+  article { scroll-margin-top: 6rem; padding: 1.6rem 1.8rem; border-radius: 0.9rem; background: var(--blanco); color: var(--tinta); box-shadow: 0 0.35rem 0 #aaa2e0; } .de { width: min(100%, 52rem); margin: 1rem auto 0; } .de a { color: var(--gunjo); }
+  @media (max-width: 40rem) { article { padding: 1.1rem 1rem; } }
+</style>

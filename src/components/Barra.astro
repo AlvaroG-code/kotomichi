@@ -1,7 +1,8 @@
 ---
 /** Barra de abajo en el móvil: lo que más se usa queda a mano del pulgar y el resto está en «Más». */
 import { menu } from '../data/menu';
-const actual = Astro.url.pathname.replace(/\/?$/, '/');
+// Las paradas son parte del camino
+const actual = Astro.url.pathname.replace(/\/?$/, '/').replace(/\/app\/parada\/.*/, '/app/camino/');
 const fijas = menu.filter((m) => ['Inicio', 'Camino', 'Kana', 'Vocabulario'].includes(m.nombre));
 const fuera = !fijas.some((m) => m.ruta === actual);
 ---

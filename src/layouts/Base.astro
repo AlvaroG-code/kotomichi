@@ -44,7 +44,7 @@ const imagen = Astro.site ? new URL('/compartir.png', Astro.site) : undefined;
         var puede = d === 'si' || !((n.connection && n.connection.saveData) || (n.deviceMemory || 8) < 4 || (n.hardwareConcurrency || 8) < 4);
         if (puede && d !== 'no' && a !== 'no' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           r.dataset.telon = '';
-          setTimeout(function () { delete r.dataset.telon; }, 9000);
+          setTimeout(function () { delete r.dataset.telon; }, 12000);
         }
       })();
     </script>

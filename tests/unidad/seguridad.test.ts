@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-const ANA = '00000000-0000-4000-8000-00000000000a', KEN = '00000000-0000-4000-8000-00000000000b';
+const SARA = '00000000-0000-4000-8000-00000000000a', KEN = '00000000-0000-4000-8000-00000000000b';
 let db: PGlite;
 
 /** Lo que Supabase trae ya puesto. Se le dan todos los permisos por defecto, como en los proyectos antiguos: así se prueba que los quitamos. */
@@ -35,7 +35,7 @@ beforeAll(async () => {
 }, 30000);
 beforeEach(async () => {
   await db.exec('delete from auth.users');
-  await db.query(`insert into auth.users (id, email, raw_user_meta_data) values ($1, 'ana@ejemplo.test', '{"full_name":"Ana Real"}'), ($2, 'ken@ejemplo.test', '{}')`, [ANA, KEN]);
+  await db.query(`insert into auth.users (id, email, raw_user_meta_data) values ($1, 'sara@ejemplo.test', '{"full_name":"Sara Real"}'), ($2, 'ken@ejemplo.test', '{}')`, [SARA, KEN]);
 });
 
 describe('un visitante sin cuenta', () => {
@@ -51,58 +51,76 @@ describe('un visitante sin cuenta', () => {
 describe('una persona con cuenta', () => {
   it('solo ve lo suyo', async () => {
     await importar(KEN, PROGRESO);
-    expect(await como(ANA, 'select id from public.profiles')).toEqual([{ id: ANA }]);
-    expect(await como(ANA, 'select * from public.item_state')).toEqual([]);
-    expect(await como(ANA, 'select * from public.lesson_progress')).toEqual([]);
+    expect(await como(SARA, 'select id from public.profiles')).toEqual([{ id: SARA }]);
+    expect(await como(SARA, 'select * from public.item_state')).toEqual([]);
+    expect(await como(SARA, 'select * from public.lesson_progress')).toEqual([]);
     expect(await como(KEN, 'select item from public.item_state')).toEqual([{ item: 'あ' }]);
   });
   it('cambia su perfil y no el de otra', async () => {
-    expect(await como(ANA, `update public.profiles set alias = 'Ana_1', visible = true returning id`)).toEqual([{ id: ANA }]);
-    expect(await como(ANA, `update public.profiles set alias = 'robado' where id = $1 returning id`, [KEN])).toEqual([]);
+    expect(await como(SARA, `update public.profiles set alias = 'Sara_1', visible = true returning id`)).toEqual([{ id: SARA }]);
+    expect(await como(SARA, `update public.profiles set alias = 'robado' where id = $1 returning id`, [KEN])).toEqual([]);
     // Dos alias iguales no pueden ser, ni cambiando mayúsculas
-    await expect(como(KEN, `update public.profiles set alias = 'ANA_1'`)).rejects.toThrow(/profiles_alias/);
+    await expect(como(KEN, `update public.profiles set alias = 'SARA_1'`)).rejects.toThrow(/profiles_alias/);
   });
   it('no se inventa progreso, ni cambia lo que lleva el servidor', async () => {
     for (const sql of [
-      `insert into public.item_state (user_id, tipo, item, estado) values ('${ANA}', 'kana', 'い', 3)`, `update public.item_state set estado = 3`, `delete from public.lesson_progress`,
-      `insert into public.lesson_progress (user_id, leccion, estado) values ('${ANA}', '1.1', 'hecha')`, `update public.profiles set invitado_importado = null`, `update public.profiles set id = '${KEN}'`,
+      `insert into public.item_state (user_id, tipo, item, estado) values ('${SARA}', 'kana', 'い', 3)`, `update public.item_state set estado = 3`, `delete from public.lesson_progress`,
+      `insert into public.lesson_progress (user_id, leccion, estado) values ('${SARA}', '1.1', 'hecha')`, `update public.profiles set invitado_importado = null`, `update public.profiles set id = '${KEN}'`,
       `insert into public.profiles (id) values ('${KEN}')`, `delete from public.profiles`, `truncate public.profiles cascade`, `select * from auth.users`, `create table private.x ()`, `select private.nuevo_perfil()`,
-    ]) await expect(como(ANA, sql), sql).rejects.toThrow(/permission denied/);
+    ]) await expect(como(SARA, sql), sql).rejects.toThrow(/permission denied/);
   });
-  it.each(['ab', 'con espacio', 'ana@ejemplo.test', '<b>ana</b>', 'Admin', 'x'.repeat(21)])('no puede llamarse «%s»', async (alias) => {
-    await expect(como(ANA, 'update public.profiles set alias = $1', [alias])).rejects.toThrow(/check constraint/);
+  it.each(['ab', 'con espacio', 'sara@ejemplo.test', '<b>sara</b>', 'Admin', 'x'.repeat(21)])('no puede llamarse «%s»', async (alias) => {
+    await expect(como(SARA, 'update public.profiles set alias = $1', [alias])).rejects.toThrow(/check constraint/);
   });
   it('sin alias no puede aparecer en público', async () => {
-    await expect(como(ANA, 'update public.profiles set visible = true')).rejects.toThrow(/check constraint/);
+    await expect(como(SARA, 'update public.profiles set visible = true')).rejects.toThrow(/check constraint/);
   });
   it('empieza oculta y sin el nombre de Google', async () => {
-    expect(await como(ANA, 'select alias, visible from public.profiles')).toEqual([{ alias: null, visible: false }]);
+    expect(await como(SARA, 'select alias, visible from public.profiles')).toEqual([{ alias: null, visible: false }]);
   });
 });
 
 describe('progreso de invitado', () => {
   it('se importa una vez y con topes', async () => {
-    expect((await importar(ANA, PROGRESO))[0].r).toEqual({ importado: true, lecciones: 1, items: 1 });
-    expect(await como(ANA, 'select estado, dias_acierto, fallos, memoria, proxima <= current_date + 7 as pronto from public.item_state')).toEqual([{ estado: 2, dias_acierto: 3, fallos: 0, memoria: 7, pronto: true }]);
-    expect(await como(ANA, 'select mejor from public.lesson_progress')).toEqual([{ mejor: 100 }]);
-    expect((await importar(ANA, { lecciones: [{ leccion: '1.2', estado: 'hecha' }], items: [] }))[0].r).toEqual({ importado: false });
+    expect((await importar(SARA, PROGRESO))[0].r).toEqual({ importado: true, lecciones: 1, items: 1 });
+    expect(await como(SARA, 'select estado, dias_acierto, fallos, memoria, proxima <= current_date + 7 as pronto from public.item_state')).toEqual([{ estado: 2, dias_acierto: 3, fallos: 0, memoria: 7, pronto: true }]);
+    expect(await como(SARA, 'select mejor from public.lesson_progress')).toEqual([{ mejor: 100 }]);
+    expect((await importar(SARA, { lecciones: [{ leccion: '1.2', estado: 'hecha' }], items: [] }))[0].r).toEqual({ importado: false });
   });
   it('rechaza lo que no tiene sentido y deja volver a intentarlo', async () => {
     for (const malo of [null, {}, { lecciones: {}, items: [] }, { lecciones: [{ leccion: '9.1', estado: 'hecha' }], items: [] }, { lecciones: [], items: Array.from({ length: 2001 }, (_, i) => ({ tipo: 'kana', item: `${i}` })) }])
-      await expect(importar(ANA, malo)).rejects.toThrow();
-    expect((await importar(ANA, PROGRESO))[0].r).toMatchObject({ importado: true });
+      await expect(importar(SARA, malo)).rejects.toThrow();
+    expect((await importar(SARA, PROGRESO))[0].r).toMatchObject({ importado: true });
+  });
+});
+
+describe('avance de las lecciones', () => {
+  const avance = (quien: string | null, datos: unknown) => como(quien, 'select public.guardar_avance($1)', [JSON.stringify(datos)]);
+  const UNO = { lecciones: [{ leccion: '1.1', estado: 'hecha', mejor: 900 }], items: [{ tipo: 'kana', item: 'あ', aciertos: 3, fallos: 1 }, { tipo: 'kana', item: 'い', aciertos: 0, fallos: 2 }] };
+  it('guarda lo mío, sin pasar de «en curso», y nadie más lo ve', async () => {
+    await avance(SARA, UNO);
+    await avance(SARA, { lecciones: [{ leccion: '1.1', estado: 'empezada', mejor: 10 }], items: [{ tipo: 'kana', item: 'あ', aciertos: 0, fallos: 1 }] });
+    expect(await como(SARA, 'select leccion, estado, mejor from lesson_progress')).toEqual([{ leccion: '1.1', estado: 'hecha', mejor: 100 }]);
+    expect(await como(SARA, 'select item, estado, dias_acierto, fallos from item_state order by item')).toEqual([{ item: 'あ', estado: 1, dias_acierto: 1, fallos: 2 }, { item: 'い', estado: 0, dias_acierto: 0, fallos: 2 }]);
+    expect(await como(KEN, 'select * from item_state')).toEqual([]);
+  });
+  it('rechaza a quien no ha entrado y lo que no es válido', async () => {
+    await expect(avance(null, UNO)).rejects.toThrow(/permission denied/);
+    await expect(avance(SARA, { lecciones: 'x', items: [] })).rejects.toThrow(/no válido/);
+    await expect(avance(SARA, { lecciones: [{ leccion: '9.1', estado: 'hecha' }], items: [] })).rejects.toThrow(/check constraint/);
+    await expect(avance(SARA, { lecciones: [], items: [{ tipo: 'puntos', item: 'x', aciertos: 1 }] })).rejects.toThrow(/check constraint/);
   });
 });
 
 describe('mis datos', () => {
   it('descarga lo propio y nada de otra persona', async () => {
-    await importar(ANA, PROGRESO);
-    const texto = JSON.stringify((await como(ANA, 'select public.mis_datos() as d'))[0].d);
-    expect(texto).toContain('ana@ejemplo.test'); expect(texto).toContain('あ'); expect(texto).not.toContain('ken@'); expect(texto).not.toContain(KEN);
+    await importar(SARA, PROGRESO);
+    const texto = JSON.stringify((await como(SARA, 'select public.mis_datos() as d'))[0].d);
+    expect(texto).toContain('sara@ejemplo.test'); expect(texto).toContain('あ'); expect(texto).not.toContain('ken@'); expect(texto).not.toContain(KEN);
   });
   it('borrar la cuenta se lleva todo lo suyo y solo lo suyo', async () => {
-    await importar(ANA, PROGRESO); await importar(KEN, PROGRESO);
-    await como(ANA, 'select public.borrar_cuenta()');
+    await importar(SARA, PROGRESO); await importar(KEN, PROGRESO);
+    await como(SARA, 'select public.borrar_cuenta()');
     for (const [tabla, id] of [['auth.users', 'id'], ['public.profiles', 'id'], ['public.lesson_progress', 'user_id'], ['public.item_state', 'user_id']])
       expect((await db.query(`select ${id} as id from ${tabla}`)).rows, tabla).toEqual([{ id: KEN }]);
   });
@@ -111,6 +129,6 @@ describe('mis datos', () => {
 it('todas las tablas públicas tienen reglas por fila, y las que se creen después nacen cerradas', async () => {
   expect((await db.query(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`)).rows).toEqual([]);
   await db.exec('create table public.futura (x int); create function public.futura_f() returns int language sql as $$ select 1 $$;');
-  await expect(como(ANA, 'select * from public.futura')).rejects.toThrow(/permission denied/);
-  await expect(como(ANA, 'select public.futura_f()')).rejects.toThrow(/permission denied/);
+  await expect(como(SARA, 'select * from public.futura')).rejects.toThrow(/permission denied/);
+  await expect(como(SARA, 'select public.futura_f()')).rejects.toThrow(/permission denied/);
 });

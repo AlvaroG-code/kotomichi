@@ -6,10 +6,25 @@ import Mundo from '../../camino/Mundo.astro';
   <Mundo detalle>
     <Fragment slot="titulo">
       <h1 id="t-camino">El camino</h1>
-      <p>Cada parada se cierra con una misión y un examen, que se aprueba con un 80 %. Las lecciones se están preparando.</p>
+      <p>Este camino es el japonés de nivel N5. Cada parada se cierra con una misión y un examen, que se aprueba con un 80 %. Ya puedes hacer las lecciones de la primera.</p>
     </Fragment>
   </Mundo>
 </App>
+<script>
+  import { bajar, lecciones } from '../../lib/progreso';
+  import { alEntrar } from '../../lib/viaje';
+  // Cuántas lecciones llevas en la parada abierta. Los Extra (1.91 en adelante) no cuentan
+  alEntrar('[data-llevas]', (el, vida) => {
+    const pintar = () => {
+      const hay = Number(el.dataset.llevas), van = [...lecciones().values()].filter((l) => l.estado === 'hecha' && l.leccion.startsWith('1.') && Number(l.leccion.slice(2)) <= hay).length;
+      if (!van) return;
+      el.textContent = van === hay ? `Has hecho las ${hay} lecciones` : `Llevas ${van} de ${hay} lecciones`;
+      el.parentElement!.classList.add('avanza'); el.parentElement!.style.setProperty('--v', String(van / hay));
+    };
+    pintar();
+    void bajar().then(() => { if (!vida.aborted) pintar(); }).catch(() => {});
+  });
+</script>
 <style>
   h1 { font-size: clamp(2.2rem, 4vw, 3.6rem); padding-top: 2.4rem; }
   p { margin-top: 0.5rem; font-weight: 700; }

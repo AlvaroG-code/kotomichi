@@ -7,7 +7,7 @@ import { comprobar } from './equipo';
 import { crearMundo } from './escena';
 
 /** `vez` cuenta las pantallas: lo que llega tarde de la anterior se descarta. */
-export type Orden = { t: 'crear'; cual: Cual; forzar: boolean } | { t: 'empezar'; vez: number; inicial: Inicial } | { t: 'medir'; m: Medidas } | { t: 'pintar'; c: Cuadro } | { t: 'suceso'; s: Suceso };
+export type Orden = { t: 'crear'; cual: Cual; forzar: boolean } | { t: 'empezar'; vez: number; inicial: Inicial } | { t: 'medir'; m: Medidas } | { t: 'dormir' } | { t: 'pintar'; c: Cuadro } | { t: 'suceso'; s: Suceso };
 export type Respuesta = { t: 'listo' } | { t: 'roto'; por: string } | { t: 'aviso'; vez: number; a: Aviso } | { t: 'pintado'; vez: number; imagen?: ImageBitmap; sitio: number; alzada: number };
 const hilo = self as unknown as { postMessage: (m: Respuesta, t?: Transferable[]) => void; onmessage: (e: MessageEvent<Orden>) => void };
 const lienzo = new OffscreenCanvas(1, 1);
@@ -23,6 +23,7 @@ hilo.onmessage = async ({ data }) => {
       hilo.postMessage({ t: 'listo' });
     } else if (data.t === 'empezar') { vez = data.vez; motor!.empezar(data.inicial); }
     else if (data.t === 'medir') { alzada = data.m.alzada; motor!.medir(data.m); }
+    else if (data.t === 'dormir') motor!.dormir();
     else if (data.t === 'suceso') motor!.suceso(data.s);
     else if (motor!.pintar(data.c)) {
       const imagen = lienzo.transferToImageBitmap();

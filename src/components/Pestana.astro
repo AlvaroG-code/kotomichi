@@ -1,8 +1,8 @@
 ---
 /** Página de una pestaña que aún no tiene datos: explica para qué sirve, y al lado un ejemplo que se puede tocar. */
 import Fondo from './Fondo.astro';
-interface Props { id: string; ja: string; titulo: string; texto: string; color: string; oscuro: string; paisaje?: 'montes' | 'ciudad' }
-const { id, ja, titulo, texto, color, oscuro, paisaje = 'montes' } = Astro.props;
+interface Props { id: string; ja: string; titulo: string; texto: string; color: string; oscuro: string; paisaje?: 'montes' | 'ciudad'; /** Ya funciona de verdad: sin el aviso de ejemplo. */ real?: boolean; /** Mezcla datos de verdad con cosas por llegar: cambia el aviso de ejemplo por este. */ propio?: string }
+const { id, ja, titulo, texto, color, oscuro, paisaje = 'montes', real = false, propio } = Astro.props;
 ---
 <div class="cuadro" data-mundo style={`--claro:${color};--oscuro:${oscuro}`}>
   <Fondo paisaje={paisaje} trama={paisaje === 'ciudad' ? 'asanoha' : 'olas'} zona={id} />
@@ -14,8 +14,8 @@ const { id, ja, titulo, texto, color, oscuro, paisaje = 'montes' } = Astro.props
       <div class="acciones"><a class="boton" href="/app/camino/">Ver el camino</a><slot name="accion" /></div>
     </div>
     <div class="isla" data-isla={`tab-${id}`} data-girar><img src={`/islas/tab-${id}.webp`} alt={`Carácter ${ja} en volumen`} width="800" height="800" /></div>
-    <section class="panel tablilla flota" data-ejemplo={id} aria-label={`Ejemplo de ${titulo}`}>
-      <p class="aviso"><b>Ejemplo</b> Cuando empieces las lecciones, aquí estará lo tuyo.</p>
+    <section class:list={["panel tablilla", { flota: !real }]} data-ejemplo={real ? undefined : id} aria-label={real || propio ? titulo : `Ejemplo de ${titulo}`}>
+      {!real && <p class="aviso">{propio ?? <Fragment><b>Ejemplo</b> Cuando empieces las lecciones, aquí estará lo tuyo.</Fragment>}</p>}
       <slot />
     </section>
   </div>

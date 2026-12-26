@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 test.use({ baseURL: 'http://localhost:4323' });
 const ID = '00000000-0000-4000-8000-00000000000a';
-const usuario = { id: ID, aud: 'authenticated', role: 'authenticated', email: 'ana@ejemplo.test', app_metadata: {}, user_metadata: {}, created_at: '2026-12-25T00:00:00Z' };
+const usuario = { id: ID, aud: 'authenticated', role: 'authenticated', email: 'sara@ejemplo.test', app_metadata: {}, user_metadata: {}, created_at: '2026-12-25T00:00:00Z' };
 const ficha = () => `${btoa('{"alg":"HS256","typ":"JWT"}')}.${btoa(JSON.stringify({ sub: ID, exp: 4102444800, role: 'authenticated' }))}.ZmlybWE`.replace(/=/g, '');
 const sesion = () => ({ access_token: ficha(), refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: usuario });
 
@@ -27,6 +27,7 @@ async function simular(page: Page, { dentro = true, fallo = '' } = {}) {
     if (que === 'GET /rest/v1/profiles') return json(q.headers().accept?.includes('pgrst.object') ? perfil : [perfil]);
     if (que.endsWith('/importar_invitado')) { perfil.invitado_importado = 'ya'; return json({ importado: true }); }
     if (que.endsWith('/mis_datos')) return json({ cuenta: { correo: usuario.email } });
+    if (/lesson_progress|item_state/.test(que)) return json([]);
     return r.fulfill({ status: 204, headers: cabeceras });
   });
   await page.addInitScript(([s]) => { localStorage.setItem('kotomichi:3d', 'no'); if (s && !sessionStorage.getItem('puesta')) { sessionStorage.setItem('puesta', '1'); localStorage.setItem('kotomichi:sesion', s); } }, [dentro ? JSON.stringify(sesion()) : '']);
@@ -42,7 +43,7 @@ test('entrar con Google: pide la edad, va, vuelve y enseña el perfil', async ({
   await page.getByRole('checkbox', { name: /Tengo 14 años/ }).check();
   await page.getByRole('button', { name: 'Seguir con Google' }).click();
   await expect(page.getByRole('heading', { name: 'Tu perfil' })).toBeVisible();
-  await expect(page.getByText('ana@ejemplo.test')).toBeVisible();
+  await expect(page.getByText('sara@ejemplo.test')).toBeVisible();
   expect(pedido.find((p) => p.que === 'GET /auth/v1/authorize')!.datos).toMatchObject({ provider: 'google', redirect_to: 'http://localhost:4323/app/cuenta/', code_challenge_method: 's256' });
   // El código de entrada no se queda en la dirección
   await expect(page).toHaveURL('http://localhost:4323/app/cuenta/');
@@ -54,10 +55,10 @@ test('entrar con un enlace al correo, y aviso si se cancela', async ({ page }) =
   await page.goto('/app/cuenta/?error=access_denied&error_description=x');
   await expect(page.getByRole('status')).toContainText('No se ha podido entrar');
   await page.getByRole('checkbox', { name: /Tengo 14 años/ }).check();
-  await page.getByLabel('O recibe un enlace en tu correo').fill('ana@ejemplo.test');
+  await page.getByLabel('O recibe un enlace en tu correo').fill('sara@ejemplo.test');
   await page.getByRole('button', { name: 'Enviar enlace' }).click();
   await expect(page.getByRole('status')).toContainText('Te hemos enviado un enlace');
-  expect(pedido.find((p) => p.que === 'POST /auth/v1/otp')!.datos).toMatchObject({ email: 'ana@ejemplo.test' });
+  expect(pedido.find((p) => p.que === 'POST /auth/v1/otp')!.datos).toMatchObject({ email: 'sara@ejemplo.test' });
 });
 
 test('guardar el perfil: sin alias no se sale en la clasificación', async ({ page }) => {
@@ -88,7 +89,8 @@ test('el progreso de invitado pasa a la cuenta y deja de estar en el navegador',
   await expect(page.locator('[data-hay]')).toHaveText('1 lección y 0 repasos');
   await page.getByRole('button', { name: 'Pasarlo a mi cuenta' }).click();
   await expect(page.getByRole('status')).toHaveText('Tu progreso ya está en tu cuenta.');
-  expect(pedido.at(-1)!.datos).toEqual({ datos: { lecciones: [{ leccion: '1.1', estado: 'hecha', mejor: 90 }], items: [] } });
+  // Después de guardarlo se vuelve a leer, así que no es la última petición
+  expect(pedido.find((p) => p.que.startsWith('POST /rest/v1/rpc/'))!.datos).toEqual({ datos: { lecciones: [{ leccion: '1.1', estado: 'hecha', mejor: 90 }], items: [] } });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Tu perfil' })).toBeVisible();
   await expect(page.locator('[data-invitado]')).toBeHidden();
@@ -99,7 +101,7 @@ test('descargar los datos, salir y borrar la cuenta', async ({ page }) => {
   await page.goto('/app/cuenta/');
   const bajada = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Descargar mis datos' }).click();
-  expect(await readFile(await (await bajada).path(), 'utf8')).toContain('ana@ejemplo.test');
+  expect(await readFile(await (await bajada).path(), 'utf8')).toContain('sara@ejemplo.test');
   await page.getByText('Borrar mi cuenta').first().click();
   await page.getByRole('button', { name: 'Borrar mi cuenta' }).click();
   await expect(page.getByRole('status')).toContainText('Escribe BORRAR');

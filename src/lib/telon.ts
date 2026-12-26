@@ -1,6 +1,6 @@
 /** Termina de abrir el rollo de la entrada (Telon.astro) cuando la pantalla está lista. Si algo va mal, se abre igual. */
 const html = document.documentElement;
-const MINIMO = 900, TOPE = 5000;
+const MINIMO = 900, TOPE = 8000;
 let abierto = false, avisar = () => {};
 /** Se cumple cuando empieza a verse la pantalla: hasta entonces no arrancan los ejemplos, para que nadie se los pierda. */
 export const aLaVista = html.dataset.telon === undefined ? Promise.resolve() : new Promise<void>((r) => { avisar = r; });

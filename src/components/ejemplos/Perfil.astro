@@ -1,31 +1,52 @@
 ---
-/** Pasaporte: se abre al entrar y los sellos caen uno a uno. Los huecos se pueden sellar para probar. */
+/** Pasaporte con lo que lleva aprendido cada persona. Los sellos se ganan con los exámenes, que aún no están: los huecos se pueden sellar para probar. */
+import { SECCION1, TEMAS1 } from '../../data/curso/seccion1';
 import { secciones } from '../../data/secciones';
 const GIROS = [-9, 6, -4, 8, -6, 5, -8, 7];
 ---
 <div class="pasaporte">
   <div class="pagina datos">
-    <div class="foto"><img src="/islas/ana.webp" alt="" width="279" height="359" /></div>
+    <div class="foto"><img src="/islas/sara.webp" alt="" width="279" height="359" /></div>
     <dl>
-      <div><dt>Alias</dt><dd>Netsuko</dd></div>
       <div><dt>Destino</dt><dd>N5</dd></div>
-      <div><dt>Racha</dt><dd><span data-hasta="12">12</span> días</dd></div>
-      <div><dt>Palabras</dt><dd><span data-hasta="94">94</span></dd></div>
+      <div><dt>Lecciones</dt><dd><span data-hasta="0" data-mio="lecciones">0</span> de {SECCION1.length}</dd></div>
+      <div><dt>Temas</dt><dd><span data-hasta="0" data-mio="temas">0</span> de {TEMAS1.length}</dd></div>
+      <div><dt>Kana</dt><dd><span data-hasta="0" data-mio="kana">0</span></dd></div>
+      <div><dt>Palabras</dt><dd><span data-hasta="0" data-mio="palabras">0</span></dd></div>
     </dl>
-    <div class="puedo"><h2>Ya puedo</h2><ul>{secciones.slice(0, 3).map((s, i) => <li style={`--i:${i}`}>{s.logro}</li>)}</ul></div>
-    <p class="franja" aria-hidden="true">P&lt;KOTOMICHI&lt;&lt;NETSUKO&lt;&lt;&lt;&lt;<br />0012N5&lt;&lt;94&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
+    <div class="puedo"><h2>Ya puedo</h2><ul data-puedo></ul><p data-nada>Termina tu primera lección y aquí saldrá lo que ya sabes hacer.</p></div>
+    <p class="franja" aria-hidden="true">P&lt;KOTOMICHI&lt;&lt;NIHONGO&lt;&lt;&lt;&lt;<br /><span data-mio="clave">0000</span>N5&lt;&lt;01&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
   </div>
   <div class="pagina visados">
     <h2>Sellos</h2>
     <ul>
       {secciones.map((s, i) => (
-        <li><button type="button" class:list={['sello', { puesto: i < 3 }]} style={`--g:${GIROS[i]}deg;--i:${i}`} aria-pressed={i < 3 ? 'true' : 'false'} aria-label={`Parada ${s.numero}, ${s.titulo}, ${s.nombre}`} data-mision={`${s.nombre}: ${s.mision.charAt(0).toLowerCase()}${s.mision.slice(1)}.`}><span class="hueco" aria-hidden="true">{s.numero}</span><span class="tinta" lang="ja" aria-hidden="true"><span>{s.titulo}</span></span></button></li>
+        <li><button type="button" class="sello" style={`--g:${GIROS[i]}deg;--i:${i}`} aria-pressed="false" aria-label={`Parada ${s.numero}, ${s.titulo}, ${s.nombre}`} data-mision={`${s.nombre}: ${s.mision.charAt(0).toLowerCase()}${s.mision.slice(1)}.`}><span class="hueco" aria-hidden="true">{s.numero}</span><span class="tinta" lang="ja" aria-hidden="true"><span>{s.titulo}</span></span></button></li>
       ))}
     </ul>
   </div>
   <div class="tapa" aria-hidden="true"><span lang="ja">旅券</span><b>Kotomichi</b><i></i></div>
 </div>
 <p class="mision" role="status">Pulsa un hueco para ver cómo quedará su sello.</p>
+<script>
+  import { SECCION1, TEMAS1 } from '../../data/curso/seccion1';
+  import { leerInvitado } from '../../lib/invitado';
+  import { bajar, kanaSabidos, lecciones } from '../../lib/progreso';
+  import { alEntrar } from '../../lib/viaje';
+  alEntrar('.pasaporte', (el, vida) => {
+    const pintar = () => {
+      const l = lecciones(), hecha = (x: { id: string }) => l.get(x.id)?.estado === 'hecha', hechas = SECCION1.filter(hecha);
+      const mio: Record<string, number> = { lecciones: hechas.length, temas: TEMAS1.filter((t) => SECCION1.filter((x) => x.tema === t.id).every(hecha)).length, kana: kanaSabidos().size, palabras: leerInvitado().items.filter((x) => x.tipo === 'palabra' && x.estado > 0).length };
+      // pestanas.ts cuenta desde cero hasta data-hasta al abrirse el pasaporte
+      for (const c of el.querySelectorAll<HTMLElement>('[data-hasta]')) c.textContent = c.dataset.hasta = String(mio[c.dataset.mio!]);
+      el.querySelector('[data-mio=clave]')!.textContent = String(mio.lecciones).padStart(4, '0');
+      el.querySelector('[data-puedo]')!.replaceChildren(...hechas.slice(-3).reverse().map((x, i) => { const li = document.createElement('li'); li.style.setProperty('--i', String(i)); li.textContent = x.logro; return li; }));
+      el.querySelector<HTMLElement>('[data-nada]')!.hidden = hechas.length > 0;
+    };
+    pintar();
+    void bajar().then(() => { if (!vida.aborted) pintar(); }).catch(() => {});
+  });
+</script>
 <style>
   .pasaporte { position: relative; display: grid; grid-template-columns: 1fr 1fr; perspective: 90rem; border-radius: 1rem; box-shadow: 0 0.2rem 0 #c9a96a, 0 0.4rem 0 #c9a96a, 0 0.75rem 0 #1d1590, 0 1.8rem 1.8rem -0.4rem rgb(23 18 61 / 0.45); }
   .pagina { padding: 1.5rem 1.4rem 1.6rem; background: #fff8e8; background-image: radial-gradient(circle at 0 0, transparent 60%, rgb(59 47 224 / 0.07) 61% 63%, transparent 64%), radial-gradient(circle at 100% 100%, transparent 60%, rgb(255 92 158 / 0.12) 61% 63%, transparent 64%); background-size: 26px 26px; min-width: 0; }
@@ -35,8 +56,8 @@ const GIROS = [-9, 6, -4, 8, -6, 5, -8, 7];
   dl { margin: 0; display: grid; gap: 0.4rem 0.8rem; align-content: start; grid-template-columns: 1fr 1fr; }
   dt { font-size: 0.95rem; line-height: 1.35; color: var(--texto-suave); } dd { margin: 0; font: 400 1.3rem/1.35 var(--moderna); white-space: nowrap; }
   .puedo { grid-column: 1 / -1; } h2 { font-size: 1.25rem; margin-bottom: 0.7rem; }
-  .puedo li { display: flex; gap: 0.6rem; font-weight: 700; line-height: 1.4; padding: 0.3rem 0; border-bottom: 2px dotted #cbb98c; transition: opacity 0.3s, translate 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); transition-delay: calc(1.5s + var(--i) * 0.45s); }
-  .puedo li::before { content: ''; flex: none; width: 0.55rem; height: 1rem; margin: 0.05rem 0.2rem 0; border: solid #0b7a70; border-width: 0 0.24rem 0.24rem 0; rotate: 42deg; }
+  .puedo :global(li) { display: flex; gap: 0.6rem; font-weight: 700; line-height: 1.4; padding: 0.3rem 0; border-bottom: 2px dotted #cbb98c; transition: opacity 0.3s, translate 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); transition-delay: calc(1.5s + var(--i) * 0.45s); }
+  .puedo :global(li)::before { content: ''; flex: none; width: 0.55rem; height: 1rem; margin: 0.05rem 0.2rem 0; border: solid #0b7a70; border-width: 0 0.24rem 0.24rem 0; rotate: 42deg; }
   .franja { grid-column: 1 / -1; align-self: end; overflow: hidden; white-space: nowrap; font-weight: 700; letter-spacing: 0.14em; line-height: 1.45; color: #75693f; }
   .visados ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.8rem, 1fr)); gap: 0.8rem; }
   .sello { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
@@ -50,7 +71,7 @@ const GIROS = [-9, 6, -4, 8, -6, 5, -8, 7];
   .pasaporte:global(.anima) .tapa { display: grid; transform: rotateY(-180deg); transition: transform 1.15s cubic-bezier(0.6, 0, 0.25, 1); }
   .pasaporte:global(.anima) .datos { transform-origin: 100% 50%; transition: transform 1.15s cubic-bezier(0.6, 0, 0.25, 1); backface-visibility: hidden; }
   .pasaporte:global(.espera) .tapa { transform: rotateY(0deg); } .pasaporte:global(.espera) .datos { transform: rotateY(180deg); }
-  .pasaporte:global(.espera) .puedo li { opacity: 0; translate: 1rem 0; }
+  .pasaporte:global(.espera) .puedo :global(li) { opacity: 0; translate: 1rem 0; }
   .mision { margin-top: 1.7rem; font-weight: 700; min-height: 1.65em; }
   /* Una sola página cuando no caben las dos: también justo después de que la isla se ponga al lado */
   @media (max-width: 66rem), (min-width: 76.01rem) and (max-width: 82rem) { .pasaporte { grid-template-columns: minmax(0, 1fr); } .datos, .visados { border-radius: 0; box-shadow: none; } .visados { overflow: clip; } .pasaporte:global(.anima) .tapa { display: none; } .visados ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; } .franja { letter-spacing: 0.02em; } .tinta { border-width: 3px; outline-width: 1px; outline-offset: -6px; font-size: 0.86rem; } }

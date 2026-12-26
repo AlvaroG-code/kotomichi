@@ -118,3 +118,44 @@
 | Proyecto de pruebas | `kotomichi-pruebas`, en Irlanda (Unión Europea). Un visitante no puede leer las tablas ni usar las funciones | Comprobado contra el proyecto real |
 | Copias | Diarias, cifradas, 30 días, en un repositorio privado (`supabase/copias/copia.yml`) | La primera copia sale bien el 26 de diciembre de 2026. Falta probar a restaurarla con `npm run probar-copia` |
 | Política de privacidad | Redactada con ayuda de IA, sin revisión legal. El responsable y el contacto los pone Álvaro | Revisar antes de abrir |
+
+## 26 de diciembre de 2026: cambios antes de la entrega 4
+
+| Tema | Decisión | Estado |
+|---|---|---|
+| Mundos del camino | Dan la vuelta entera en 26 segundos, despacio de frente y más deprisa por detrás. Uno gira hacia cada lado | Hecho |
+| Parte de atrás | Todos los mundos están terminados por los cuatro lados: ventanas, puertas, cajas, barriles y carteles por las dos caras. El sol y las nubes se quedan siempre detrás del Fuji | Hecho |
+| Espera de la entrada | El rollo espera al 3D hasta 8 segundos (antes 5). Álvaro prefiere que tarde algo más y se vea bien. Se puede saltar tocando la pantalla | Hecho |
+| Avatar y tienda | Apuntado en `docs/pendiente.md` | Pendiente |
+| Memoria en el móvil | El lienzo 3D que no se ve suelta su memoria y vuelve al acercarse | Medido en móvil simulado: de 548 a 441 MB al final de la portada. Falta el iPhone |
+| Nivel del curso | La portada y Camino dicen que el curso es de nivel N5, y un cartel al final del camino anuncia que el N4 llegará próximamente | Hecho |
+
+## 26 de diciembre de 2026, fase 1, entrega 4: lecciones
+
+| Tema | Decisión | Estado |
+|---|---|---|
+| Forma de la lección | Un kamishibai, el teatrillo de papel japonés: láminas que se sacan por el lado, dentro de un marco lacado | Hecho |
+| Sección 1 | 8 temas en 31 lecciones cortas y 3 Extra opcionales. Cada tema: escena y palabras, kana, vídeo y ejemplos, y tropiezos con cultura. Los guiones están en `docs/guiones-seccion-1.md` | Escritas, falta que Álvaro las revise |
+| Duración | Lecciones cortas, de unos 3 minutos. Si el contenido es importante, pueden pasar de 4: no hay tope. Vale para todas las secciones. Los minutos son una estimación, sin medir con personas | Decidido por Álvaro |
+| Palabras de los kana | Tras los kana de cada lección salen 4 palabras que se leen solo con kana ya vistos, y se practican. Una prueba comprueba que ninguna lleve un kana sin enseñar | Hecho |
+| Orden | Cada lección se abre al terminar la anterior, también si se entra por la dirección. Lo ya terminado se puede repetir siempre. Es una guía para el alumno, no una medida de seguridad: el avance de un invitado está en su navegador | Hecho |
+| Más práctica | Cada lección tiene al menos 8 ejercicios (5 los Extra), con repaso de lecciones anteriores, formar palabras y una conversación al final de cada tema. El validador para la compilación si falta algo | Hecho |
+| Gramática | 15 puntos explicados por escrito, con la frase desmontada por piezas de colores, dos ejemplos y el error típico. Salen en su lección y juntos en `/app/gramatica/` | Hecho, falta que Álvaro los lea |
+| Lados del camino | Se probaron adornos y pétalos a los lados. A Álvaro no le gustaron y se quitaron | Descartado |
+| Protagonista | Se llama Sara. El nombre anterior no se usa más | Hecho |
+| Vida en Encuentros | Las tarjetas flotan un poco, cada una a su ritmo. El torii de la meta se levanta al llegar y su cuerda se mece. Solo se mueve lo que está en pantalla | Hecho |
+| Avance a la vista | Encuentros: una losa por lección, «2 de 3» en cada tema, sello 済 al completarlo y una meta con torii al final. Camino: «Llevas 3 de 31 lecciones». Perfil: lecciones, temas, kana y palabras reales, sin sellos ni racha inventados. Los Extra no cuentan | Hecho |
+| Diseño más adulto | Se probó un tono sobrio en Encuentros. Álvaro prefirió el amarillo de siempre | Descartado |
+| Extra | Uno tras los temas 3, 6 y 8. No cuentan para avanzar | Hecho |
+| Página de la parada | Un caminito de losas entre tarjetas, con cartel en cada tema (sin dibujo al lado: Álvaro los quitó) y un dibujo por lección (`Senda.astro`, sirve para todas las paradas). La cabecera se queda arriba y no baja con el scroll | Hecho |
+| Láminas más ligeras | Marco fino, fondos lisos y menos colores. En el móvil las frases se parten y no se salen | Hecho |
+| Personajes | Ilustrados, al estilo del grabado japonés (`scripts/actores.mjs`). Los muñecos 3D quedaban infantiles. La estética se retoma más adelante | Provisional |
+| Voz | Sin generar. Los guiones están en `docs/guiones-seccion-1.md` y se rehacen con `npm run guiones`. Los ejercicios de oído están escritos, pero no salen hasta que haya voz | Esperando a Álvaro |
+| Romaji | Se ve en la sección 1 y desaparece kana a kana al acertarlos. Se recupera tocando la frase o con el botón Romaji | Hecho |
+| Fallos | Lo fallado vuelve a salir al final. La nota cuenta solo lo acertado a la primera | Hecho |
+| Estados | Por ahora solo «por ver» y «en curso». Los demás necesitan días distintos y llegan con el repaso (entrega 5) | Decidido |
+| Kana | La pestaña ya es real: estado de cada carácter, trazos para repasar y práctica | Hecho |
+| Grabarse | La voz se queda en el navegador y no se envía | Hecho, con micrófono simulado |
+| Guardar en la cuenta | Función `guardar_avance`: no da puntos y no sube de «en curso». Sin ella, el avance se queda en el navegador hasta poder enviarlo | Falta aplicar la migración en Supabase |
+| Revisión nativa | El japonés no lo ha revisado una persona nativa. Álvaro prefiere que la web no lo anuncie; se apunta aquí | Pendiente |
+| Acentos con una sola fuente | さかな, こんにちは, こんばんは, どういたしまして, ごめんなさい, いいえ, よろしく, まだまだ, エンジニア y los países スペイン, メキシコ, アルゼンチン, コロンビア y ペルー. El resto coincide en Kanjium y Wiktionary | Mirarlos antes de grabar |

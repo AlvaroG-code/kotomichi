@@ -1,9 +1,9 @@
-/** Día inventado para enseñar cómo será Inicio. Japonés pendiente de revisión nativa. */
+/** Día inventado para enseñar cómo será Inicio. */
 export const HOY = {
   repaso: { tarjetas: 12, minutos: 4 },
-  leccion: { numero: '1.3', titulo: 'はじめまして', logro: 'Decir tu nombre', minutos: 8 },
-  /** Lecciones de la parada: las hechas y el total. */
-  parada: { hechas: 2, total: 8 },
+  leccion: { numero: '1.1', titulo: 'おはよう', logro: 'Saludar a tus vecinos', minutos: 3 },
+  /** Temas de la parada: los hechos y el total. */
+  parada: { hechas: 0, total: 8 },
   meta: { llevas: 6, total: 10 },
   racha: 12,
   palabra: { lectura: 'ねこ', significado: 'gato' },

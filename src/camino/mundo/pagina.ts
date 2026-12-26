@@ -42,7 +42,7 @@ function enOtroHilo(cual: Cual, forzar: boolean): Promise<Puesto> {
       if (data.t === 'listo') {
         puesto = {
           aparte: true, vez: 0,
-          motor: { empezar: (inicial) => mandar({ t: 'empezar', vez: puesto!.vez, inicial }), medir: (m) => mandar({ t: 'medir', m }), pintar: (c) => { mandar({ t: 'pintar', c }); return true; }, suceso: (s) => mandar({ t: 'suceso', s }), quitar: () => obrero.terminate() },
+          motor: { empezar: (inicial) => mandar({ t: 'empezar', vez: puesto!.vez, inicial }), medir: (m) => mandar({ t: 'medir', m }), pintar: (c) => { mandar({ t: 'pintar', c }); return true; }, dormir: () => mandar({ t: 'dormir' }), suceso: (s) => mandar({ t: 'suceso', s }), quitar: () => obrero.terminate() },
         };
         sale(puesto);
       } else if (data.t === 'roto') mal(data.por);
@@ -104,7 +104,7 @@ export async function montar(cual: Cual, marco: HTMLElement, vida: AbortSignal) 
   const regla = document.createElement('div');
   regla.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none';
   marco.append(regla);
-  let medidas: Medidas | undefined, huella = '';
+  let medidas: Medidas | undefined, huella = '', dormido = false, siesta = 0;
   const medir = () => {
     const base = marco.getBoundingClientRect(), ancho = marco.clientWidth, alto = regla.offsetHeight;
     if (!ancho || !alto || terminado) return;
@@ -116,7 +116,7 @@ export async function montar(cual: Cual, marco: HTMLElement, vida: AbortSignal) 
     const nueva = JSON.stringify(medidas);
     if (nueva === huella) return;
     huella = nueva; sitio = -1; pintado = 0;
-    motor.medir(medidas);
+    if (!dormido) motor.medir(medidas);
   };
 
   const suceso = (s: Suceso) => { if (!terminado) motor.suceso(s); }, raton = { x: innerWidth / 2, y: innerHeight / 2 }, opciones = { signal: vida };
@@ -158,12 +158,20 @@ export async function montar(cual: Cual, marco: HTMLElement, vida: AbortSignal) 
     if (!aparte) { ocupado = false; if (hay) poner(sitio, alzada); }
   };
   const bucle = (ahora: number) => { cuadro = requestAnimationFrame(bucle); pedir(ahora); };
-  const ajustar = () => { cancelAnimationFrame(cuadro); ultimo = 0; if (visible && !document.hidden && !terminado) cuadro = requestAnimationFrame(bucle); };
-  const vista = new IntersectionObserver(([e]) => { visible = e.isIntersecting; ajustar(); }, { rootMargin: cual === 'vitrina' ? '250px' : '0px' }), observador = new ResizeObserver(medir);
+  /** Con dos lienzos en la portada, el móvil se queda sin memoria: el que no se ve suelta el suyo. */
+  const dormir = () => { if (terminado || dormido || marco.dataset.activo === undefined) return; dormido = true; motor.dormir(); };
+  const ajustar = () => {
+    cancelAnimationFrame(cuadro); clearTimeout(siesta); ultimo = 0;
+    if (terminado) return;
+    if (!visible || document.hidden) { if (document.hidden) dormir(); else siesta = window.setTimeout(dormir, 1200); return; }
+    if (dormido && medidas) { dormido = false; sitio = -1; pintado = 0; motor.medir(medidas); pedir(performance.now()); }
+    cuadro = requestAnimationFrame(bucle);
+  };
+  const vista = new IntersectionObserver(([e]) => { visible = e.isIntersecting; ajustar(); }, { rootMargin: '400px' }), observador = new ResizeObserver(medir);
   function salir() {
     if (terminado) return;
     terminado = true;
-    cancelAnimationFrame(cuadro); observador.disconnect(); vista.disconnect(); regla.remove();
+    cancelAnimationFrame(cuadro); clearTimeout(siesta); observador.disconnect(); vista.disconnect(); regla.remove();
   }
   vida.addEventListener('abort', () => {
     salir(); estreno();

@@ -4,12 +4,13 @@ Web en español para aprender japonés desde cero hasta el nivel N5 y empezar a 
 
 **Verla:** https://alvarog-code.github.io/kotomichi/
 
-**Estado:** muestra del diseño. Están la portada, el camino en 3D con sus ocho paradas, la habitación de Inicio y un ejemplo de cada pestaña, para ordenador y móvil. Todavía no hay lecciones ni cuentas, y el japonés de los ejemplos está pendiente de revisión nativa.
+**Estado:** en construcción. Están la portada, el camino en 3D, las 31 lecciones cortas de la primera parada, que se abren en orden (todavía sin voz), la práctica de kana y las cuentas con Google en pruebas. Kanji, Vocabulario y Clasificación son ejemplos. El curso de N4 llegará más adelante.
 
 - [Decisiones y comprobaciones](docs/decisiones.md)
 - Logos: [primeras propuestas](docs/logos/propuestas.html) y [variantes del rollo](docs/logos/rollo-variantes.html)
 
 - [Guía para abrir las cuentas](docs/guia-cuentas.md)
+- [Cosas por implementar](docs/pendiente.md)
 
 ## Ponerla en marcha
 
@@ -31,6 +32,9 @@ Se abre en http://localhost:4321. Usa siempre `npm run`: así se emplea el Node 
 | `npm run letras` | Vuelve a recortar las letras. Hace falta al añadir kanji nuevos |
 | `npm run imagenes` | Crea los iconos a partir del logo |
 | `npm run fotos` | Fotografía las islas en 3D para la versión sin 3D y crea la imagen para compartir. Necesita `npm run dev` abierto |
+| `npm run guiones` | Saca los guiones de los vídeos y las frases que se grabarán, para revisarlos |
+| `npm run actores` | Dibuja a los personajes de las lecciones |
+| `npm run dibujos` | Fotografía en 3D los dibujos de las tarjetas. Necesita `npm run dev` abierto |
 | `npm run fuji` | Vuelve a esculpir el relieve y la pintura del monte Fuji. Solo hace falta si se cambia la montaña |
 
 Astro solo deja abrir un `npm run preview` a la vez. Si hay uno abierto, `npm run test:web` no arranca: ciérralo antes.

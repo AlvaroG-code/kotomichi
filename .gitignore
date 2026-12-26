@@ -37,3 +37,6 @@ Thumbs.db
 .vscode/*
 .wrangler/
 supabase/.temp/
+
+# Pruebas de dibujo que no se usan
+/borradores/

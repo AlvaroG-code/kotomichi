@@ -4,10 +4,13 @@
  * El HTML funciona solo, con imágenes de las islas. Si el equipo puede, Three.js
  * pinta el mundo en un lienzo que acompaña la página (ver mundo/arranque.ts).
  */
+import { SECCION1 } from '../data/curso/seccion1';
 import { secciones } from '../data/secciones';
 interface Props { detalle?: boolean }
 const { detalle = false } = Astro.props;
 const conPortada = Astro.slots.has('portada');
+/** Lecciones de la primera parada, la única abierta por ahora. */
+const hay = SECCION1.length;
 const Titulo = detalle ? 'h2' : 'h3';
 ---
 <div class:list={['mundo', { detalle }]} data-mundo data-paradas={secciones.length}>
@@ -34,11 +37,16 @@ const Titulo = detalle ? 'h2' : 'h3';
             <Titulo>{detalle ? s.nombre : <a href={`/app/camino/#${s.id}`}>{s.nombre}</a>}</Titulo>
             <p>{detalle ? s.contenido : s.logro}</p>
             {detalle && <p><strong>Misión:</strong> {s.mision}</p>}
-            <p class="linea"><span class="numero">{s.numero}</span><span class:list={['estado', { aqui: i === 0 }]}>{i === 0 ? 'Empiezas aquí' : `Se abre al aprobar la parada ${i}`}</span></p>
+            {detalle && !i && <a class="boton entrar" href={`/app/parada/${s.id}/`}>Ver las lecciones</a>}
+            <p class="linea"><span class="numero">{s.numero}</span><span class:list={['estado', { aqui: i === 0 }]} data-llevas={detalle && !i ? hay : undefined}>{i === 0 ? 'Empiezas aquí' : `Se abre al aprobar la parada ${i}`}</span></p>
           </div>
         </li>
       ))}
     </ol>
+    <aside class="siguiente tablilla flota" aria-labelledby="t-n4">
+      <span class="nivel" aria-hidden="true">N4</span>
+      <div><Titulo id="t-n4">El curso de N4 llegará próximamente</Titulo><p>Este camino termina en el nivel N5. Después seguirá con el N4, el siguiente nivel de japonés.</p></div>
+    </aside>
   </section>
 </div>
 
@@ -117,12 +125,20 @@ const Titulo = detalle ? 'h2' : 'h3';
   .placa a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
   .placa a:hover { color: var(--gunjo); }
   .placa p { line-height: 1.5; }
-  .detalle .placa { width: min(100%, 27rem); }
+  .detalle .placa { width: min(100%, 27rem); } .placa .entrar { --marca: var(--gunjo); --sobre-marca: var(--blanco); margin-top: 0.8rem; padding: 0.7rem 1.4rem 0.75rem; color: var(--blanco); } .placa .entrar:hover { color: var(--blanco); }
   .linea { --t: var(--gunjo); display: flex; align-items: center; gap: 0.8rem; margin: 1rem -1.5rem 0; padding: 0.55rem 1.5rem 0.7rem; background: var(--t); color: var(--blanco); font-weight: 700; border-radius: 0 0 0.8rem 0.8rem; box-shadow: inset 0 0.2rem 0 rgb(23 18 61 / 0.22), inset 0 -0.22rem 0 rgb(23 18 61 / 0.3); }
   li:first-child .linea { background: var(--tinta); color: var(--yamabuki); }
+  /* Con lecciones hechas, la línea lleva una tira que se va llenando */
+  .linea:global(.avanza) { position: relative; padding-bottom: 1.15rem; } .linea:global(.avanza)::before, .linea:global(.avanza)::after { content: ''; position: absolute; left: 1.5rem; bottom: 0.55rem; height: 0.35rem; width: calc(100% - 3rem); border-radius: 0.2rem; background: rgb(255 255 255 / 0.25); } .linea:global(.avanza)::after { width: calc((100% - 3rem) * var(--v)); background: var(--yamabuki); }
   .numero { display: grid; place-items: center; width: 2rem; height: 2rem; background: var(--blanco); color: var(--tinta); border-radius: 0.45rem; font: 400 1.05rem/1 var(--moderna); box-shadow: 0 0.2rem 0 #aaa2e0, 0 0.35rem 0.4rem rgb(23 18 61 / 0.35); }
 
+  /* Cartel del final: lo que viene después del N5 */
+  .siguiente { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.4rem; align-items: center; width: min(100% - 2.5rem, 38rem); margin: 3rem auto 2rem; padding: 1.3rem 1.6rem; }
+  .siguiente :is(h2, h3) { font: 700 1.35rem/1.3 var(--cuerpo); letter-spacing: 0; } .siguiente p { margin-top: 0.3rem; line-height: 1.5; font-weight: 400; }
+  .nivel { display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 0.7rem; background: var(--tinta); color: var(--yamabuki); font: 400 2rem/1 var(--moderna); }
+
   @media (max-width: 52rem) {
+    .siguiente { gap: 1rem; padding: 1.1rem; } .nivel { width: 4rem; height: 4rem; font-size: 1.6rem; }
     .mundo { --fila: 34.5rem; } .mundo.detalle { --fila: 39rem; padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
     .mundo:has(.portada) { --alto-portada: 52rem; }
     li { grid-template-columns: minmax(0, 1fr); align-content: center; }

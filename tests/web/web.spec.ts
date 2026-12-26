@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator } from '@playwright/test';
 
-const paginas = ['/', '/creditos/', '/no-existe/', '/app/', '/app/camino/', '/app/kana/', '/app/kanji/', '/app/vocabulario/', '/app/clasificacion/', '/app/perfil/', '/app/ajustes/', '/app/cuenta/', '/privacidad/'];
+const paginas = ['/', '/creditos/', '/no-existe/', '/app/', '/app/camino/', '/app/kana/', '/app/kanji/', '/app/vocabulario/', '/app/clasificacion/', '/app/perfil/', '/app/ajustes/', '/app/cuenta/', '/privacidad/', '/app/parada/encuentros/', '/app/gramatica/', '/app/leccion/1-1/', '/app/leccion/1-10/', '/app/leccion/1-extra-1/'];
 
 for (const ruta of paginas) {
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -30,7 +30,7 @@ for (const ruta of paginas) {
 /** Pulsa donde está el elemento en ese momento, como una persona: las tarjetas flotan y Playwright esperaría a que se parasen. */
 async function pulsar(que: Locator, dedo = false) {
   // Primero termina de abrirse el rollo de la entrada
-  await expect(que.page().locator('.telon')).toBeHidden({ timeout: 9000 });
+  await expect(que.page().locator('.telon')).toBeHidden({ timeout: 12000 });
   await expect(que).toBeVisible();
   await que.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const { x, y, width, height } = (await que.boundingBox())!, page = que.page();
@@ -56,6 +56,14 @@ test('la portada y el camino se leen sin JavaScript', async ({ browser }) => {
   await expect(page.locator('.v1')).toBeHidden();
   await contexto.close();
 });
+
+for (const ruta of ['/', '/app/camino/']) {
+  test(`${ruta} dice que el curso es de N5 y que el N4 llegará`, async ({ page }) => {
+    await page.goto(ruta);
+    await expect(page.getByText(/nivel N5/).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'El curso de N4 llegará próximamente' })).toBeVisible();
+  });
+}
 
 test('la página 404 lleva de vuelta al camino', async ({ page }) => {
   await page.goto('/no-existe/');
@@ -132,7 +140,7 @@ test('las letras y las viñetas se animan, y elegir un paso detiene el avance', 
   await page.waitForTimeout(4800);
   await expect(page.locator('#p1')).toBeChecked();
   await page.locator('.vinetas').scrollIntoViewIfNeeded();
-  await expect(page.locator('.vinetas .espera')).toHaveCount(0, { timeout: 8000 });
+  await expect(page.locator('.vinetas .espera')).toHaveCount(0, { timeout: 12000 });
   await expect(page.locator('.habla .suena').first()).toBeAttached({ timeout: 8000 });
   expect(errores).toEqual([]);
 });
@@ -168,9 +176,9 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     page.on('pageerror', (e) => errores.push(e.message));
     await page.emulateMedia({ reducedMotion });
     await page.goto('/app/kana/');
-    await expect(page.locator('.telon')).toBeHidden({ timeout: 9000 });
+    await expect(page.locator('.telon')).toBeHidden({ timeout: 12000 });
     await pulsar(page.getByRole('button', { name: /^き/ }));
-    await expect(page.locator('[data-par]')).toHaveText('き キ');
+    await expect(page.locator('[data-letra]')).toHaveText('き');
     await pulsar(page.getByText('Katakana', { exact: true }));
     // La letra de al lado también pasa a katakana, en 3D y en la fotografía
     const isla = page.locator('[data-isla=tab-kana]'), foto = isla.locator('img');
@@ -182,36 +190,39 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     await pulsar(page.getByText('Katakana', { exact: true }));
     await expect(page.locator('.tabla')).toHaveClass(/kata/);
     await page.goto('/app/kanji/');
-    await expect(page.locator('.telon')).toBeHidden({ timeout: 9000 });
+    await expect(page.locator('.telon')).toBeHidden({ timeout: 12000 });
     await page.getByRole('radio', { name: /^山/ }).check({ force: true });
     await expect(page.getByRole('heading', { name: 'Montaña' })).toBeVisible();
     await page.goto('/app/vocabulario/');
-    await expect(page.locator('.telon')).toBeHidden({ timeout: 9000 });
+    await expect(page.locator('.telon')).toBeHidden({ timeout: 12000 });
     await page.getByRole('radio', { name: /estudiante/ }).check({ force: true });
     await pulsar(page.getByRole('button', { name: 'Ver el significado' }));
     await expect(page.locator('.naipe[data-pos="0"]')).toHaveClass(/vuelta/);
     await expect(page.locator('.naipe[data-pos="0"] h2')).toHaveText('estudiante');
     await page.goto('/app/clasificacion/');
-    await expect(page.locator('.telon')).toBeHidden({ timeout: 9000 });
+    await expect(page.locator('.telon')).toBeHidden({ timeout: 12000 });
     await pulsar(page.getByText('En total', { exact: true }));
     await expect(page.locator('.corre').first()).toContainText('Tanuki');
     await expect(page.locator('.corre').first()).toContainText('4260');
     await page.goto('/app/perfil/');
-    await expect(page.locator('.telon')).toBeHidden({ timeout: 9000 });
-    await expect(page.locator('.sello.puesto')).toHaveCount(3, { timeout: 8000 });
+    await expect(page.locator('.telon')).toBeHidden({ timeout: 12000 });
+    await expect(page.locator('.sello.puesto')).toHaveCount(0);
     await pulsar(page.getByRole('button', { name: /Parada 4/ }));
-    await expect(page.locator('.sello.puesto')).toHaveCount(4);
+    await expect(page.locator('.sello.puesto')).toHaveCount(1);
     await expect(page.locator('.mision')).toContainText('La ciudad');
     expect(errores).toEqual([]);
   });
 }
 
 test('las pestañas se mueven solas y paran al tocarlas', async ({ page }) => {
-  await page.goto('/app/kana/');
-  await expect(page.locator('[data-par]')).not.toHaveText('あ ア', { timeout: 8000 });
-  await pulsar(page.getByRole('button', { name: /^ん/ }));
-  await page.waitForTimeout(2600);
-  await expect(page.locator('[data-par]')).toHaveText('ん ン');
+  await page.goto('/app/vocabulario/');
+  const lado = page.locator('.girar');
+  await expect(lado).toHaveAttribute('aria-pressed', 'true', { timeout: 12000 });
+  await pulsar(page.getByText('estudiante', { exact: true }).last());
+  // «habla» va y viene con la voz: no dice qué carta está delante
+  const cual = async () => (await page.locator('.naipe[data-pos="0"]').getAttribute('class'))!.replace(/ ?\bhabla\b/, ''), quedo = await cual();
+  await page.waitForTimeout(3200);
+  expect(await cual()).toBe(quedo);
 });
 
 // Inicio cambia con la hora: se comprueba en los cuatro momentos del día
@@ -280,12 +291,12 @@ test.describe('en el móvil', () => {
     const { width, height } = (await tecla.boundingBox())!;
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(43);
     await expect(page.locator('.detalle')).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('.detalle')).toContainText('«nu»');
+    await expect(page.locator('.detalle')).toContainText('se lee nu');
   });
 
   test('la barra de abajo no tapa el final de ninguna pantalla', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
-    for (const ruta of paginas.filter((r) => r.startsWith('/app/'))) {
+    for (const ruta of paginas.filter((r) => r.startsWith('/app/') && !r.includes('leccion'))) {
       await page.goto(ruta);
       const libre = await page.evaluate(() => {
         scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
@@ -316,7 +327,7 @@ test.describe('en el móvil', () => {
   }
 });
 
-for (const width of [1440, 390]) for (const ruta of ['/', '/app/camino/', '/app/', '/app/kana/', '/app/perfil/']) {
+for (const width of [1440, 390]) for (const ruta of ['/', '/app/camino/', '/app/', '/app/perfil/']) {
   test(`los carteles de ${ruta} flotan a ${width} px y se quedan quietos con menos movimiento`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     // Mira 5 s de un vaivén de 9: en el peor momento ve el 60 % del recorrido más corto (14,4 px), unos 8,7 px. Parado daría 0
@@ -432,7 +443,7 @@ for (const [nombre, opciones] of [['en su propio hilo', {}], ['dentro de la pág
     await expect(mundo).toHaveAttribute('data-ya', '');
     // Los ejemplos siguen respondiendo, y la web no se ha recargado
     await pulsar(page.locator('.ficha').nth(3));
-    await expect(page.locator('.detalle')).toContainText('Se lee «e»');
+    await expect(page.locator('.detalle')).toContainText('se lee e', { ignoreCase: true });
     expect(await page.evaluate(() => (window as Window & { misma?: boolean }).misma)).toBe(true);
     expect(errores).toEqual([]);
     await contexto.close();
@@ -473,7 +484,7 @@ test('la entrada se abre sola al cargar y no vuelve a salir al cambiar de pesta�
   await page.addInitScript(() => localStorage.setItem('kotomichi:3d', 'si'));
   await page.goto('/app/kana/', { waitUntil: 'commit' });
   await expect(page.locator('.telon')).toBeVisible();
-  await expect(page.locator('.telon')).toHaveCount(0, { timeout: 9000 });
+  await expect(page.locator('.telon')).toHaveCount(0, { timeout: 12000 });
   await expect(page.locator('[data-mundo]')).toHaveAttribute('data-activo', '');
   await page.locator('nav').filter({ visible: true }).first().getByRole('link', { name: 'Perfil' }).click();
   await expect(page.locator('h1')).toHaveText('Perfil');
@@ -488,7 +499,7 @@ test('la entrada se puede saltar, y se abre aunque el 3D no llegue nunca', async
   await page.keyboard.press('Escape');
   await expect(page.locator('.telon')).toHaveCount(0, { timeout: 2000 });
   await page.reload();
-  await expect(page.locator('.telon')).toHaveCount(0, { timeout: 8000 });
+  await expect(page.locator('.telon')).toHaveCount(0, { timeout: 12000 });
   await expect(page.locator('[data-isla=encuentros] img')).toBeVisible();
 });
 
@@ -508,14 +519,14 @@ test('en un iPhone, el 3D de la portada no deja huecos y salen todas las figuras
   const page = await contexto.newPage();
   await page.addInitScript(() => localStorage.setItem('kotomichi:3d', 'si'));
   await page.goto('/');
-  await expect(page.locator('.telon')).toHaveCount(0, { timeout: 9000 });
+  await expect(page.locator('.telon')).toHaveCount(0, { timeout: 12000 });
   const vitrina = page.locator('[data-vitrina]');
   await page.locator('#palabras').scrollIntoViewIfNeeded();
   await expect(vitrina).toHaveAttribute('data-activo', '', { timeout: 15000 });
   await expect(vitrina.locator('canvas')).toHaveCSS('position', 'absolute');
   // El contenido mide lo mismo que sus dos secciones: el lienzo no ocupa sitio
   expect(await vitrina.evaluate((v) => v.clientHeight - [...v.querySelectorAll('section')].reduce((s, x) => s + x.offsetHeight, 0))).toBe(0);
-  for (const f of ['yo', 'tia', 'abuela', 'ana', 'puente', 'palillos']) {
+  for (const f of ['yo', 'tia', 'abuela', 'sara', 'puente', 'palillos']) {
     const figura = page.locator(`[data-figura=${f}]`);
     await figura.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await expect(figura).toHaveClass(/lista/, { timeout: 10000 });

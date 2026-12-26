@@ -1,0 +1,80 @@
+---
+/** La parada 1 por dentro: sus temas, sus lecciones en orden y por cuál vas. */
+import App from '../../../layouts/App.astro';
+import Fondo from '../../../components/Fondo.astro';
+import Senda from '../../../components/Senda.astro';
+import { EXTRAS1 } from '../../../data/curso/extras1';
+import { SECCION1, TEMAS1 } from '../../../data/curso/seccion1';
+import { secciones } from '../../../data/secciones';
+const [s] = secciones, media = Math.round(SECCION1.reduce((a, l) => a + l.segundos, 0) / SECCION1.length / 60);
+---
+<App titulo={s.nombre} descripcion={`Las lecciones de la parada ${s.nombre}: ${s.contenido}`} lleno>
+  <div class="cuadro" data-mundo data-parada>
+    <canvas aria-hidden="true"></canvas>
+    <Fondo zona="encuentros" paisaje="ciudad" />
+    <div class="rejilla">
+      <div class="texto">
+        <p class="ja" lang="ja"><ruby>{s.titulo}<rt>{s.lectura}</rt></ruby></p>
+        <h1>{s.nombre}</h1>
+        <p>{s.contenido}</p>
+        <p class="cuanto">{SECCION1.length} lecciones cortas, de unos {media} minutos. <span data-van></span></p>
+        <div class="losas" aria-hidden="true">{TEMAS1.map((t) => <span>{SECCION1.filter((l) => l.tema === t.id).map((l) => <i data-losa={l.id}></i>)}</span>)}</div>
+        <a class="boton" data-toca href="/app/leccion/1-1/">Empezar la lección 1.1</a>
+        <a class="guia" href="/app/gramatica/">Repasar la gramática</a>
+        <div class="isla" data-isla="encuentros" data-girar><img src="/islas/encuentros.webp" alt="Puerta torii roja con dos personas que se saludan" width="640" height="640" /></div>
+      </div>
+      <Senda temas={TEMAS1} lecciones={SECCION1} extras={EXTRAS1} mision={s.mision} />
+    </div>
+  </div>
+</App>
+<script>
+  import '../../../camino/mundo/arranque';
+  import { bajar, lecciones } from '../../../lib/progreso';
+  import { alEntrar } from '../../../lib/viaje';
+  alEntrar('[data-parada]', (el, vida) => {
+    const pintar = () => {
+      const l = lecciones(), filas = [...el.querySelectorAll<HTMLElement>('[data-id]')], suyas = filas.filter((f) => !f.dataset.extra), toca = suyas.find((f) => l.get(f.dataset.id!)?.estado !== 'hecha'), b = el.querySelector<HTMLAnchorElement>('[data-toca]')!;
+      for (const f of filas) {
+        const x = l.get(f.dataset.id!);
+        const lista = x?.estado === 'hecha', abre = lista || !f.dataset.previa || l.get(f.dataset.previa)?.estado === 'hecha', a = f.querySelector('a')!;
+        f.classList.toggle('hecha', lista); f.classList.toggle('toca', f === toca); f.classList.toggle('cerrada', !abre);
+        // Cerrada no es un enlace: se lee qué falta, pero no se puede entrar
+        a.dataset.va ??= a.getAttribute('href')!; if (abre) a.href = a.dataset.va; else a.removeAttribute('href');
+        f.querySelector('[data-estado]')!.textContent = x?.estado === 'hecha' ? `hecha, ${x.mejor} %` : !abre ? `se abre al terminar la ${f.dataset.previa}` : x ? 'a medias' : '';
+      }
+      const van = suyas.filter((f) => l.get(f.dataset.id!)?.estado === 'hecha').length;
+      el.querySelector('[data-van]')!.textContent = van === suyas.length ? '¡Las has hecho todas!' : van ? `Llevas ${van}.` : '';
+      for (const i of el.querySelectorAll<HTMLElement>('[data-losa]')) { i.classList.toggle('hecha', l.get(i.dataset.losa!)?.estado === 'hecha'); i.classList.toggle('ahora', i.dataset.losa === toca?.dataset.id); }
+      for (const t of el.querySelectorAll<HTMLElement>('.senda [data-tema]')) {
+        const de = suyas.filter((f) => f.dataset.de === t.dataset.tema), n = de.filter((f) => l.get(f.dataset.id!)?.estado === 'hecha').length;
+        t.classList.toggle('completo', n === de.length); t.querySelector('[data-cuenta]')!.textContent = n === de.length ? 'completo' : `${n} de ${de.length}`;
+      }
+      const faltan = suyas.length - van;
+      el.querySelector('[data-meta]')!.classList.toggle('llega', !faltan);
+      el.querySelector('[data-quedan]')!.textContent = !faltan ? 'Has llegado: ya sabes todo lo que hace falta para esta misión.' : faltan === 1 ? 'Te queda 1 lección para llegar hasta aquí.' : `Te quedan ${faltan} lecciones para llegar hasta aquí.`;
+      if (toca) { b.href = toca.querySelector('a')!.href; b.textContent = `${l.has(toca.dataset.id!) ? 'Seguir con' : 'Empezar'} la lección ${toca.dataset.id}`; } else { b.href = filas[0].querySelector('a')!.href; b.textContent = 'Repasar desde la 1.1'; }
+    };
+    pintar();
+    // Se mueve solo lo que está en pantalla o a punto de entrar. La meta espera agachada hasta que se llega a ella
+    const meta = el.querySelector('[data-meta]')!, ojo = new IntersectionObserver((v) => { for (const x of v) x.target.classList.toggle('vista', x.isIntersecting); }, { rootMargin: '120px 0px' });
+    for (const f of el.querySelectorAll('[data-id], [data-meta]')) ojo.observe(f);
+    const llegar = new IntersectionObserver(([x]) => { if (x.isIntersecting) { meta.classList.remove('espera'); llegar.disconnect(); } }, { threshold: 0.45 });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.animaciones !== 'no') { meta.classList.add('espera'); llegar.observe(meta); }
+    vida.addEventListener('abort', () => { ojo.disconnect(); llegar.disconnect(); });
+    void bajar().then(() => { if (!vida.aborted) pintar(); }).catch(() => {});
+  });
+</script>
+<style>
+  .cuadro { min-height: 100vh; overflow-x: clip; --c: var(--yamabuki); color: var(--tinta); --marca: var(--tinta); --sobre-marca: var(--blanco); }
+  :global([data-tema='oscuro']) .cuadro { --c: #2a1f8f; color: var(--blanco); --marca: var(--yamabuki); --sobre-marca: var(--tinta); }
+  .rejilla { padding: 2.4rem var(--margen) 4rem; display: grid; gap: 2.6rem; justify-items: center; } .rejilla > :global(.senda) { width: min(100%, 44rem); }
+  .texto { width: min(100%, 62rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: 0.7rem 2rem; align-content: center; justify-items: start; } .texto > p { font-weight: 700; font-size: 1.1rem; max-width: 28rem; }
+  .texto .ja { font: 600 3rem/1.5 var(--titulo); } .ja rt { font: 700 1rem var(--cuerpo); }
+  h1 { font-size: clamp(2.2rem, 4vw, 3.6rem); } .boton { margin-top: 0.4rem; } .guia { font-weight: 700; padding-block: 0.4rem; } .isla { grid-area: 1 / 2 / span 9; width: 100%; align-self: center; }
+  /* Una losa por lección, juntas por temas. La forma ondulada es la misma que en Inicio */
+  .losas { display: flex; gap: 0.6rem; width: min(100%, 31rem); margin-block: 0.2rem 0.5rem; } .losas span { flex: 3; display: flex; gap: 0.18rem; } .losas span:has(:nth-child(4)) { flex: 4; } .losas span:has(:nth-child(5)) { flex: 5; }
+  .losas i { flex: 1; height: 0.8rem; border-radius: 0.2rem; background: var(--blanco); box-shadow: 0 0.2rem 0 #c08f00; } :global([data-tema='oscuro']) .losas i { background: #5a50b8; box-shadow: 0 0.2rem 0 #17123d; }
+  .losas i.hecha { background: #0c8276; box-shadow: 0 0.2rem 0 #06544c; } :global([data-tema='oscuro']) .losas i.hecha { background: var(--asagi); box-shadow: 0 0.2rem 0 #0c6b61; } .losas i.ahora, :global([data-tema='oscuro']) .losas i.ahora { background: var(--gunjo); box-shadow: 0 0.2rem 0 #1d1590; } :global([data-tema='oscuro']) .losas i.ahora { background: var(--yamabuki); box-shadow: 0 0.2rem 0 #a87c00; }
+  @media (max-width: 64rem) { .texto { grid-template-columns: minmax(0, 1fr); } .isla { grid-area: auto; justify-self: center; width: min(80%, 19rem); margin: -0.6rem 0 -1rem; } }
+  @media (max-width: 52rem) { .rejilla { padding-block: 1.6rem 8.5rem; gap: 1.4rem; } }
+</style>
